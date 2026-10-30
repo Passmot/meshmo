@@ -17,7 +17,7 @@ Projet expérimental, aucune version publiée sur un store.
 
 - Android : APK debug compilé, 108 tests ciblés au vert (protocole, Noise, relais, politique APK, cycle de vie Bluetooth). Un échange avec bitchat iOS a été observé.
 - iOS : build Release compilé, signé, installé et lancé sur iPhone. 65 tests de protocole au vert sur simulateur.
-- La matrice d'interopérabilité sur téléphones reste à faire : voir [docs/INTEROPERABILITE.md](docs/INTEROPERABILITE.md).
+- Interopérabilité sur téléphones : découverte, message public et message privé validés entre Passmot Android et bitchat iOS. Le reste de la matrice est à faire : voir [docs/INTEROPERABILITE.md](docs/INTEROPERABILITE.md).
 
 ## Contenu
 

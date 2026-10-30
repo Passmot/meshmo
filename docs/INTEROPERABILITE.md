@@ -34,12 +34,16 @@ Chaque ligne se teste dans les deux sens, sans Internet pour les colonnes mesh.
 | Client A | Client B | Découverte | Public | DM (Noise) | QR | Relais | Reconnexion | Écran éteint |
 |---|---|---|---|---|---|---|---|---|
 | Passmot Android | bitchat Android v2.2.0 | | | | | | | |
-| Passmot Android | bitchat iOS v1.8.0 | | | | | | | |
+| Passmot Android | bitchat iOS v1.8.0 | OK | OK | OK | | | | |
 | Passmot iOS | bitchat Android v2.2.0 | | | | | | | |
 | Passmot iOS | bitchat iOS v1.8.0 | | | | | | | |
 | Passmot Android | Passmot iOS | | | | | | | |
 | Passmot Android | Passmot Android | | | | | | | |
 | Passmot iOS | Passmot iOS | | | | | | | |
+
+Essais réalisés :
+
+- 2026-10-30, Passmot Android 0.1.0 et bitchat iOS v1.8.0 : découverte, message public et message privé validés. Modèles, versions d'OS et état d'Internet non relevés. Le reste de la ligne n'a pas été testé.
 
 Pour chaque essai, noter la version de l'OS, le modèle, la version de chaque client et le résultat. Utiliser des appareils et des messages de test, sans numéro de série ni position réelle.
 
