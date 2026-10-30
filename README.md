@@ -76,7 +76,6 @@ python3 -B scripts/verify.py android build/android-xxxx/source
 
 - Pas de clé de signature release Android, pas de distribution store, pas de mise à jour automatique.
 - Les builds ne sont pas reproductibles bit pour bit, et la reconstruction sur une machine vierge n'a pas été testée.
-- L'icône est provisoire.
 
 ## Licence
 

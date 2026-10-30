@@ -3,7 +3,6 @@ import plistlib
 import re
 import shutil
 from brand_strings import brand
-from make_ios_icon import generate
 
 def configure(root, dest, cfg, replace):
     # Local builds have no Apple team and no provisioning. No upstream identity is reused.
@@ -69,10 +68,8 @@ def configure(root, dest, cfg, replace):
         output=re.sub(r'("value"\s*:\s*)("(?:[^"\\]|\\.)*")', replace_value, original)
         assert json.loads(output)==catalog
         path.write_text(output)
-    icon=dest/'bitchat/Assets.xcassets/PassmotIcon.appiconset'
-    icon.mkdir()
-    generate(icon/'icon.png')
-    (icon/'Contents.json').write_text(json.dumps({'images':[{'filename':'icon.png','idiom':'universal','platform':'ios','size':'1024x1024'}],'info':{'author':'xcode','version':1}},indent=2)+'\n')
+    shutil.copytree(root/'overlay/ios/Assets.xcassets/PassmotIcon.appiconset',
+                    dest/'bitchat/Assets.xcassets/PassmotIcon.appiconset')
     resolved=dest/'bitchat.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved'
     resolved.parent.mkdir(parents=True,exist_ok=True)
     shutil.copy2(dest/'Package.resolved',resolved)
