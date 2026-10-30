@@ -171,6 +171,18 @@ Ordre de grandeur : les 3 premières phases ci-dessous touchent environ 15 fichi
 
 Chaque phase se termine par une compilation des 2 plateformes et une passe sur les 108 tests Android et 65 tests iOS.
 
+
+### Avancement
+
+Phase 1 faite le 2026-10-30 (patchs Android `0009` et iOS `0002`, tables de textes `overlay/android/copy.json` et `overlay/ios/copy.json`) :
+
+- police système sans-serif à la place de la monospace, tailles un cran plus grandes sur Android ;
+- bulles Android : abricot plein pour ses messages, papier blanc bordé pour les autres ;
+- logo Passmot dans l'en-tête Android, écran de lancement iOS avec le logo sur ivoire ;
+- textes FR et EN sans jargon sur les écrans visibles (saisie, en-tête « à portée », accueil, notifications, effacement), restes « bitchat » corrigés sur iOS.
+
+Reporté : couleurs codées en dur (phase 3, avec la refonte de la messagerie), textes des écrans de permissions Android (codés en dur dans des fichiers que `verify.py` garde identiques à upstream, à traiter avec le nouvel accueil en phase 2), fonctions avancées repliées et « tout effacer » explicite (phase 3, réglages).
+
 ## 6. Décisions à prendre
 
 1. Écran d'accueil : liste de conversations (vraie messagerie, plus de code) ou timeline publique simplifiée (plus proche d'upstream) ?

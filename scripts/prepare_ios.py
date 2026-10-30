@@ -27,9 +27,11 @@ def configure(root, dest, cfg, replace):
     replace(pbx,'ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;', 'ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;',4)
     # Preserve the selected upstream Xcode project and its target membership.
     target=dest/'bitchat/Brand'
-    shutil.copytree(root/'overlay/ios',target,ignore=shutil.ignore_patterns('Assets.xcassets'))
+    shutil.copytree(root/'overlay/ios',target,ignore=shutil.ignore_patterns('Assets.xcassets','copy.json'))
     shutil.copytree(root/'overlay/ios/Assets.xcassets/BrandHandoff.imageset',
                     dest/'bitchat/Assets.xcassets/BrandHandoff.imageset')
+    shutil.copytree(root/'overlay/ios/Assets.xcassets/PassmotLaunchLogo.imageset',
+                    dest/'bitchat/Assets.xcassets/PassmotLaunchLogo.imageset')
     swift='import Foundation\n\n// Generated from brand.env by scripts/prepare_ios.py.\nenum BrandConfig {\n'
     for key,var in [('BRAND_NAME','displayName'),('IOS_BUNDLE_ID','bundleID'),('IOS_APP_GROUP','appGroup'),('IOS_KEYCHAIN_SERVICE','keychainService'),('IOS_URL_SCHEME','urlScheme')]:
         swift+=f'    static let {var} = {json.dumps(cfg[key],ensure_ascii=False)}\n'
@@ -49,17 +51,29 @@ def configure(root, dest, cfg, replace):
         if not path.is_file(): raise ValueError(f'Missing catalog {path}')
         original=path.read_text()
         catalog=json.loads(original)
-        def walk(node):
+        users={'fr':cfg['BRAND_USERS_FR'],'en':cfg['BRAND_USERS_EN']}
+        def walk(node,lang=None):
             if isinstance(node,dict):
                 if 'stringUnit' in node:
-                    unit=node['stringUnit'];old=unit['value'];new=brand(old,cfg['BRAND_NAME'],None)
+                    unit=node['stringUnit'];old=unit['value']
+                    # The header logo reads "<name>/", so help text pointing at it follows.
+                    new=re.sub(r'(?<![\w./@:-])bitchat/(?!/)',cfg['BRAND_NAME']+'/',old)
+                    new=brand(new,cfg['BRAND_NAME'],users.get(lang))
                     assert re.findall(r'%[0-9$.*-]*[@a-zA-Z]',old)==re.findall(r'%[0-9$.*-]*[@a-zA-Z]',new)
                     unit['value']=new
-                for item in node.values(): walk(item)
+                for key,item in node.items(): walk(item,key if lang is None and isinstance(item,dict) and key in users else lang)
             elif isinstance(node,list):
-                for item in node: walk(item)
+                for item in node: walk(item,lang)
         for key,item in catalog['strings'].items():
             if not any(word in key.lower() for word in ('license','copyright','credit','attribution')): walk(item)
+        # Plain-language copy (overlay/ios/copy.json) for the main catalog; fails closed on upstream key drift.
+        if path.parent.name=='bitchat':
+            for lang,entries in json.loads((root/'overlay/ios/copy.json').read_text()).items():
+                for key,value in entries.items():
+                    locs=catalog['strings'][key]['localizations']
+                    value=value.replace('{name}',cfg['BRAND_NAME'])
+                    assert re.findall(r'%[0-9$.*-]*[@a-zA-Z]',locs['en']['stringUnit']['value'])==re.findall(r'%[0-9$.*-]*[@a-zA-Z]',value),key
+                    locs[lang]['stringUnit']['value']=value
         # Keep catalog whitespace/order verbatim to make a small, reviewable diff.
         updated=iter(re.findall(r'"value"\s*:\s*("(?:[^"\\]|\\.)*")', json.dumps(catalog,ensure_ascii=False)))
         def replace_value(match):

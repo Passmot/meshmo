@@ -1,8 +1,10 @@
 package com.bitchat.android.brand
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.bitchat.android.ui.theme.BitchatPalette
 import com.bitchat.android.ui.theme.PeerColorStyle
 
@@ -81,3 +83,21 @@ internal val BrandLightPalette = BitchatPalette(
     accentPurple = Color(0xFF7E3FD1),
     peerColors = PeerColorStyle.Light,
 )
+
+/** Bubble colors: solid apricot for own messages, plain paper for everyone else. */
+internal data class BrandBubbleColors(
+    val fill: Color,
+    val border: Color,
+    val text: Color,
+    val link: Color,
+    val meta: Color,
+)
+
+internal fun brandBubbleColors(isSelf: Boolean, scheme: ColorScheme): BrandBubbleColors {
+    val dark = scheme.background.luminance() < 0.5f
+    return when {
+        isSelf -> BrandBubbleColors(Coral, Coral, Color(0xFF102C23), Color(0xFF102C23), Color(0xB3102C23))
+        dark -> BrandBubbleColors(Color(0xFF1D4032), Color(0xFF31513F), scheme.onSurface, scheme.secondary, scheme.onSurfaceVariant)
+        else -> BrandBubbleColors(Color.White, Color(0xFFE4E6DA), scheme.onSurface, scheme.secondary, scheme.onSurfaceVariant)
+    }
+}

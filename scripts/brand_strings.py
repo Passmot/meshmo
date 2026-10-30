@@ -2,12 +2,15 @@
 
 Only keys that mention the name are written, into a higher-priority resource
 set (src/debug and src/release), so upstream translations keep flowing in.
+Plain-language copy from overlay/android/copy.json replaces jargon for the
+keys it lists; keys missing upstream are skipped.
 
 Usage: brand_strings.py <upstream res dir> <output res dir>
 Environment: BRAND_NAME, BRAND_USERS_FR, BRAND_USERS_EN.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -20,6 +23,8 @@ STRING_RE = re.compile(r'<string\s+name="([^"]+)"([^>]*)>(.*?)</string>', re.S)
 # (bitchat://, bitchat1:, bitchat-…, bitchat.free, share_bitchat…).
 NAME_RE = re.compile(r'(?<![\w./@-])[Bb]it[Cc]hat(?![\w:/-]|\.\w)')
 USERS_RE = re.compile(r'(?<![\w./@-])bitchatters\b')
+FORMAT_RE = re.compile(r'%[0-9$.*-]*[a-zA-Z]')
+COPY = json.loads((Path(__file__).resolve().parents[1] / 'overlay/android/copy.json').read_text(encoding='utf-8'))
 
 
 def brand(text: str, name: str, users: str | None) -> str:
@@ -37,9 +42,11 @@ def main() -> int:
         "values": safe(os.environ.get("BRAND_USERS_EN", "")),
         "values-fr": safe(os.environ.get("BRAND_USERS_FR", "")),
     }
+    default = {key: text for key, _, text in STRING_RE.findall((src / "values/strings.xml").read_text(encoding="utf-8"))} if (src / "values/strings.xml").exists() else {}
     total = 0
     for f in sorted(src.glob("values*/strings.xml")):
         overrides = []
+        copy = COPY.get(f.parent.name, {})
         for key, attrs, text in STRING_RE.findall(f.read_text(encoding="utf-8")):
             # Legal attributions stay verbatim. Technical tokens are excluded by NAME_RE.
             if any(word in key.lower() for word in ('license', 'copyright', 'credit', 'attribution')):
@@ -47,15 +54,20 @@ def main() -> int:
             new = brand(text, name, users_by_dir.get(f.parent.name))
             if key == 'app_name':
                 new = name
-            if key == 'privacy_bullets':
-                if f.parent.name == 'values-fr':
-                    new = '• Bluetooth pour les conversations à proximité\\n• Internet et Nostr pour certaines fonctions\\n• Certaines données restent sur votre appareil'
-                elif f.parent.name == 'values':
-                    new = '• Bluetooth for nearby conversations\\n• Internet and Nostr for some features\\n• Some data remains on your device'
+            if key in copy:
+                new = safe(copy[key])
             # Rebranding must never change formatting arguments.
-            assert re.findall(r'%[0-9$.*-]*[a-zA-Z]', text) == re.findall(r'%[0-9$.*-]*[a-zA-Z]', new), key
+            assert FORMAT_RE.findall(text) == FORMAT_RE.findall(new), key
             if new != text:
                 overrides.append(f'    <string name="{key}"{attrs}>{new}</string>')
+        # Copy for keys this locale does not translate yet.
+        present = {key for key, _, _ in STRING_RE.findall(f.read_text(encoding="utf-8"))}
+        for key, value in copy.items():
+            if key in present or key not in default:
+                continue
+            new = safe(value)
+            assert FORMAT_RE.findall(default[key]) == FORMAT_RE.findall(new), key
+            overrides.append(f'    <string name="{key}">{new}</string>')
         if not overrides:
             continue
         dest = out / f.parent.name / "strings.xml"

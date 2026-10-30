@@ -1,0 +1,61 @@
+diff --git a/bitchat/LaunchScreen.storyboard b/bitchat/LaunchScreen.storyboard
+index 7d2b247..d29f13f 100644
+--- a/bitchat/LaunchScreen.storyboard
++++ b/bitchat/LaunchScreen.storyboard
+@@ -16,19 +16,19 @@
+                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                         <subviews>
+-                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="bitchat" textAlignment="center" lineBreakMode="middleTruncation" baselineAdjustment="alignBaselines" minimumFontSize="18" translatesAutoresizingMaskIntoConstraints="NO" id="GJd-Yh-RWb">
+-                                <rect key="frame" x="0.0" y="403.66666666666669" width="393" height="45"/>
+-                                <fontDescription key="fontDescription" name="Menlo-Regular" family="Menlo" pointSize="38"/>
+-                                <color key="textColor" red="0.0" green="1.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+-                                <nil key="highlightedColor"/>
+-                            </label>
++                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="PassmotLaunchLogo" translatesAutoresizingMaskIntoConstraints="NO" id="GJd-Yh-RWb">
++                                <rect key="frame" x="128.66666666666666" y="372" width="136" height="108"/>
++                                <constraints>
++                                    <constraint firstAttribute="width" constant="136" id="pmW-0w-136"/>
++                                    <constraint firstAttribute="height" constant="108" id="pmH-0h-108"/>
++                                </constraints>
++                            </imageView>
+                         </subviews>
+                         <viewLayoutGuide key="safeArea" id="Bcu-3y-fUS"/>
+-                        <color key="backgroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
++                        <color key="backgroundColor" red="0.96470588235294119" green="0.95294117647058818" blue="0.92549019607843142" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                         <constraints>
+                             <constraint firstItem="GJd-Yh-RWb" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="5cJ-9S-tgC"/>
+-                            <constraint firstItem="GJd-Yh-RWb" firstAttribute="leading" secondItem="Bcu-3y-fUS" secondAttribute="leading" id="Q5M-cg-NOt"/>
+-                            <constraint firstItem="GJd-Yh-RWb" firstAttribute="trailing" secondItem="Bcu-3y-fUS" secondAttribute="trailing" id="XAW-aL-0N7"/>
++                            <constraint firstItem="GJd-Yh-RWb" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="Q5M-cg-NOt"/>
+                         </constraints>
+                     </view>
+                 </viewController>
+@@ -37,4 +37,7 @@
+             <point key="canvasLocation" x="53" y="375"/>
+         </scene>
+     </scenes>
++    <resources>
++        <image name="PassmotLaunchLogo" width="1088" height="864"/>
++    </resources>
+ </document>
+diff --git a/bitchat/Utils/Theme.swift b/bitchat/Utils/Theme.swift
+index f2677cc..a93dd7d 100644
+--- a/bitchat/Utils/Theme.swift
++++ b/bitchat/Utils/Theme.swift
+@@ -25,13 +25,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
+         }
+     }
+ 
+-    /// Font design used for themed text. Matrix keeps the terminal monospace;
+-    /// liquid glass uses the system default.
++    /// Font design used for themed text. Passmot: system default for both themes.
+     var bodyFontDesign: Font.Design {
+-        switch self {
+-        case .matrix: return .monospaced
+-        case .liquidGlass: return .default
+-        }
++        .default
+     }
+ 
+     /// Whether chrome surfaces (header/composer bars, input field) render as

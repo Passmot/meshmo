@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="brand_intro_title">Parler avec les personnes à proximité</string>
-    <string name="brand_intro_body">Les conversations Bluetooth dépendent des téléphones proches, des obstacles et des limites du système. Les conversations publiques sont visibles par leurs participants. Les fonctions Internet et Nostr peuvent utiliser des relais en ligne. Certaines données sont conservées sur votre appareil. La compatibilité avec bitchat reste à tester sur téléphones.</string>
+    <string name="brand_intro_title">Parle avec les personnes autour de toi</string>
+    <string name="brand_intro_body">Tes messages passent par Bluetooth, de téléphone en téléphone, sans Internet. Leur portée dépend des téléphones autour de toi et des obstacles. Le salon public est visible par toutes les personnes à portée ; les messages privés sont chiffrés de bout en bout. Certaines fonctions avancées passent par Internet. Passmot échange aussi avec les téléphones qui utilisent bitchat.</string>
 </resources>

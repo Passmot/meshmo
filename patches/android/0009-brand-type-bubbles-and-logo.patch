@@ -1,0 +1,230 @@
+diff --git a/app/src/main/java/com/bitchat/android/core/ui/component/button/BitChatBrandButton.kt b/app/src/main/java/com/bitchat/android/core/ui/component/button/BitChatBrandButton.kt
+index 731a85f..d74d8eb 100644
+--- a/app/src/main/java/com/bitchat/android/core/ui/component/button/BitChatBrandButton.kt
++++ b/app/src/main/java/com/bitchat/android/core/ui/component/button/BitChatBrandButton.kt
+@@ -22,7 +22,6 @@ import androidx.compose.ui.draw.scale
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.unit.Dp
+ import androidx.compose.ui.unit.dp
+-import com.bitchat.android.core.ui.icon.BitChatIcon
+ import com.bitchat.android.ui.rememberPressScale
+ import kotlinx.coroutines.Job
+ import kotlinx.coroutines.delay
+@@ -80,12 +79,13 @@ fun BitChatBrandButton(
+             },
+         contentAlignment = Alignment.Center
+     ) {
++        // Passmot: two-color brand logo instead of the bitchat glyph.
+         Icon(
+-            imageVector = BitChatIcon,
++            imageVector = com.bitchat.android.brand.passmotLogo(),
+             contentDescription = contentDescription,
+-            tint = tint,
++            tint = Color.Unspecified,
+             modifier = Modifier
+-                .size(iconSize)
++                .size(iconSize + 6.dp)
+                 .scale(pressScale),
+         )
+     }
+diff --git a/app/src/main/java/com/bitchat/android/ui/MessageComponents.kt b/app/src/main/java/com/bitchat/android/ui/MessageComponents.kt
+index 0e9b376..e1621a9 100644
+--- a/app/src/main/java/com/bitchat/android/ui/MessageComponents.kt
++++ b/app/src/main/java/com/bitchat/android/ui/MessageComponents.kt
+@@ -90,6 +90,7 @@ import com.bitchat.android.model.DeliveryStatus
+ import com.bitchat.android.spam.SpamFilter
+ import com.bitchat.android.spam.SpamVerdict
+ import com.bitchat.android.ui.media.FileMessageItem
++import com.bitchat.android.brand.brandBubbleColors
+ import com.bitchat.android.ui.theme.BASE_FONT_SIZE
+ import com.bitchat.android.ui.theme.BitchatMotion
+ import com.bitchat.android.ui.theme.ChatUiModeManager
+@@ -840,8 +841,8 @@ internal fun TextMessageLayout(
+             message = displayMessage,
+             currentUserNickname = currentUserNickname,
+             palette = palette,
+-            contentColor = colorScheme.onSurface,
+-            linkColor = colorScheme.secondary,
++            contentColor = if (bubbles) brandBubbleColors(isSelf, colorScheme).text else colorScheme.onSurface,
++            linkColor = if (bubbles) brandBubbleColors(isSelf, colorScheme).link else colorScheme.secondary,
+             mentionPeerIdentities = mentionPeerIdentities,
+             timeFormatter = timeFormatter,
+             includeTimestamp = !bubbles || !isSelf,
+@@ -946,9 +947,8 @@ private fun BubbleTextMessageLayout(
+     val haptic = LocalHapticFeedback.current
+     val context = LocalContext.current
+ 
+-    val authorColor = remember(message, isSelf, palette) {
+-        if (isSelf) palette.accentOrange else colorForPeer(peerIdentityForMessage(message), palette)
+-    }
++    // Passmot: apricot for own messages, plain paper for others (brand/BrandTheme.kt).
++    val bubbleColors = brandBubbleColors(isSelf, MaterialTheme.colorScheme)
+ 
+     val corner = ChatVisualTokens.BubbleCornerRadius
+     val tail = ChatVisualTokens.BubbleTailRadius
+@@ -1000,15 +1000,8 @@ private fun BubbleTextMessageLayout(
+                 modifier = Modifier
+                     .align(if (isSelf) Alignment.CenterEnd else Alignment.CenterStart)
+                     .widthIn(max = maxBubbleWidth)
+-                    .border(
+-                        width = 1.dp,
+-                        color = authorColor.copy(alpha = ChatVisualTokens.BubbleBorderAlpha),
+-                        shape = bubbleShape
+-                    )
+-                    .background(
+-                        color = authorColor.copy(alpha = ChatVisualTokens.BubbleBackgroundAlpha),
+-                        shape = bubbleShape
+-                    )
++                    .border(width = 1.dp, color = bubbleColors.border, shape = bubbleShape)
++                    .background(color = bubbleColors.fill, shape = bubbleShape)
+                     .padding(
+                         horizontal = ChatVisualTokens.BubblePaddingHorizontal,
+                         vertical = ChatVisualTokens.BubblePaddingVertical,
+@@ -1077,7 +1070,7 @@ private fun BubbleTextMessageLayout(
+                             fontFamily = BitchatFontFamily,
+                             softWrap = true,
+                             overflow = TextOverflow.Visible,
+-                            style = MessageBodyTextStyle.copy(color = MaterialTheme.colorScheme.onSurface),
++                            style = MessageBodyTextStyle.copy(color = bubbleColors.text),
+                             onTextLayout = { bodyLayout = it },
+                         )
+ 
+@@ -1090,7 +1083,9 @@ private fun BubbleTextMessageLayout(
+                                     .graphicsLayer { alpha = if (metaPlan != null) 1f else 0f },
+                             ) {
+                                 Text(
+-                                    text = formatTextMessageMetadata(message, timeFormatter),
++                                    text = formatTextMessageMetadata(message, timeFormatter).text,
++                                    color = bubbleColors.meta,
++                                    fontSize = (BASE_FONT_SIZE - 4).sp,
+                                     fontFamily = BitchatFontFamily,
+                                 )
+                                 if (message.isPrivate) {
+diff --git a/app/src/main/java/com/bitchat/android/ui/media/MediaBubbleShell.kt b/app/src/main/java/com/bitchat/android/ui/media/MediaBubbleShell.kt
+index bc69dec..1e0a046 100644
+--- a/app/src/main/java/com/bitchat/android/ui/media/MediaBubbleShell.kt
++++ b/app/src/main/java/com/bitchat/android/ui/media/MediaBubbleShell.kt
+@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.remember
+@@ -22,18 +23,17 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+ import androidx.compose.ui.platform.LocalHapticFeedback
+ import androidx.compose.ui.text.style.TextOverflow
+ import androidx.compose.ui.unit.dp
++import com.bitchat.android.brand.brandBubbleColors
+ import com.bitchat.android.core.ui.component.text.AnnotatedClickableText
+ import com.bitchat.android.model.BitchatMessage
+ import com.bitchat.android.ui.DeliveryStatusIcon
+ import com.bitchat.android.ui.formatTextMessageMetadata
+ import com.bitchat.android.ui.formatTextMessageSender
+ import com.bitchat.android.ui.isFromSelf
+-import com.bitchat.android.ui.peerIdentityForMessage
+ import com.bitchat.android.ui.theme.BitchatFontFamily
+ import com.bitchat.android.ui.theme.ChatVisualTokens
+ import com.bitchat.android.ui.theme.LocalBitchatPalette
+ import com.bitchat.android.ui.theme.MessageSenderTextStyle
+-import com.bitchat.android.ui.theme.colorForPeer
+ import java.text.SimpleDateFormat
+ 
+ /**
+@@ -62,9 +62,8 @@ fun MediaBubbleShell(
+     val haptic = LocalHapticFeedback.current
+     val isSelf = message.isFromSelf(currentUserNickname, myPeerID)
+ 
+-    val authorColor = remember(message, isSelf, palette) {
+-        if (isSelf) palette.accentOrange else colorForPeer(peerIdentityForMessage(message), palette)
+-    }
++    // Passmot: apricot for own messages, plain paper for others (brand/BrandTheme.kt).
++    val bubbleColors = brandBubbleColors(isSelf, MaterialTheme.colorScheme)
+ 
+     val corner = ChatVisualTokens.BubbleCornerRadius
+     val tail = ChatVisualTokens.BubbleTailRadius
+@@ -80,15 +79,8 @@ fun MediaBubbleShell(
+     ) {
+         Box(
+             modifier = Modifier
+-                .border(
+-                    width = 1.dp,
+-                    color = authorColor.copy(alpha = ChatVisualTokens.BubbleBorderAlpha),
+-                    shape = bubbleShape
+-                )
+-                .background(
+-                    color = authorColor.copy(alpha = ChatVisualTokens.BubbleBackgroundAlpha),
+-                    shape = bubbleShape
+-                )
++                .border(width = 1.dp, color = bubbleColors.border, shape = bubbleShape)
++                .background(color = bubbleColors.fill, shape = bubbleShape)
+                 .combinedClickable(
+                     enabled = onLongPress != null,
+                     onClick = {},
+diff --git a/app/src/main/java/com/bitchat/android/ui/theme/ChatVisualTokens.kt b/app/src/main/java/com/bitchat/android/ui/theme/ChatVisualTokens.kt
+index 10ab9e9..92096a7 100644
+--- a/app/src/main/java/com/bitchat/android/ui/theme/ChatVisualTokens.kt
++++ b/app/src/main/java/com/bitchat/android/ui/theme/ChatVisualTokens.kt
+@@ -1,37 +1,25 @@
+ package com.bitchat.android.ui.theme
+ 
+ import androidx.compose.ui.text.TextStyle
+-import androidx.compose.ui.text.font.Font
+ import androidx.compose.ui.text.font.FontFamily
+ import androidx.compose.ui.text.font.FontWeight
+ import androidx.compose.ui.unit.Dp
+ import androidx.compose.ui.unit.TextUnit
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.sp
+-import com.bitchat.android.R
+ 
+-/**
+- * The bundled Geist Mono family used throughout the app.
+- *
+- * Keeping the fonts in the APK preserves offline behavior and guarantees that the design-spec
+- * metrics do not depend on which monospace family a device happens to provide.
+- */
+-internal val BitchatFontFamily = FontFamily(
+-    Font(R.font.geist_mono_regular, FontWeight.Normal),
+-    Font(R.font.geist_mono_medium, FontWeight.Medium),
+-    Font(R.font.geist_mono_semibold, FontWeight.SemiBold),
+-    Font(R.font.geist_mono_bold, FontWeight.Bold),
+-)
++/** Passmot: the platform sans-serif replaces Geist Mono everywhere. */
++internal val BitchatFontFamily: FontFamily = FontFamily.Default
+ 
+ /** Exact typography, spacing, and opacity values exported for the chat transcript. */
+ internal object ChatVisualTokens {
+-    val MessageBodyFontSize: TextUnit = 14.sp
+-    val MessageBodyLineHeight: TextUnit = 20.sp
+-    val SenderFontSize: TextUnit = 14.sp
+-    val SenderLineHeight: TextUnit = 16.sp
+-    val SystemActionFontSize: TextUnit = 12.sp
+-    val SystemActionLineHeight: TextUnit = 16.sp
+-    val SystemTimeFontSize: TextUnit = 10.sp
++    val MessageBodyFontSize: TextUnit = 16.sp
++    val MessageBodyLineHeight: TextUnit = 22.sp
++    val SenderFontSize: TextUnit = 15.sp
++    val SenderLineHeight: TextUnit = 20.sp
++    val SystemActionFontSize: TextUnit = 13.sp
++    val SystemActionLineHeight: TextUnit = 18.sp
++    val SystemTimeFontSize: TextUnit = 12.sp
+ 
+     val MessageItemSpacing: Dp = 8.dp
+     val SenderTopPadding: Dp = 8.dp
+diff --git a/app/src/main/java/com/bitchat/android/ui/theme/Typography.kt b/app/src/main/java/com/bitchat/android/ui/theme/Typography.kt
+index 2002a44..e5b71bf 100644
+--- a/app/src/main/java/com/bitchat/android/ui/theme/Typography.kt
++++ b/app/src/main/java/com/bitchat/android/ui/theme/Typography.kt
+@@ -5,8 +5,8 @@ import androidx.compose.ui.text.TextStyle
+ import androidx.compose.ui.text.font.FontWeight
+ import androidx.compose.ui.unit.sp
+ 
+-// Base font size for consistent scaling across the app
+-internal const val BASE_FONT_SIZE = com.bitchat.android.util.AppConstants.UI.BASE_FONT_SIZE_SP
++// Base font size for consistent scaling across the app (Passmot: one step larger)
++internal const val BASE_FONT_SIZE = com.bitchat.android.util.AppConstants.UI.BASE_FONT_SIZE_SP + 1
+ 
+ /**
+  * Message body style. The generous leading (1.4x) is what gives the redesigned chat surface
