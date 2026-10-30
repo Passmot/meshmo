@@ -1,0 +1,188 @@
+# Design de Passmot : état des lieux et proposition
+
+Document de travail du 2026-10-30. Il part du code upstream verrouillé (Android v2.2.0, iOS v1.8.0), de l'app installée sur le Galaxy A15 et de la direction artistique consignée dans le vault (palette forêt, abricot, ivoire ; papier découpé, mains et billets ; logo « passage ouvert »). Rien ici n'est appliqué : c'est une base de discussion.
+
+Objectif en une phrase : qu'une personne qui installe Passmot comprenne en 30 secondes qu'elle peut écrire aux gens autour d'elle, sans avoir à apprendre un vocabulaire.
+
+## Choix retenu et approuvé (2026-10-30)
+
+Trois pistes ont été maquettées : A (bitchat simplifié, salon public en écran principal), B (messagerie classique, sobre) et C (même structure que B, marque en avant). Retenu :
+
+- **Accueil : piste C.** L'app s'ouvre sur une liste de conversations. Bandeau forêt arrondi en haut, avec sur une même ligne le logo, un titre façon affiche (« On se retrouve. », police d'affichage grasse) et le bouton réglages, puis une carte abricot « 3 personnes à portée » qui ouvre le salon public. Liste « Mes conversations », illustration papier dans l'état vide, bouton « Écrire » forêt en bas à droite.
+- **Écrans de conversation : piste B.** En-tête clair (retour, avatar, nom, « Chiffré de bout en bout · à portée »), bulles abricot à droite pour soi, blanches bordées à gauche pour les autres, coins 20 avec une pointe de 6, saisie « + », champ, envoi. Le salon public suit le même modèle, avec le nom au-dessus des bulles et le rappel « visibles par tous les téléphones à portée ».
+
+Cela tranche la décision 1 de la section 6 (liste de conversations) et la police de titres pour l'accueil (une fonte d'affichage grasse ; Bricolage Grotesque dans les maquettes, à confirmer). Les autres décisions restent ouvertes.
+
+## 1. Ce qui rend bitchat compliqué au premier abord
+
+Constat, pas reproche : bitchat est pensé pour un public qui aime le terminal. Passmot vise l'inverse.
+
+### Esthétique terminal
+
+- Police monospace partout (Geist Mono sur Android, police système monospace sur iOS en mode « matrix », qui est le mode par défaut). Les 33 fichiers d'interface Android y font appel directement.
+- Lignes de chat au format IRC sur iOS : `<@nom#a1b2> message [19:13:42]`. Messages système en `* italique gris *`.
+- En-tête : `Passmot/ @anon3479`, avec le `/` et le `@` imposés. Le nom de l'app sert de bouton « à propos » et un triple appui dessus propose d'effacer toutes les données.
+- Textes tout en minuscules, en-têtes de section en capitales (« CONNECTIVITY », « DANGER ZONE »), interrupteurs texte ON/OFF à la place des boutons système.
+- Commandes `/` : 12 à 15 selon la plateforme (`/msg`, `/who`, `/hug`, `/slap`, `/pay`, `/group`, `/ping`, `/trace`, `/drop`, `/j`...). Sur Android, créer ou rejoindre un `#salon` nommé n'est possible qu'avec `/j`. Sur iOS, les groupes chiffrés ne se créent qu'avec `/group`.
+- Identifiants hexadécimaux visibles : suffixes `#a1b2` derrière les noms, empreintes en hexadécimal groupé.
+
+### Vocabulaire
+
+Dans les chaînes de l'interface : « mesh » (32 occurrences Android, 42 iOS), « relay », « peer », « geohash », « Tor », « Nostr », « bridge », « teleport », « gateway », « rendezvous cell », « proof of work », « fingerprint », « handshake », « cashu ecash token », « wss:// », « .onion ». Plusieurs textes sont codés en dur en anglais hors des fichiers de traduction (descriptions des permissions Android, réponses des commandes, « Live push-to-talk »).
+
+### Premier lancement
+
+- Android : un écran unique et long (slogan « The sidegroup chat », notre bloc d'accueil, carte « Your Privacy is Protected », puis 6 cartes de permissions : appareils à proximité, position précise, Wi-Fi Aware, position en arrière-plan, notifications, optimisation de batterie), un bouton « Grant Permissions », puis jusqu'à 4 écrans de vérification (position en arrière-plan, Bluetooth, services de localisation, batterie). Aucun choix de nom : l'app attribue `anon` + 4 chiffres.
+- iOS : aucun accueil. Écran de lancement encore en « bitchat » vert sur noir en Menlo, demande Bluetooth, demande notifications, puis la timeline `#mesh` vide. Même nom aléatoire.
+- Dans les 2 cas, le premier écran utile est vide, avec un texte d'aide en anglais (« you're on #mesh », « tap bitchat/ for help »).
+
+### Écran principal
+
+- Tout tient dans une seule timeline publique, avec les conversations, les personnes, les salons et les groupes rangés dans une feuille « Network » / « people » de 4 sections.
+- L'en-tête cumule jusqu'à 8 éléments : logo, `/`, `@`, nom éditable, enveloppe, notes de lieu, badge de canal (« mesh » ou `#u4pruy`), compteur de personnes.
+- Les fonctions Internet (canaux par geohash avec globe 3D, Tor, relais Nostr, pont mesh, notes de lieu, paiements Cashu, preuve de travail, partage d'APK, panneau de debug) sont au même niveau que la messagerie Bluetooth.
+
+### Ce qui est déjà en place côté Passmot
+
+- Palette forêt/abricot/ivoire sur les 2 plateformes (patch `0001`, `BrandTheme`). Les mises en page ne changent pas.
+- Bloc d'accueil avec `mains-transmission.png` dans l'écran de permissions Android et dans « À propos » sur iOS.
+- Textes renommés (739 chaînes Android surchargées par `brand_strings.py`).
+- Icône « passage ouvert ».
+
+Couleurs qui contournent encore le thème : orange, rouge, vert, cyan, violet et jaune codés en dur (environ 50 occurrences iOS, 80 Android, surtout dans les écrans de vérification, de debug, de fichiers et l'en-tête).
+
+## 2. Principes pour Passmot
+
+1. **Une messagerie d'abord.** Les codes connus (liste de conversations, bulles, nom en haut, bouton « + » pour joindre) sont adoptés tels quels. On n'invente pas une grammaire.
+2. **Le papier reste dans les illustrations.** Décision du vault : pas de texture sous les messages. Les bulles sont plates, les illustrations en papier découpé habitent l'accueil, les états vides et l'aide.
+3. **Le vocabulaire de la marque remplace le jargon.** « Mot », « billet », « de main en main », « à portée », « autour de moi ». Le mot « mesh » disparaît de l'interface courante.
+4. **Les fonctions avancées existent mais se rangent.** Internet, Tor, relais, geohash, paiements, debug : un seul endroit, « Réglages avancés », replié.
+5. **Lisible par tout le monde.** Grandes tailles, contraste, tailles dynamiques, cibles tactiles de 44 pt, lecteurs d'écran. Exigences déjà notées dans le vault.
+6. **Rien ne change dans le protocole.** Tout ce qui suit touche l'interface et les textes. Les dossiers verrouillés par `protocol_inventory.py` restent intacts.
+
+## 3. Proposition, écran par écran
+
+### 3.1 Fondations : typographie et couleurs
+
+- **Corps de texte** : police humaniste, pas monospace. Le plus simple et le plus lisible : police système (Roboto sur Android, SF sur iOS), déjà optimisée pour les tailles dynamiques. La monospace reste réservée aux empreintes et aux identifiants techniques.
+- **Titres** : une police d'affichage grasse, dans l'esprit du « On se retrouve. » des affiches, pour les écrans d'accueil et les états vides. À choisir et à embarquer (1 seule fonte, 2 graisses maximum). Décision à prendre.
+- **Tailles** : corps 16 sp/pt minimum (14 aujourd'hui), noms 16 semi-gras, heure 12 en tertiaire.
+- **Couleurs** : tout passe par les jetons `BrandTheme`. Correspondances :
+
+| Usage | Clair | Sombre |
+|---|---|---|
+| Fond | ivoire `#F6F3EC` | forêt profonde `#102C23` |
+| Texte | forêt `#17382D` | ivoire |
+| Mes messages (fond de bulle) | abricot `#F3A46B` | abricot |
+| Mes messages (texte) | forêt `#102C23` | forêt `#102C23` |
+| Messages reçus (fond) | `#EDEAE2` | `#1D4032` |
+| Accent (liens, boutons) | forêt `#174B3C` | vert clair `#8AC6A7` |
+| Alerte | `#C8102E` | `#FF5A5F` |
+| Privé (verrou, mention) | abricot foncé `#9C4F1D` | abricot |
+
+L'abricot `#F3A46B` ne sert jamais pour du texte sur ivoire (contraste 2,1:1, insuffisant). Pour du texte, c'est `#9C4F1D`. Les couleurs par personne (teinte dérivée du nom) sont conservées pour les salons publics, désaturées pour rester dans la gamme.
+
+### 3.2 Premier lancement : 3 écrans
+
+Remplace l'écran de permissions Android et l'absence d'accueil iOS. Même parcours sur les 2 plateformes.
+
+1. **« Tes mots passent de main en main. »** Illustration `mains-transmission.png`. Une phrase : « Passmot envoie tes messages aux téléphones proches, par Bluetooth, même sans réseau. » Bouton « Commencer ».
+2. **« Comment on t'appelle ? »** Illustration `papier-abricot.png` ou `billet-garde-place.png` en fond de champ. Champ de saisie avec un prénom ou un pseudo, aide : « Les personnes autour de toi verront ce nom. Tu peux le changer quand tu veux. » Un nom proposé si on passe (« Voyageur 42 » plutôt que `anon3479`). Bouton « Continuer ».
+3. **« Pour parler autour de toi, il faut le Bluetooth. »** Illustration `main-accueillir.png`. 2 lignes, pas 6 cartes : « Appareils à proximité : pour voir les téléphones proches. » et, sur Android seulement, « Position : Android l'exige pour le Bluetooth. Passmot ne la lit pas et ne l'envoie nulle part. » Bouton « Activer ». Les demandes système s'enchaînent.
+
+Le reste (position en arrière-plan, optimisation de batterie, notifications) n'est plus un écran bloquant : c'est une bannière dans l'app, « Pour rester joignable écran éteint, autorise Passmot en arrière-plan », avec un bouton et un « plus tard ».
+
+Côté code : sur Android, on étend la machine d'états `OnboardingState` (comme prévu dans `BrandWelcome.kt`), on ne l'enveloppe pas. Sur iOS, un écran plein affiché une fois, piloté par une préférence.
+
+### 3.3 Écran d'accueil : la messagerie
+
+Aujourd'hui l'app s'ouvre sur la timeline publique vide. Proposition : s'ouvrir sur une **liste de conversations**, comme toute messagerie.
+
+- **En-tête** : logo (2 bulles) à gauche, « Passmot » ou le nom choisi, bouton réglages à droite. Plus de `/`, plus de `@`, plus de triple appui caché : « Tout effacer » devient un bouton explicite dans les réglages, avec confirmation.
+- **Carte « Autour de moi »** en haut, toujours présente : « 3 personnes à portée » (ou « Personne à portée pour l'instant »), appui pour ouvrir le salon public de proximité. C'est le `#mesh` actuel, renommé.
+- **Conversations privées** en dessous, avec nom, dernier message, heure, pastille non lu. Vide au début, avec `main-offrir.png` et « Appuie sur une personne à portée pour lui écrire en privé. »
+- **Personnes à portée** : onglet ou section accessible depuis la carte, remplace la feuille « Network ». Une ligne par personne : nom, point vert « à portée directe » ou gris « via un autre téléphone », bouton « Écrire ». Le suffixe `#a1b2` n'apparaît qu'en cas de doublon de nom, en gris.
+
+Variante plus légère si on veut rester proche d'upstream : garder la timeline publique comme écran principal, mais avec l'en-tête simplifié, la carte « 3 personnes à portée » et la feuille « Network » retitrée « Autour de moi ». Moins de code, moins de clarté.
+
+### 3.4 La conversation
+
+- **Bulles** : les miennes en abricot à droite, les autres en surface claire à gauche, coins arrondis 16 avec une petite queue (jetons déjà présents dans `ChatVisualTokens.kt`). Pas de texture, pas de bord déchiré. L'écho du « billet » vient de la couleur, pas du décor.
+- **Nom de l'expéditeur** au-dessus de la bulle dans les salons, absent en privé. Heure en petit, à droite, `19:13`.
+- **Messages système** (« Léa est à portée », « connexion sécurisée établie ») centrés, en gris, sans `*` ni `//`.
+- **Saisie** : « Écrire un mot… » en public, « Message privé à Léa » en privé. Un bouton « + » regroupe photo, fichier et vocal au lieu de 3 icônes visibles. Le micro reste visible quand le champ est vide (usage courant).
+- **Commandes `/`** : conservées pour compatibilité, mais la boîte de suggestions ne s'ouvre que si on tape `/`. Les réponses sont traduites. `/slap` et `/hug` restent, en français (« fait un câlin à », « lance une truite à »). Rien n'exige une commande : rejoindre un salon nommé et créer un groupe ont un bouton.
+- **État vide d'un salon public** : `main-accueillir.png` et « Personne n'a encore écrit ici. Les mots envoyés ici sont visibles par tous les téléphones à portée. »
+- **Mention de confidentialité** en privé : une ligne discrète « Chiffré de bout en bout » quand la session est établie, « Connexion en cours » sinon, avec un appui qui ouvre la vérification.
+
+### 3.5 Vérification et sécurité
+
+- « Vérifier » devient « Se reconnaître » : l'écran QR garde ses 2 faces, « Montrer mon code » et « Scanner le code d'un ami », en plein écran, logo au centre du QR.
+- L'écran d'empreintes garde l'hexadécimal (c'est la seule chose à comparer) mais explique en une phrase : « Si ces 2 suites sont identiques sur vos 2 téléphones, personne ne s'est glissé entre vous. » Bouton « C'est bien lui, c'est bien elle ».
+
+### 3.6 Réglages
+
+Deux niveaux.
+
+- **Réglages** : nom, apparence (système, clair, sombre), langue, rester actif en arrière-plan, notifications (masquer l'aperçu), aide, à propos, tout effacer.
+- **Réglages avancés**, repliés avec une phrase « Pour les usages particuliers. L'app fonctionne sans. » : fonctions Internet (canaux par zone, Tor, relais, pont), paiements, preuve de travail, filtre anti-spam, partage de l'app par hotspot, outils de diagnostic.
+
+« À propos » accueille `symbole-entraide.png`, le texte sur bitchat et la licence GPL, à la place des cartes « Offline Communication / E2E / No Tracking ».
+
+### 3.7 Détails de marque à corriger tout de suite
+
+- Écran de lancement iOS : « bitchat » vert sur noir en Menlo. À remplacer par le logo sur fond ivoire (sombre : fond forêt).
+- 4 chaînes iOS parlent encore de bitchat (« tap bitchat/ for help », « bitchatters nearby », note du triple appui, lien de partage `bitchat://geohash`). Ce dernier doit rester tel quel : c'est le format du réseau.
+- Textes anglais codés en dur : à traduire via des ressources.
+- Notification « 👥 bitchatters nearby! » devient « Quelqu'un est à portée ».
+
+### 3.8 Illustrations : où et comment
+
+| Fichier | Emplacement |
+|---|---|
+| `mains-transmission.png` | accueil écran 1, « à propos » |
+| `papier-abricot.png`, `billet-garde-place.png` | accueil écran 2 (choix du nom) |
+| `main-accueillir.png` | accueil écran 3, état vide d'un salon |
+| `main-offrir.png` | état vide des conversations privées |
+| `symbole-entraide.png` | « à propos », bannière de l'organisation GitHub |
+| `papier-ivoire.png` | fond d'une aide contextuelle ou d'une bannière |
+| affiches `communication-*.png` | communication externe seulement |
+
+Les masters font 1024 à 1536 px de côté et pèsent lourd. Il faudra des exports par densité (Android `drawable-xxhdpi` et suivants, iOS 2x/3x), en WebP ou PNG optimisé, découpés à la zone utile. `symbole-entraide.png` a un fond noir lumineux qui ne tient pas sur ivoire : à retravailler ou à réserver au mode sombre.
+
+## 4. Contraintes de la surcouche
+
+Chaque changement est un patch sur l'upstream verrouillé, et `verify.py` refuse tout fichier hors liste. Trois conséquences :
+
+- **Petits patchs, gros effet d'abord.** Typographie, jetons de couleur, textes et icônes se changent dans 3 ou 4 fichiers par plateforme (`Typography.kt`, `ChatVisualTokens.kt`, `BrandTheme.kt`, `Font+Bitchat.swift`, `Theme.swift`) et dans les chaînes déjà surchargées. C'est le meilleur rapport effet/maintenance.
+- **Les nouveaux écrans vont dans l'overlay**, pas dans des patchs : accueil, liste de conversations, réglages avancés sont des fichiers à nous, raccordés par un patch de quelques lignes. L'allowlist de `verify.py` s'élargit à ces fichiers, jamais aux dossiers protocole.
+- **La refonte de l'écran principal est le point coûteux.** `ChatScreen.kt`, `ChatHeader.kt`, `MeshPeerListSheet.kt` (2 000 lignes), `ContentView.swift`, `ContentSheetViews.swift` évoluent souvent upstream. Les patcher en profondeur rend chaque mise à jour upstream plus longue. La variante légère du 3.3 limite ce coût ; la liste de conversations en écran d'accueil le double.
+
+Ordre de grandeur : les 3 premières phases ci-dessous touchent environ 15 fichiers upstream par plateforme, contre 7 Android et 12 iOS aujourd'hui.
+
+## 5. Phases proposées
+
+| Phase | Contenu | Effet visible |
+|---|---|---|
+| 1. Sobre | police humaniste, tailles, couleurs codées en dur ramenées aux jetons, textes français sans jargon, placeholders, écran de lancement iOS, fonctions avancées repliées, « tout effacer » explicite | l'app ressemble déjà à une messagerie, sans toucher aux écrans |
+| 2. Accueil | 3 écrans de premier lancement, choix du nom, bannières à la place des écrans bloquants, états vides illustrés | une personne nouvelle comprend l'app seule |
+| 3. Messagerie | bulles, carte « Autour de moi », feuille « Network » refondue ou liste de conversations, bouton « + », boutons pour salons et groupes | l'usage quotidien ressemble à ce que les gens connaissent |
+| 4. Finitions | exports d'illustrations par densité, revue sur appareils (Galaxy A15, iPhone), contraste, tailles dynamiques, VoiceOver et TalkBack, mode sombre | prêt à montrer |
+
+Chaque phase se termine par une compilation des 2 plateformes et une passe sur les 108 tests Android et 65 tests iOS.
+
+## 6. Décisions à prendre
+
+1. Écran d'accueil : liste de conversations (vraie messagerie, plus de code) ou timeline publique simplifiée (plus proche d'upstream) ?
+2. Police de titres : laquelle, et accepte-t-on d'embarquer une fonte ?
+3. Nom à l'inscription : prénom encouragé, pseudo, ou nom proposé au hasard mais lisible ?
+4. Commandes `/` : conservées et traduites (proposé) ou retirées des suggestions ?
+5. Orthographe Passmot / Passemot / Passe-Mot, qui apparaîtra sur l'écran d'accueil.
+6. Jusqu'où s'éloigner d'upstream : accepte-t-on des patchs plus lourds sur `ChatScreen` et `ContentView` ?
+
+## Sources
+
+- Code : `build/android-*/source/app/src/main/java/com/bitchat/android/{ui,onboarding}` et `build/ios-*/source/bitchat/{Views,Utils,Brand}`.
+- Vault : « Passmot Hub » et « Passmot, Journal de création et décisions ».
+- Assets : `~/Documents/Passmot/passmot-assets-v2/` (LIRE-MOI, manifest, messages) et `passmot-logo-passage-ouvert-v1/README.md`.
+- Capture de l'app actuelle sur Galaxy A15, 2026-10-30.
