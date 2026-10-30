@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_intro_title">Talking with people nearby</string>
+    <string name="brand_intro_body">Bluetooth conversations depend on nearby phones, obstacles and system limits. Public conversations are visible to their participants. Internet and Nostr features can use online relays. Some data is stored on your device. Compatibility with bitchat still needs testing on phones.</string>
+</resources>

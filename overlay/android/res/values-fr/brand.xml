@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_intro_title">Parler avec les personnes à proximité</string>
+    <string name="brand_intro_body">Les conversations Bluetooth dépendent des téléphones proches, des obstacles et des limites du système. Les conversations publiques sont visibles par leurs participants. Les fonctions Internet et Nostr peuvent utiliser des relais en ligne. Certaines données sont conservées sur votre appareil. La compatibilité avec bitchat reste à tester sur téléphones.</string>
+</resources>

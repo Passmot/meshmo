@@ -1,0 +1,38 @@
+--- a/app/src/main/java/com/bitchat/android/util/ApkDownloadSource.kt
++++ b/app/src/main/java/com/bitchat/android/util/ApkDownloadSource.kt
+@@ -43,20 +43,8 @@
+ internal object DefaultApkDownloadSources {
+     const val GITHUB_ID = "github-releases"
+ 
+-    val all = listOf(
+-        ApkDownloadSource(
+-            id = GITHUB_ID,
+-            displayName = "GitHub Releases",
+-            latestApkUrls = listOf(
+-                "https://github.com/permissionlesstech/bitchat-android/releases/latest/" +
+-                    "download/bitchat-android-universal.apk",
+-                // Releases published before the stable asset-name rollout use
+-                // this filename. Remove when supported releases all use the primary URL.
+-                "https://github.com/permissionlesstech/bitchat-android/releases/latest/" +
+-                    "download/app-universal-release.apk"
+-            )
+-        )
+-    )
++    // Passmot has no trusted release feed. Installed APK sharing remains available.
++    val all: List<ApkDownloadSource> = emptyList()
+ }
+ 
+ /**
+--- a/app/src/main/java/com/bitchat/android/util/GitHubReleaseClient.kt
++++ b/app/src/main/java/com/bitchat/android/util/GitHubReleaseClient.kt
+@@ -83,6 +83,10 @@
+     private val mutex = Mutex()
+ 
+     override suspend fun latestRelease(): Result<ReleaseSnapshot> = withContext(Dispatchers.IO) {
++        // Stop before cache, Tor routing, or HTTP; upstream releases are not this product.
++        if (!releasesEnabled) {
++            return@withContext Result.failure(IOException("APK release feed is disabled for Passmot"))
++        }
+         mutex.withLock {
+             val cached = readCache()
+             val now = nowMillis()

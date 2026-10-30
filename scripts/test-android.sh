@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Targeted tests: product APK policy, wire formats, crypto transcript, QR and relay.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SOURCE="${1:?Usage: test-android.sh <prepared-source-directory>}"
+python3 -B "$ROOT/scripts/verify.py" android "$SOURCE"
+export JAVA_HOME="${PASSMOT_JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}"
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+cd "$SOURCE"
+./gradlew "-Dorg.gradle.java.home=$JAVA_HOME" --no-daemon :app:testDebugUnitTest \
+  --tests 'com.bitchat.android.util.BrandReleasePolicyTest' \
+  --tests 'com.bitchat.android.util.ApkDownloadSourceTest' \
+  --tests 'com.bitchat.android.util.GitHubReleaseClientTest' \
+  --tests 'com.bitchat.android.util.DistributionInfoProviderTest' \
+  --tests 'com.bitchat.android.protocol.BinaryProtocolTest' \
+  --tests 'com.bitchat.android.contracts.PacketPayloadLimitsWireContractTest' \
+  --tests 'com.bitchat.android.noise.NoiseExternalVectorTest' \
+  --tests 'com.bitchat.android.services.VerificationServiceTest' \
+  --tests 'com.bitchat.android.mesh.PacketRelayManagerTest' \
+  --tests 'com.bitchat.android.mesh.BluetoothHandleLifecycleTest'

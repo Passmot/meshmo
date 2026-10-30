@@ -1,0 +1,8 @@
+0001-brand-theme-colors.patch
+0002-isolate-installation.patch
+0003-disable-upstream-apk-downloads.patch
+0004-native-onboarding-content.patch
+0005-scope-notification-and-debug-actions.patch
+0006-release-policy-testability.patch
+0007-adapt-release-policy-tests.patch
+0008-refresh-ble-handles-on-start.patch

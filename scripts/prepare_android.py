@@ -1,0 +1,30 @@
+from pathlib import Path
+import os
+import shutil
+import subprocess
+
+def configure(root, dest, cfg, replace):
+    build = dest/'app/build.gradle.kts'
+    replace(build, 'applicationId = "com.bitchat.droid"', f'applicationId = "{cfg["ANDROID_APPLICATION_ID"]}"')
+    replace(build, 'versionCode = 42', f'versionCode = {cfg["PRODUCT_BUILD"]}')
+    replace(build, 'versionName = "2.2.0"', f'versionName = "{cfg["PRODUCT_VERSION"]}"')
+    replace(build, 'BITCHAT_GITHUB_RELEASE_CERT_SHA256', 'PASSMOT_RELEASE_CERT_SHA256', 3)
+    target=dest/'app/src/main/java/com/bitchat/android/brand'
+    target.mkdir(parents=True)
+    for f in (root/'overlay/android/java/brand').glob('*.kt'):
+        shutil.copy2(f,target/f.name)
+    for f in (root/'overlay/android/res').rglob('*'):
+        if f.is_file():
+            target=dest/'app/src/main/res'/f.relative_to(root/'overlay/android/res')
+            target.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(f,target)
+    env={**os.environ, **cfg}
+    for variant in ('debug','release'):
+        subprocess.run(['python3','-I',str(root/'scripts/brand_strings.py'),str(dest/'app/src/main/res'),str(dest/f'app/src/{variant}/res')],env=env,check=True)
+    tests=dest/'app/src/test/kotlin/com/bitchat/android'
+    test_overlay=root/'overlay/android/test'
+    for f in test_overlay.rglob('*.kt'):
+        relative=f.relative_to(test_overlay)
+        target=tests/('util' if len(relative.parts) == 1 else relative.parent)/f.name
+        target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(f,target)

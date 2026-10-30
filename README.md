@@ -1,0 +1,85 @@
+# Passmot
+
+Passmot est un client Android et iOS du réseau [bitchat](https://github.com/permissionlesstech/bitchat) : messagerie pair à pair par Bluetooth, sans compte ni serveur, avec Nostr en complément.
+
+Ce dépôt ne contient pas de fork. Il contient une surcouche (thème, textes, identité d'installation, quelques correctifs) appliquée par script sur une version précise des sources officielles. Le réseau, les trames, la cryptographie et les formats QR restent ceux de bitchat, et les scripts refusent toute modification hors de ce périmètre.
+
+| Plateforme | Base upstream | Commit |
+|---|---|---|
+| Android | [bitchat-android](https://github.com/permissionlesstech/bitchat-android) `v2.2.0` | `20501fdfe0d56c7705c377d4a263b01d8f38eeeb` |
+| iOS | [bitchat](https://github.com/permissionlesstech/bitchat) `v1.8.0` | `30c58eee349e172b37f69faa2113c9d5f2c76c23` |
+
+Version Passmot : `0.1.0` (build 2).
+
+## État
+
+Projet expérimental, aucune version publiée sur un store.
+
+- Android : APK debug compilé, 108 tests ciblés au vert (protocole, Noise, relais, politique APK, cycle de vie Bluetooth). Un échange avec bitchat iOS a été observé.
+- iOS : build Release compilé, signé, installé et lancé sur iPhone. 65 tests de protocole au vert sur simulateur.
+- La matrice d'interopérabilité sur téléphones reste à faire : voir [docs/INTEROPERABILITE.md](docs/INTEROPERABILITE.md).
+
+## Contenu
+
+```
+brand.env        nom, version et identifiants d'installation
+upstream.lock    dépôts, tags et commits upstream
+overlay/         fichiers ajoutés (thème, textes, illustration, tests)
+patches/         modifications des fichiers upstream, appliquées dans l'ordre de patches/*/series
+scripts/         préparation, vérification, build
+tests/           tests Python des scripts
+```
+
+## Construire
+
+Prérequis communs : Git, Python 3.9+.
+
+- Android : JDK 21, SDK Android 37, build-tools 37.0.0. Le JDK d'Android Studio est utilisé par défaut, `PASSMOT_JAVA_HOME` permet d'en choisir un autre.
+- iOS : Xcode 26.5, iOS 16.0 minimum.
+
+```sh
+python3 -B -m unittest discover -s tests -v
+./scripts/build-android.sh debug
+./scripts/build-ios.sh --ios-target device
+./scripts/build-ios.sh --ios-target simulator
+```
+
+Chaque build clone la version verrouillée dans un nouveau dossier `build/<plateforme>-*/source`, vérifie tag et commit, applique les patchs et la surcouche, puis compile. Un ancien dossier n'est jamais réutilisé ni effacé.
+
+Les builds iOS sortent non signés. Sur appareil, la configuration par défaut est Release (réseau Bluetooth principal). Sur simulateur, c'est Debug, qui utilise chez bitchat un UUID de test distinct : ne pas s'en servir pour tester l'échange avec d'autres téléphones. La signature est décrite dans [docs/IDENTITE.md](docs/IDENTITE.md#signer-et-installer-sur-iphone).
+
+Préparer et compiler séparément, ou partir d'un clone local :
+
+```sh
+python3 -B scripts/prepare.py android --source /chemin/vers/bitchat-android
+python3 -B scripts/build.py android --prepared /chemin/vers/build/android-xxxx/source
+```
+
+Si le clone SwiftPM échoue sur une connexion lente, `scripts/seed-ios-dependency.py <source préparée>` amorce un cache à partir de la révision exacte de `Package.resolved`, à passer ensuite avec `--swift-package-cache`.
+
+## Vérifier
+
+`scripts/verify.py` s'exécute à chaque préparation et à chaque build. Il échoue si :
+
+- un fichier upstream est modifié hors de la liste autorisée, ou supprimé ;
+- un fichier réseau, protocole ou crypto diffère du commit verrouillé (deux exceptions Android contrôlées par empreinte, voir [docs/INTEROPERABILITE.md](docs/INTEROPERABILITE.md)) ;
+- l'identité générée ne correspond pas à `brand.env`.
+
+À côté de chaque `source/`, la préparation écrit `provenance.json` (entrées, empreintes, outils, résultat), `protocol-inventory.json` et `upstream-diff.patch`.
+
+```sh
+python3 -B scripts/verify.py android build/android-xxxx/source
+./scripts/test-android.sh build/android-xxxx/source
+```
+
+## Limites
+
+- Pas de clé de signature release Android, pas de distribution store, pas de mise à jour automatique.
+- Les builds ne sont pas reproductibles bit pour bit, et la reconstruction sur une machine vierge n'a pas été testée.
+- L'icône est provisoire.
+
+## Licence
+
+GPL-3.0, voir [LICENSE](LICENSE). bitchat-android est sous GPL-3.0, bitchat iOS est dans le domaine public (Unlicense). Détails dans [NOTICE.md](NOTICE.md).
+
+Passmot est un projet indépendant, sans lien avec les auteurs de bitchat.

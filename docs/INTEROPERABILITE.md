@@ -1,0 +1,55 @@
+# Interopérabilité avec bitchat
+
+Passmot rejoint le réseau bitchat existant, il n'en crée pas un autre. Transports, trames, routage, cryptographie et formats de vérification restent ceux des versions verrouillées dans `upstream.lock`. Une compilation réussie ne prouve pas que deux téléphones échangent : seuls les essais physiques le montrent.
+
+Sur iOS, la configuration Debug de bitchat utilise un UUID Bluetooth de test (`…4B5A`) et Release l'UUID principal (`…4B5C`), partagé avec Android. Les essais entre téléphones se font donc en Release.
+
+## Ce qui est verrouillé
+
+`scripts/verify.py` refuse toute différence hors de la liste autorisée. `scripts/protocol_inventory.py` compare octet par octet les fichiers des dossiers suivants au commit upstream :
+
+- Android : `protocol/`, `crypto/`, `noise/`, `mesh/`, `nostr/`, `sync/`, `services/`, `wifiaware/`
+- iOS : `Noise/`, `Protocols/`, `Nostr/`, `Sync/`, `Services/`
+
+Exceptions contrôlées :
+
+- Android, `BluetoothGattServerManager.kt` et `BluetoothGattClientManager.kt` (patch `0008`). Upstream récupère l'advertiser et le scanner Bluetooth une seule fois, à la construction. Si Bluetooth n'est pas encore prêt à ce moment, l'app reste muette jusqu'au redémarrage. Le patch les récupère à chaque démarrage. Les empreintes avant et après sont fixées dans `patches/android/0008-reviewed-hashes.json`. Aucun UUID ni format ne change.
+- iOS, `KeychainManager.swift` : raccordement du service de trousseau à `BrandConfig`.
+
+Restent aussi inchangés : les QR `bitchat://verify`, les identifiants Nostr `bitchat1:`, les domaines cryptographiques, les UUID de découverte et les liens internes `bitchat://user` et `bitchat://geohash`.
+
+## Tests automatisés
+
+1. `python3 -B -m unittest discover -s tests -v` : renommage des textes sans toucher aux identifiants techniques.
+2. `scripts/verify.py <android|ios> <source>` : différences autorisées, identité, empreintes.
+3. `scripts/test-android.sh <source>` : 10 classes, dont `BinaryProtocolTest`, `PacketPayloadLimitsWireContractTest`, `NoiseExternalVectorTest` (vecteurs Cacophony/Noise-C), `PacketRelayManagerTest`, la politique APK et `BluetoothHandleLifecycleTest`. Les 5 tests de ce dernier échouent sur upstream et passent avec le patch.
+4. iOS, sur simulateur : `PacketsTests`, `PacketPayloadCapInteropTests`, `NoiseProtocolTests`, `VerificationServiceTests`, `NostrProtocolTests`.
+
+Ces tests ne couvrent ni la radio réelle, ni le fonctionnement en arrière-plan.
+
+## Matrice sur téléphones
+
+Chaque ligne se teste dans les deux sens, sans Internet pour les colonnes mesh.
+
+| Client A | Client B | Découverte | Public | DM (Noise) | QR | Relais | Reconnexion | Écran éteint |
+|---|---|---|---|---|---|---|---|---|
+| Passmot Android | bitchat Android v2.2.0 | | | | | | | |
+| Passmot Android | bitchat iOS v1.8.0 | | | | | | | |
+| Passmot iOS | bitchat Android v2.2.0 | | | | | | | |
+| Passmot iOS | bitchat iOS v1.8.0 | | | | | | | |
+| Passmot Android | Passmot iOS | | | | | | | |
+| Passmot Android | Passmot Android | | | | | | | |
+| Passmot iOS | Passmot iOS | | | | | | | |
+
+Pour chaque essai, noter la version de l'OS, le modèle, la version de chaque client et le résultat. Utiliser des appareils et des messages de test, sans numéro de série ni position réelle.
+
+### Procédure
+
+1. Coexistence : installer Passmot et bitchat sur le même téléphone, dans les deux ordres. Vérifier que les deux démarrent, s'arrêtent et notifient indépendamment.
+2. Découverte et message public, Bluetooth seul, dans chaque sens.
+3. Message privé, puis vérification par QR avec le scanner de l'autre client.
+4. Relais A, B, C : montrer d'abord que A et C ne se voient pas sans B, puis rallumer B.
+5. Couper et rétablir Bluetooth, éloigner les téléphones, mettre l'app en arrière-plan, éteindre l'écran, refuser puis révoquer des permissions.
+6. Séparément : partage de l'APK installé, extension de partage iOS, conservation de l'identité après une mise à jour signée par la même clé.
+
+Internet et Nostr, fichiers, messages vocaux, messages différés et Wear OS demandent leurs propres essais.

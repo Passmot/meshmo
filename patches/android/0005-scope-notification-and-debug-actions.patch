@@ -1,0 +1,36 @@
+--- a/app/src/debug/AndroidManifest.xml
++++ b/app/src/debug/AndroidManifest.xml
+@@ -12,7 +12,7 @@
+             android:exported="true"
+             tools:ignore="ExportedReceiver">
+             <intent-filter>
+-                <action android:name="com.bitchat.droid.TEST_HOOK" />
++                <action android:name="${applicationId}.TEST_HOOK" />
+             </intent-filter>
+         </receiver>
+     </application>
+--- a/app/src/debug/java/com/bitchat/android/testhook/TestHookReceiver.kt
++++ b/app/src/debug/java/com/bitchat/android/testhook/TestHookReceiver.kt
+@@ -23,7 +23,7 @@
+ 
+     companion object {
+         const val TAG = "TestHook"
+-        const val ACTION = "com.bitchat.droid.TEST_HOOK"
++        const val ACTION = com.bitchat.android.BuildConfig.APPLICATION_ID + ".TEST_HOOK"
+         private const val DEFAULT_OVERALL_TIMEOUT_MS = 180_000L
+     }
+ 
+--- a/app/src/main/java/com/bitchat/android/ui/NotificationManager.kt
++++ b/app/src/main/java/com/bitchat/android/ui/NotificationManager.kt
+@@ -60,9 +60,9 @@
+         const val EXTRA_SENDER_NICKNAME = "sender_nickname"
+         const val EXTRA_GEOHASH = "geohash"
+         const val ACTION_REPLY_TO_CONVERSATION =
+-            "com.bitchat.android.action.REPLY_TO_CONVERSATION"
++            com.bitchat.android.BuildConfig.APPLICATION_ID + ".action.REPLY_TO_CONVERSATION"
+         const val ACTION_MARK_CONVERSATION_READ =
+-            "com.bitchat.android.action.MARK_CONVERSATION_READ"
++            com.bitchat.android.BuildConfig.APPLICATION_ID + ".action.MARK_CONVERSATION_READ"
+         const val KEY_TEXT_REPLY = "conversation_reply_text"
+ 
+         private val liveManagers: MutableSet<NotificationManager> =

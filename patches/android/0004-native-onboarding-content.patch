@@ -1,0 +1,12 @@
+--- a/app/src/main/java/com/bitchat/android/onboarding/PermissionExplanationScreen.kt
++++ b/app/src/main/java/com/bitchat/android/onboarding/PermissionExplanationScreen.kt
+@@ -82,6 +82,9 @@
+                     color = colorScheme.onBackground.copy(alpha = 0.7f)
+                 )
+             }
++
++            // Stateless product content in the existing permission flow.
++            com.bitchat.android.brand.BrandOnboardingContent()
+ 
+             // Privacy assurance section - matching AboutSheet card style
+             Surface(

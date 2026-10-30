@@ -1,0 +1,16 @@
+diff --git a/app/src/main/java/com/bitchat/android/ui/theme/Theme.kt b/app/src/main/java/com/bitchat/android/ui/theme/Theme.kt
+index f2c4b0b..eb31506 100644
+--- a/app/src/main/java/com/bitchat/android/ui/theme/Theme.kt
++++ b/app/src/main/java/com/bitchat/android/ui/theme/Theme.kt
+@@ -82,8 +82,9 @@ fun BitchatTheme(
+         }
+     }
+ 
+-    val colorScheme = if (shouldUseDark) DarkBitchatColorScheme else LightBitchatColorScheme
+-    val palette = if (shouldUseDark) DarkBitchatPalette else LightBitchatPalette
++    // Passmot: brand colors (overlay/android/java/brand/BrandTheme.kt)
++    val colorScheme = if (shouldUseDark) com.bitchat.android.brand.BrandDarkColorScheme else com.bitchat.android.brand.BrandLightColorScheme
++    val palette = if (shouldUseDark) com.bitchat.android.brand.BrandDarkPalette else com.bitchat.android.brand.BrandLightPalette
+ 
+     val view = LocalView.current
+     SideEffect {
