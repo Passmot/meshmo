@@ -28,7 +28,7 @@
     "cd_connected_peers": "Personnes à portée",
     "bluetooth_needs_bullets": "• Voir les personnes proches\\n• Envoyer et recevoir des messages\\n• Fonctionner sans Internet",
     "location_explanation": "Passmot ne suit PAS ta position.\\n\\nAndroid exige la localisation pour chercher les téléphones Bluetooth à proximité.",
-    "location_needs_bullets": "• Exigée par Android pour chercher les téléphones proches\\n• Salons par zone (facultatif)\\n• Ta position n’est ni suivie ni envoyée",
+    "location_needs_bullets": "• Chercher les téléphones Bluetooth proches\\n• Salons par zone (facultatif)\\n• Ta position n’est ni suivie ni envoyée",
     "battery_optimization_explanation": "Passmot tourne en arrière-plan pour rester en contact avec les téléphones proches. L’optimisation de la batterie peut couper ces échanges, et retarder ou perdre des messages.\\n\\nLa désactiver rend la messagerie plus fiable.",
     "battery_optimization_explanation_short": "Pour rester joignable écran éteint, Passmot doit tourner en arrière-plan. L’optimisation de la batterie peut couper les échanges.",
     "battery_optimization_benefits": "• Messages reçus même écran éteint\\n• Relais des messages des autres\\n• Moins de coupures",
@@ -38,7 +38,24 @@
     "panic_confirm_body": "Cela supprime définitivement ton identité, tes clés, tes messages et tes médias sur ce téléphone, puis crée une nouvelle identité. C’est irréversible.",
     "panic_confirm_action": "Tout effacer",
     "system_panic_completed": "Toutes les données sont effacées. Nouvelle identité créée.",
-    "system_panic_incomplete": "Effacement incomplet : des données peuvent rester. Appuie 3 fois sur le logo pour réessayer."
+    "system_panic_incomplete": "Effacement incomplet : des données peuvent rester. Appuie 3 fois sur le logo pour réessayer.",
+    "background_location_required_title": "Rester joignable en arrière-plan",
+    "background_location_required_subtitle": "Facultatif, mais les messages arrivent mieux",
+    "background_location_explanation": "Android demande la position « toujours autorisée » pour que Passmot cherche les téléphones proches quand l’app est fermée, et après un redémarrage.",
+    "background_location_needs_for": "Avec cette autorisation, Passmot peut :",
+    "background_location_needs_bullets": "- trouver les téléphones proches quand l’app est fermée\\n- se reconnecter après un redémarrage\\n- relayer les messages en arrière-plan",
+    "background_location_privacy_note": "Passmot ne collecte et ne stocke JAMAIS ta position.",
+    "background_location_settings_tip": "Dans les réglages qui s’ouvrent, choisis « Toujours autoriser ».",
+    "grant_background_location": "Autoriser en arrière-plan",
+    "cd_privacy_protected": "Vie privée protégée",
+    "bluetooth_recommended": "Active le Bluetooth",
+    "bluetooth_needs_for": "Passmot a besoin du Bluetooth pour :",
+    "location_services_required": "Active la localisation",
+    "location_needs_for": "Android exige la localisation pour :",
+    "battery_optimization_enabled_title": "Garder Passmot actif",
+    "battery_optimization_skip": "Plus tard",
+    "benefits_of_disabling": "Pourquoi la désactiver",
+    "battery_optimization_success_message": "Passmot peut fonctionner en arrière-plan."
   },
   "values": {
     "message_hint": "Write a message…",
@@ -57,6 +74,11 @@
     "about_offline_mesh_title": "No internet needed",
     "notification_active_peers_title": "People nearby!",
     "mesh_service_notification_content": "Active, %1$d people in range",
-    "cd_connected_peers": "People in range"
+    "cd_connected_peers": "People in range",
+    "background_location_required_title": "Stay reachable in the background",
+    "background_location_required_subtitle": "Optional, but messages arrive more reliably",
+    "battery_optimization_enabled_title": "Keep Passmot running",
+    "bluetooth_recommended": "Turn on Bluetooth",
+    "location_services_required": "Turn on location"
   }
 }

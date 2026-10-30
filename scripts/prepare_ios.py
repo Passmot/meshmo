@@ -32,6 +32,8 @@ def configure(root, dest, cfg, replace):
                     dest/'bitchat/Assets.xcassets/BrandHandoff.imageset')
     shutil.copytree(root/'overlay/ios/Assets.xcassets/PassmotLaunchLogo.imageset',
                     dest/'bitchat/Assets.xcassets/PassmotLaunchLogo.imageset')
+    for imageset in (root/'overlay/ios/Assets.xcassets').glob('passmot_illustration_*.imageset'):
+        shutil.copytree(imageset,dest/'bitchat/Assets.xcassets'/imageset.name)
     swift='import Foundation\n\n// Generated from brand.env by scripts/prepare_ios.py.\nenum BrandConfig {\n'
     for key,var in [('BRAND_NAME','displayName'),('IOS_BUNDLE_ID','bundleID'),('IOS_APP_GROUP','appGroup'),('IOS_KEYCHAIN_SERVICE','keychainService'),('IOS_URL_SCHEME','urlScheme')]:
         swift+=f'    static let {var} = {json.dumps(cfg[key],ensure_ascii=False)}\n'

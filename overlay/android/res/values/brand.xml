@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="brand_intro_title">Talk with the people around you</string>
-    <string name="brand_intro_body">Your messages travel over Bluetooth, from phone to phone, without internet. Their range depends on the phones around you and on obstacles. The public room is visible to everyone in range; private messages are end-to-end encrypted. Some advanced features use the internet. Passmot also talks with phones running bitchat.</string>
+    <string name="brand_welcome_title">Your words, from hand to hand.</string>
+    <string name="brand_welcome_body">Passmot sends your messages to the phones around you over Bluetooth, even without a network. No account, no phone number.</string>
+    <string name="brand_welcome_action">Get started</string>
+    <string name="brand_name_title">What should people call you?</string>
+    <string name="brand_name_body">People around you will see this name. You can change it any time.</string>
+    <string name="brand_name_label">First name or nickname</string>
+    <string name="brand_name_action">Continue</string>
+    <string name="brand_name_skip">Later</string>
+    <string name="brand_bluetooth_title">Bluetooth lets you talk to people around you.</string>
+    <string name="brand_bluetooth_body">Android will ask for a few permissions: finding nearby devices, location (Android requires it for Bluetooth; Passmot never sends it anywhere) and notifications.</string>
+    <string name="brand_bluetooth_details">The public room is visible to everyone in range. Private messages are end-to-end encrypted. Some advanced features use the internet.</string>
+    <string name="brand_bluetooth_action">Turn on</string>
 </resources>

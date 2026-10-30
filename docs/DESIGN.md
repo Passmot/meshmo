@@ -183,6 +183,14 @@ Phase 1 faite le 2026-10-30 (patchs Android `0009` et iOS `0002`, tables de text
 
 Reporté : couleurs codées en dur (phase 3, avec la refonte de la messagerie), textes des écrans de permissions Android (codés en dur dans des fichiers que `verify.py` garde identiques à upstream, à traiter avec le nouvel accueil en phase 2), fonctions avancées repliées et « tout effacer » explicite (phase 3, réglages).
 
+Phase 2 faite le 2026-10-30 :
+
+- Android : accueil en 3 étapes (bienvenue, choix du nom, Bluetooth) dans `overlay/android/java/brand/BrandWelcome.kt`. Le patch `0004` fait déléguer l'écran de permissions upstream à cet accueil, avec le même `onContinue` : machine d'états et demandes de permissions inchangées. Le nom choisi passe par `ChatViewModel.setNickname`.
+- iOS : accueil plein écran au premier lancement (bienvenue, choix du nom) dans `overlay/ios/BrandOnboardingView.swift`, présenté une fois par le patch `0003`. Le nom passe par `AppChromeModel`.
+- Textes FR des écrans de vérification Android (position en arrière-plan, Bluetooth, localisation, batterie).
+
+Reporté : ces écrans de vérification restent des écrans séparés, pas des bannières, car leur enchaînement est dans `MainActivity.kt` que `verify.py` garde identique à upstream. Sur iOS, la demande Bluetooth du système peut apparaître avant l'accueil, car le Bluetooth démarre au lancement. Police d'affichage des titres : graisse système, en attendant le choix d'une fonte.
+
 ## 6. Décisions à prendre
 
 1. Écran d'accueil : liste de conversations (vraie messagerie, plus de code) ou timeline publique simplifiée (plus proche d'upstream) ?

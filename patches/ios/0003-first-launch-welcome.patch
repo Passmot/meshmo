@@ -1,0 +1,31 @@
+diff --git a/bitchat/BitchatApp.swift b/bitchat/BitchatApp.swift
+index 94b481c..7533e47 100644
+--- a/bitchat/BitchatApp.swift
++++ b/bitchat/BitchatApp.swift
+@@ -16,6 +16,8 @@ struct BitchatApp: App {
+ 
+     @StateObject private var runtime: AppRuntime
+     @AppStorage(AppTheme.storageKey) private var appThemeRawValue = AppTheme.matrix.rawValue
++    // Passmot: first-launch welcome (Brand/BrandOnboardingView.swift).
++    @AppStorage("passmot.onboarding.done") private var onboardingDone = false
+     #if os(iOS)
+     @Environment(\.scenePhase) var scenePhase
+     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+@@ -50,6 +52,17 @@ struct BitchatApp: App {
+                     runtime.handleOpenURL(url)
+                 }
+                 #if os(iOS)
++                .fullScreenCover(isPresented: Binding(get: { !onboardingDone }, set: { if !$0 { onboardingDone = true } })) {
++                    BrandOnboardingView { name in
++                        if let name {
++                            runtime.appChromeModel.setNickname(name)
++                            runtime.appChromeModel.validateAndSaveNickname()
++                        }
++                        onboardingDone = true
++                    }
++                }
++                #endif
++                #if os(iOS)
+                 .onChange(of: scenePhase) { newPhase in
+                     runtime.handleScenePhaseChange(newPhase)
+                 }

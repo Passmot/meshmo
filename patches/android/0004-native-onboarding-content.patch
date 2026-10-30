@@ -1,12 +1,15 @@
+diff --git a/app/src/main/java/com/bitchat/android/onboarding/PermissionExplanationScreen.kt b/app/src/main/java/com/bitchat/android/onboarding/PermissionExplanationScreen.kt
+index 42cba66..6d1b9e7 100644
 --- a/app/src/main/java/com/bitchat/android/onboarding/PermissionExplanationScreen.kt
 +++ b/app/src/main/java/com/bitchat/android/onboarding/PermissionExplanationScreen.kt
-@@ -82,6 +82,9 @@
-                     color = colorScheme.onBackground.copy(alpha = 0.7f)
-                 )
-             }
-+
-+            // Stateless product content in the existing permission flow.
-+            com.bitchat.android.brand.BrandOnboardingContent()
+@@ -36,6 +36,10 @@ fun PermissionExplanationScreen(
+     permissionCategories: List<PermissionCategory>,
+     onContinue: () -> Unit
+ ) {
++    // Passmot: three-step welcome (brand/BrandWelcome.kt) calling the same onContinue,
++    // so the onboarding state machine and permission requests stay upstream.
++    com.bitchat.android.brand.BrandOnboarding(modifier, onContinue)
++    if (true) return
+     val colorScheme = MaterialTheme.colorScheme
+     val scrollState = rememberScrollState()
  
-             // Privacy assurance section - matching AboutSheet card style
-             Surface(
