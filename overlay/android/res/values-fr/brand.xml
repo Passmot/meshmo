@@ -12,4 +12,15 @@
     <string name="brand_bluetooth_body">Android va te demander quelques autorisations : trouver les appareils proches, la position (Android l’exige pour le Bluetooth, Passmot ne l’envoie nulle part) et les notifications.</string>
     <string name="brand_bluetooth_details">Le salon public est visible par toutes les personnes à portée. Les messages privés sont chiffrés de bout en bout. Certaines fonctions avancées passent par Internet.</string>
     <string name="brand_bluetooth_action">Activer</string>
+    <string name="brand_home_title">On se retrouve.</string>
+    <string name="brand_home_settings">Réglages</string>
+    <string name="brand_home_conversations">Mes conversations</string>
+    <string name="brand_home_nobody">Personne à portée pour l’instant</string>
+    <string name="brand_home_open_room">Ouvrir le salon autour de moi</string>
+    <string name="brand_home_write">Écrire</string>
+    <string name="brand_home_empty">Appuie sur « Écrire » pour parler en privé avec une personne à portée. Tes mots passent de main en main, même sans réseau.</string>
+    <plurals name="brand_home_in_range">
+        <item quantity="one">Une personne à portée</item>
+        <item quantity="other">%1$d personnes à portée</item>
+    </plurals>
 </resources>

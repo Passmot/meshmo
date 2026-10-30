@@ -12,4 +12,15 @@
     <string name="brand_bluetooth_body">Android will ask for a few permissions: finding nearby devices, location (Android requires it for Bluetooth; Passmot never sends it anywhere) and notifications.</string>
     <string name="brand_bluetooth_details">The public room is visible to everyone in range. Private messages are end-to-end encrypted. Some advanced features use the internet.</string>
     <string name="brand_bluetooth_action">Turn on</string>
+    <string name="brand_home_title">See you there.</string>
+    <string name="brand_home_settings">Settings</string>
+    <string name="brand_home_conversations">My conversations</string>
+    <string name="brand_home_nobody">Nobody in range yet</string>
+    <string name="brand_home_open_room">Open the room around me</string>
+    <string name="brand_home_write">Write</string>
+    <string name="brand_home_empty">Tap “Write” to talk privately with someone in range. Your words travel from hand to hand, even without a network.</string>
+    <plurals name="brand_home_in_range">
+        <item quantity="one">One person in range</item>
+        <item quantity="other">%1$d people in range</item>
+    </plurals>
 </resources>

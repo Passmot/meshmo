@@ -7,3 +7,12 @@
 "brand.name.label" = "First name or nickname";
 "brand.name.action" = "Let’s go";
 "brand.name.skip" = "Later";
+"brand.home.title" = "See you there.";
+"brand.home.settings" = "Settings";
+"brand.home.conversations" = "My conversations";
+"brand.home.nobody" = "Nobody in range yet";
+"brand.home.open_room" = "Open the room around me";
+"brand.home.write" = "Write";
+"brand.home.empty" = "Tap “Write” to talk privately with someone in range. Your words travel from hand to hand, even without a network.";
+"brand.home.in_range_one" = "One person in range";
+"brand.home.in_range_other" = "%lld people in range";

@@ -20,14 +20,14 @@ ALLOWED={
     'app/src/test/kotlin/com/bitchat/android/util/ApkDownloadSourceTest.kt',
     'app/src/test/kotlin/com/bitchat/android/util/GitHubReleaseClientTest.kt',
     *[ANDROID_PACKAGE+p for p in ['ui/theme/Theme.kt','onboarding/PermissionExplanationScreen.kt',
-       'util/AppConstants.kt','ui/NotificationManager.kt','ui/theme/ChatVisualTokens.kt','ui/theme/Typography.kt','ui/MessageComponents.kt','ui/media/MediaBubbleShell.kt','core/ui/component/button/BitChatBrandButton.kt','service/MeshForegroundService.kt','util/ApkDownloadSource.kt','util/GitHubReleaseClient.kt']],
+       'util/AppConstants.kt','ui/NotificationManager.kt','ui/theme/ChatVisualTokens.kt','ui/theme/Typography.kt','ui/MessageComponents.kt','ui/media/MediaBubbleShell.kt','core/ui/component/button/BitChatBrandButton.kt','ui/ChatScreen.kt','ui/AboutSections.kt','service/MeshForegroundService.kt','util/ApkDownloadSource.kt','util/GitHubReleaseClient.kt']],
     ANDROID_PACKAGE+'brand/*.kt',
-    'app/src/main/res/drawable/ic_launcher_*.xml','app/src/main/res/drawable-*/passmot_illustration_*.webp','app/src/main/res/values/brand.xml','app/src/main/res/values-fr/brand.xml',
+    'app/src/main/res/drawable/ic_launcher_*.xml','app/src/main/res/drawable-*/passmot_*.webp','app/src/main/res/values/brand.xml','app/src/main/res/values-fr/brand.xml',
     'app/src/debug/res/values*/strings.xml','app/src/release/res/values*/strings.xml'],
  'ios': [
     'Configs/Debug.xcconfig','Configs/Release.xcconfig','bitchat.xcodeproj/project.pbxproj',
     'bitchat/Info.plist','bitchatShareExtension/Info.plist',
-    'bitchat/BitchatApp.swift','bitchat/App/AppRuntime.swift','bitchat/Utils/Theme.swift',
+    'bitchat/BitchatApp.swift','bitchat/App/AppRuntime.swift','bitchat/Views/ContentView.swift','bitchat/Utils/Theme.swift',
     'bitchat/Services/KeychainManager.swift','bitchat/Views/AppInfoView.swift','bitchat/Views/ContentHeaderView.swift',
     'bitchatShareExtension/ShareViewController.swift',
     'bitchat/Localizable.xcstrings','bitchatShareExtension/Localization/Localizable.xcstrings',
@@ -35,7 +35,7 @@ ALLOWED={
     'bitchat/Assets.xcassets/BrandHandoff.imageset/Contents.json',
     'bitchat/Assets.xcassets/BrandHandoff.imageset/mains-transmission.png',
     'bitchat/Assets.xcassets/PassmotLaunchLogo.imageset/*','bitchat/LaunchScreen.storyboard',
-    'bitchat/Assets.xcassets/passmot_illustration_*.imageset/*',
+    'bitchat/Assets.xcassets/passmot_*.imageset/*','bitchat/Assets.xcassets/PassmotLogoOnForest.imageset/*',
     'bitchat.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved']
 }
 

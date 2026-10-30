@@ -1,0 +1,423 @@
+package com.bitchat.android.brand
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bitchat.android.R
+import com.bitchat.android.ui.ChatViewModel
+import java.text.DateFormat
+import java.util.Date
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+private val Forest = Color(0xFF174B3C)
+private val Apricot = Color(0xFFF3A46B)
+private val Ivory = Color(0xFFF6F3EC)
+private val InkOnPaper = Color(0xFF102C23)
+
+/**
+ * Passmot home: who is in range and the private conversations, drawn over the public room.
+ * It only reads ChatViewModel state and calls the same navigation the upstream sheets use.
+ */
+@Composable
+fun BrandHome(
+    viewModel: ChatViewModel,
+    onOpenRoom: () -> Unit,
+    onOpenPrivateChat: (String) -> Unit,
+    onWrite: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    val connectedPeers by viewModel.connectedPeers.collectAsStateWithLifecycle()
+    val peerNicknames by viewModel.peerNicknames.collectAsStateWithLifecycle()
+    val conversations by viewModel.conversations.collectAsStateWithLifecycle()
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+    Box(
+        Modifier
+            // Above the room's floating header, which sits on its own layer.
+            .zIndex(10f)
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            // Swallow taps so the room underneath never reacts.
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
+    ) {
+        LazyColumn(
+            contentPadding = PaddingValues(bottom = 120.dp),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            item {
+                HomeBand(
+                    inRange = connectedPeers.map { peerNicknames[it] ?: "?" },
+                    dark = dark,
+                    onOpenRoom = onOpenRoom,
+                    onOpenSettings = onOpenSettings,
+                )
+            }
+            item {
+                Text(
+                    text = stringResource(R.string.brand_home_conversations),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier
+                        .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 8.dp)
+                        .semantics { heading() },
+                )
+            }
+            if (conversations.isEmpty()) {
+                item { EmptyConversations() }
+            } else {
+                items(conversations, key = { it.conversationID }) { conversation ->
+                    ConversationCard(
+                        name = conversation.displayName,
+                        preview = conversation.draft?.takeIf { it.isNotBlank() } ?: conversation.latestMessagePreview,
+                        time = conversation.latestMessageAt,
+                        unread = conversation.unreadCount,
+                        variant = abs(conversation.conversationID.hashCode()),
+                        dark = dark,
+                        onClick = { onOpenPrivateChat(conversation.conversationID) },
+                    )
+                }
+            }
+        }
+
+        ExtendedFloatingActionButton(
+            onClick = onWrite,
+            containerColor = Forest,
+            contentColor = Ivory,
+            shape = RoundedCornerShape(28.dp),
+            icon = { Icon(Icons.Filled.Edit, contentDescription = null, tint = Apricot) },
+            text = { Text(stringResource(R.string.brand_home_write), fontWeight = FontWeight.Bold) },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(20.dp),
+        )
+    }
+}
+
+@Composable
+private fun HomeBand(
+    inRange: List<String>,
+    dark: Boolean,
+    onOpenRoom: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    val edge = ImageBitmap.imageResource(if (dark) R.drawable.passmot_bandeau_bord_dark else R.drawable.passmot_bandeau_bord)
+    Column {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(Forest)
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = passmotLogo(onForest = true),
+                    contentDescription = stringResource(R.string.app_name),
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(width = 42.dp, height = 33.dp),
+                )
+                Text(
+                    text = stringResource(R.string.brand_home_title),
+                    color = Ivory,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 10.dp)
+                        .semantics { heading() },
+                )
+                IconButton(onClick = onOpenSettings) {
+                    Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.brand_home_settings), tint = Ivory)
+                }
+            }
+            InRangeCard(names = inRange, onClick = onOpenRoom)
+        }
+        // Torn paper edge under the band, repeated across the width.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(20.dp)
+                .drawBehind {
+                    // Scale the tile to the strip height, then repeat it across the width.
+                    val tileWidth = edge.width * (size.height / edge.height)
+                    var x = 0f
+                    while (x < size.width) {
+                        drawImage(
+                            image = edge,
+                            dstOffset = IntOffset(x.roundToInt(), 0),
+                            dstSize = IntSize(tileWidth.roundToInt() + 1, size.height.roundToInt()),
+                        )
+                        x += tileWidth
+                    }
+                }
+        )
+    }
+}
+
+@Composable
+private fun InRangeCard(names: List<String>, onClick: () -> Unit) {
+    val count = names.size
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(end = 8.dp)
+            .nineSlice(R.drawable.passmot_carte_portee, capDp = 18f)
+            .clickable(onClick = onClick)
+            .heightIn(min = 72.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        if (count > 0) {
+            Box(Modifier.size(width = (32 + 20 * (minOf(count, 3) - 1)).dp, height = 34.dp)) {
+                names.take(3).forEachIndexed { index, name ->
+                    Billet(
+                        name = name,
+                        variant = index + 1,
+                        size = 32.dp,
+                        dark = false,
+                        modifier = Modifier.offset(x = (20 * index).dp),
+                    )
+                }
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = if (count == 0) stringResource(R.string.brand_home_nobody)
+                else pluralStringResource(R.plurals.brand_home_in_range, count, count),
+                color = InkOnPaper,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = stringResource(R.string.brand_home_open_room),
+                color = Color(0xFF4A1500),
+                fontSize = 14.sp,
+            )
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = InkOnPaper)
+    }
+}
+
+@Composable
+private fun ConversationCard(
+    name: String,
+    preview: String,
+    time: Long,
+    unread: Int,
+    variant: Int,
+    dark: Boolean,
+    onClick: () -> Unit,
+) {
+    val card = if (variant % 2 == 0) R.drawable.passmot_carte_conversation_1 else R.drawable.passmot_carte_conversation_2
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 5.dp)
+            .nineSlice(card, capDp = 16f)
+            .clickable(onClick = onClick)
+            .heightIn(min = 76.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Billet(name = name, variant = variant, size = 48.dp, dark = dark)
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = name,
+                color = InkOnPaper,
+                fontSize = 16.sp,
+                fontWeight = if (unread > 0) FontWeight.ExtraBold else FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = preview,
+                color = Color(0xFF536357),
+                fontSize = 15.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (time > 0) {
+                Text(
+                    text = if (android.text.format.DateUtils.isToday(time)) DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(time))
+                    else DateFormat.getDateInstance(DateFormat.SHORT).format(Date(time)),
+                    color = if (unread > 0) Color(0xFF9C4F1D) else Color(0xFF6F7D6F),
+                    fontSize = 12.sp,
+                    fontWeight = if (unread > 0) FontWeight.SemiBold else FontWeight.Normal,
+                )
+            }
+            if (unread > 0) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .heightIn(min = 22.dp)
+                        .widthIn(min = 22.dp)
+                        .background(Apricot, CircleShape)
+                        .padding(horizontal = 6.dp),
+                ) {
+                    Text(unread.toString(), color = InkOnPaper, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+/** Initial on a small torn paper note, slightly tilted like the notes in the asset pack. */
+@Composable
+private fun Billet(name: String, variant: Int, size: androidx.compose.ui.unit.Dp, dark: Boolean, modifier: Modifier = Modifier) {
+    val color = variant % 3
+    val cut = variant % 3 + 1
+    val image = when (color) {
+        0 -> if (dark) "passmot_billet_foret_${cut}_dark" else "passmot_billet_foret_$cut"
+        1 -> "passmot_billet_abricot_$cut"
+        else -> "passmot_billet_ivoire_$cut"
+    }
+    val res = remember(image) { BILLETS.getValue(image) }
+    Box(contentAlignment = Alignment.Center, modifier = modifier.size(size)) {
+        Image(
+            painter = painterResource(res),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .size(size)
+                .rotate(if (variant % 2 == 0) -4f else 3f),
+        )
+        Text(
+            text = name.trim().firstOrNull()?.uppercase() ?: "?",
+            color = if (color == 0) Ivory else InkOnPaper,
+            fontSize = (size.value * 0.4f).sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+private val BILLETS = mapOf(
+    "passmot_billet_foret_1" to R.drawable.passmot_billet_foret_1,
+    "passmot_billet_foret_2" to R.drawable.passmot_billet_foret_2,
+    "passmot_billet_foret_3" to R.drawable.passmot_billet_foret_3,
+    "passmot_billet_foret_1_dark" to R.drawable.passmot_billet_foret_1_dark,
+    "passmot_billet_foret_2_dark" to R.drawable.passmot_billet_foret_2_dark,
+    "passmot_billet_foret_3_dark" to R.drawable.passmot_billet_foret_3_dark,
+    "passmot_billet_abricot_1" to R.drawable.passmot_billet_abricot_1,
+    "passmot_billet_abricot_2" to R.drawable.passmot_billet_abricot_2,
+    "passmot_billet_abricot_3" to R.drawable.passmot_billet_abricot_3,
+    "passmot_billet_ivoire_1" to R.drawable.passmot_billet_ivoire_1,
+    "passmot_billet_ivoire_2" to R.drawable.passmot_billet_ivoire_2,
+    "passmot_billet_ivoire_3" to R.drawable.passmot_billet_ivoire_3,
+)
+
+@Composable
+private fun EmptyConversations() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp, vertical = 16.dp),
+    ) {
+        Image(
+            painter = painterResource(R.drawable.passmot_illustration_personne_a_portee),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 170.dp),
+        )
+        Text(
+            text = stringResource(R.string.brand_home_empty),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Draws a 9-slice paper background: fixed corners and edges, stretched plain center. */
+@Composable
+private fun Modifier.nineSlice(drawable: Int, capDp: Float): Modifier {
+    val image = ImageBitmap.imageResource(drawable)
+    val density = LocalDensity.current.density
+    return drawBehind {
+        val cap = (capDp * density).roundToInt().coerceAtMost(minOf(image.width, image.height) / 2)
+        val xs = intArrayOf(0, cap, image.width - cap, image.width)
+        val ys = intArrayOf(0, cap, image.height - cap, image.height)
+        val w = size.width.roundToInt()
+        val h = size.height.roundToInt()
+        val dx = intArrayOf(0, cap, w - cap, w)
+        val dy = intArrayOf(0, cap, h - cap, h)
+        for (r in 0..2) for (c in 0..2) {
+            drawImage(
+                image = image,
+                srcOffset = IntOffset(xs[c], ys[r]),
+                srcSize = IntSize(xs[c + 1] - xs[c], ys[r + 1] - ys[r]),
+                dstOffset = IntOffset(dx[c], dy[r]),
+                dstSize = IntSize(dx[c + 1] - dx[c], dy[r + 1] - dy[r]),
+            )
+        }
+    }
+}

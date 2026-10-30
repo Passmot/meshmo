@@ -7,3 +7,12 @@
 "brand.name.label" = "Prénom ou pseudo";
 "brand.name.action" = "C’est parti";
 "brand.name.skip" = "Plus tard";
+"brand.home.title" = "On se retrouve.";
+"brand.home.settings" = "Réglages";
+"brand.home.conversations" = "Mes conversations";
+"brand.home.nobody" = "Personne à portée pour l’instant";
+"brand.home.open_room" = "Ouvrir le salon autour de moi";
+"brand.home.write" = "Écrire";
+"brand.home.empty" = "Appuie sur « Écrire » pour parler en privé avec une personne à portée. Tes mots passent de main en main, même sans réseau.";
+"brand.home.in_range_one" = "Une personne à portée";
+"brand.home.in_range_other" = "%lld personnes à portée";

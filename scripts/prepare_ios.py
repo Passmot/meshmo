@@ -28,11 +28,7 @@ def configure(root, dest, cfg, replace):
     # Preserve the selected upstream Xcode project and its target membership.
     target=dest/'bitchat/Brand'
     shutil.copytree(root/'overlay/ios',target,ignore=shutil.ignore_patterns('Assets.xcassets','copy.json'))
-    shutil.copytree(root/'overlay/ios/Assets.xcassets/BrandHandoff.imageset',
-                    dest/'bitchat/Assets.xcassets/BrandHandoff.imageset')
-    shutil.copytree(root/'overlay/ios/Assets.xcassets/PassmotLaunchLogo.imageset',
-                    dest/'bitchat/Assets.xcassets/PassmotLaunchLogo.imageset')
-    for imageset in (root/'overlay/ios/Assets.xcassets').glob('passmot_illustration_*.imageset'):
+    for imageset in sorted((root/'overlay/ios/Assets.xcassets').glob('*.imageset')):
         shutil.copytree(imageset,dest/'bitchat/Assets.xcassets'/imageset.name)
     swift='import Foundation\n\n// Generated from brand.env by scripts/prepare_ios.py.\nenum BrandConfig {\n'
     for key,var in [('BRAND_NAME','displayName'),('IOS_BUNDLE_ID','bundleID'),('IOS_APP_GROUP','appGroup'),('IOS_KEYCHAIN_SERVICE','keychainService'),('IOS_URL_SCHEME','urlScheme')]:

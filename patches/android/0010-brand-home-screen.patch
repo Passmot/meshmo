@@ -1,0 +1,68 @@
+diff --git a/app/src/main/java/com/bitchat/android/ui/AboutSections.kt b/app/src/main/java/com/bitchat/android/ui/AboutSections.kt
+index e36ee7b..829f475 100644
+--- a/app/src/main/java/com/bitchat/android/ui/AboutSections.kt
++++ b/app/src/main/java/com/bitchat/android/ui/AboutSections.kt
+@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.sp
+ import com.bitchat.android.ui.theme.BitchatFontFamily
+ import com.bitchat.android.R
+-import com.bitchat.android.core.ui.icon.BitChatIcon
+ import com.bitchat.android.ui.theme.BitchatMotion
+ import com.bitchat.android.ui.theme.LocalBitchatPalette
+ 
+@@ -185,11 +184,12 @@ internal fun AboutHero(
+             .padding(horizontal = 24.dp),
+         horizontalAlignment = Alignment.CenterHorizontally
+     ) {
++        // Passmot: two-color brand logo instead of the bitchat glyph.
+         Icon(
+-            imageVector = BitChatIcon,
++            imageVector = com.bitchat.android.brand.passmotLogo(),
+             contentDescription = null,
+-            tint = colorScheme.primary,
+-            modifier = Modifier.size(64.dp)
++            tint = androidx.compose.ui.graphics.Color.Unspecified,
++            modifier = Modifier.size(width = 80.dp, height = 64.dp)
+         )
+ 
+         Spacer(modifier = Modifier.height(16.dp))
+diff --git a/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt b/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt
+index 2a689d2..9c7e708 100644
+--- a/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt
++++ b/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt
+@@ -79,6 +79,9 @@ fun ChatScreen(viewModel: ChatViewModel) {
+     val mentionSuggestions by viewModel.mentionSuggestions.collectAsStateWithLifecycle()
+     val showAppInfo by viewModel.showAppInfo.collectAsStateWithLifecycle()
+     val showMeshPeerListSheet by viewModel.showMeshPeerList.collectAsStateWithLifecycle()
++    // Passmot: the app opens on the home screen (brand/BrandHome.kt); the room sits underneath.
++    var showHome by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
++    androidx.activity.compose.BackHandler(enabled = !showHome) { showHome = true }
+     val privateChatSheetPeer by viewModel.privateChatSheetPeer.collectAsStateWithLifecycle()
+     val showVerificationSheet by viewModel.showVerificationSheet.collectAsStateWithLifecycle()
+     val showSecurityVerificationSheet by viewModel.showSecurityVerificationSheet.collectAsStateWithLifecycle()
+@@ -460,7 +463,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
+             viewModel = viewModel,
+             colorScheme = colorScheme,
+             onSidebarToggle = { viewModel.showMeshPeerList() },
+-            onShowAppInfo = { viewModel.showAppInfo() },
++            onShowAppInfo = { showHome = true },
+             onPanicClear = { showPanicConfirmation = true },
+             onLocationChannelsClick = { showLocationChannelsSheet = true },
+             onLocationNotesClick = {
+@@ -469,6 +472,16 @@ fun ChatScreen(viewModel: ChatViewModel) {
+             }
+         )
+ 
++        if (showHome) {
++            com.bitchat.android.brand.BrandHome(
++                viewModel = viewModel,
++                onOpenRoom = { showHome = false },
++                onOpenPrivateChat = { conversationID -> viewModel.showPrivateChatSheet(conversationID) },
++                onWrite = { viewModel.showMeshPeerList() },
++                onOpenSettings = { viewModel.showAppInfo() },
++            )
++        }
++
+         // Scroll-to-bottom floating button
+         AnimatedVisibility(
+             visible = isScrolledUp,

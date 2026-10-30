@@ -191,6 +191,15 @@ Phase 2 faite le 2026-10-30 :
 
 Reporté : ces écrans de vérification restent des écrans séparés, pas des bannières, car leur enchaînement est dans `MainActivity.kt` que `verify.py` garde identique à upstream. Sur iOS, la demande Bluetooth du système peut apparaître avant l'accueil, car le Bluetooth démarre au lancement. Police d'affichage des titres : graisse système, en attendant le choix d'une fonte.
 
+Phase 3 (accueil) faite le 2026-10-30 :
+
+- L'app s'ouvre sur l'accueil de la piste C : bandeau forêt au bord de papier déchiré, logo et « On se retrouve. » sur la même ligne, réglages, carte abricot « N personnes à portée » qui ouvre le salon public, « Mes conversations » en cartes papier avec billets d'initiale, bouton « Écrire » qui ouvre la liste des personnes à portée.
+- Android : `overlay/android/java/brand/BrandHome.kt`, branché par le patch `0010` dans `ChatScreen.kt` (le logo et le retour ramènent à l'accueil). Le logo bitchat de « À propos » est remplacé.
+- iOS : `overlay/ios/BrandHome.swift`, branché par le patch `0004` dans `ContentView.swift` et `ContentHeaderView.swift`.
+- Les cartes et billets sont ceux de `passmot-assets-interface-v2`, en 9-slice.
+
+Reste pour la phase 3 : couleurs codées en dur, écran de conversation iOS en bulles (il garde les lignes IRC), réglages avancés repliés, « tout effacer » explicite sur Android, boutons pour créer un salon ou un groupe.
+
 ## 6. Décisions à prendre
 
 1. Écran d'accueil : liste de conversations (vraie messagerie, plus de code) ou timeline publique simplifiée (plus proche d'upstream) ?
