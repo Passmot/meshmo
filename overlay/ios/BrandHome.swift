@@ -13,6 +13,9 @@ final class BrandHomeState: ObservableObject {
 struct BrandHomeView: View {
     @EnvironmentObject private var peerListModel: PeerListModel
     @EnvironmentObject private var privateInboxModel: PrivateInboxModel
+    @EnvironmentObject private var appChromeModel: AppChromeModel
+    @State private var editingName = false
+    @State private var nameDraft = ""
     @Environment(\.colorScheme) private var colorScheme
 
     let onOpenRoom: () -> Void
@@ -54,6 +57,20 @@ struct BrandHomeView: View {
     }
 
     var body: some View {
+        homeContent
+            .alert(Text("brand.name.title", tableName: "Brand"), isPresented: $editingName) {
+                TextField(String(localized: "brand.name.label", table: "Brand"), text: $nameDraft)
+                Button(String(localized: "brand.menu.save", table: "Brand")) {
+                    let name = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !name.isEmpty else { return }
+                    appChromeModel.setNickname(String(name.prefix(24)))
+                    appChromeModel.validateAndSaveNickname()
+                }
+                Button(String(localized: "brand.menu.cancel", table: "Brand"), role: .cancel) {}
+            }
+    }
+
+    private var homeContent: some View {
         ZStack(alignment: .bottomTrailing) {
             (colorScheme == .dark ? Color(red: 16/255, green: 44/255, blue: 35/255) : ivory)
                 .ignoresSafeArea()
@@ -110,7 +127,23 @@ struct BrandHomeView: View {
                         .minimumScaleFactor(0.7)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Button(action: onOpenSettings) {
+                    // Name and wipe moved here from the room header; wiping keeps its confirmation.
+                    Menu {
+                        Button {
+                            nameDraft = appChromeModel.nickname
+                            editingName = true
+                        } label: {
+                            Text(String(format: String(localized: "brand.menu.name", table: "Brand"), appChromeModel.nickname))
+                        }
+                        Button(action: onOpenSettings) {
+                            Text("brand.menu.settings", tableName: "Brand")
+                        }
+                        Button(role: .destructive) {
+                            appChromeModel.requestPanicWipe()
+                        } label: {
+                            Text("brand.menu.wipe", tableName: "Brand")
+                        }
+                    } label: {
                         Image(systemName: "gearshape.fill")
                             .font(.system(size: 20))
                             .foregroundColor(ivory)

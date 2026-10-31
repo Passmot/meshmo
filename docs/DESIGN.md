@@ -204,7 +204,9 @@ Phase 3 (conversations), 2026-10-31 :
 - iOS : messages en bulles (abricot à droite pour soi, papier blanc à gauche), nom au-dessus des messages des autres, heure courte, plus de `<@nom>` ni de crochets, notices système centrées. Patch `0005`, `overlay/ios/BrandMessageBubble.swift`.
 - Carte « à portée » et billets abricot : la bordure texturée était plus orange que le centre. Les copies de la surcouche sont recolorées vers `#F3A46B` par `scripts/recolor_apricot.py` (le pack d'origine n'est pas modifié).
 
-Reste : en-têtes iOS au style B et nom/effacement dans le menu iOS, zone de saisie avec « + », couleurs codées en dur, réglages avancés repliés, boutons pour créer un salon ou un groupe.
+- iOS : en-têtes du salon et des conversations privées au style B, patch `0006`, `overlay/ios/BrandHeaders.swift`. Le nom et « Tout effacer » (confirmation existante) passent dans le menu réglages de l'accueil iOS. La légende de chiffrement au-dessus de la saisie n'est plus orange.
+
+Reste : zone de saisie avec « + », couleurs codées en dur, réglages avancés repliés, boutons pour créer un salon ou un groupe.
 
 ## 6. Décisions à prendre
 

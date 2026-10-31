@@ -1,0 +1,185 @@
+diff --git a/bitchat/Views/ContentHeaderView.swift b/bitchat/Views/ContentHeaderView.swift
+index 8cdcac3..70e352f 100644
+--- a/bitchat/Views/ContentHeaderView.swift
++++ b/bitchat/Views/ContentHeaderView.swift
+@@ -42,74 +42,16 @@ struct ContentHeaderView: View {
+ 
+     var body: some View {
+         HStack(spacing: 0) {
+-            Text(verbatim: BrandConfig.displayName + "/")
+-                .bitchatFont(size: 18, weight: .medium)
+-                .lineLimit(1)
+-                .foregroundColor(palette.primary)
+-                // When icons crowd the header, squeeze the nickname first
+-                // (priority 0) and the logo only as a last resort; the icon
+-                // cluster at priority 3 never gives up width.
+-                .layoutPriority(2)
+-                .onTapGesture(count: 3) {
+-                    // Confirm before destroying: the same logo is the single-tap
+-                    // App Info entry point and sits beside the nickname field, so
+-                    // a fumbled tap must never be able to wipe the device. The
+-                    // dialog matches the Settings-pane panic button; under duress
+-                    // it costs one extra tap.
+-                    appChromeModel.requestPanicWipe()
+-                }
+-                .onTapGesture(count: 1) {
+-                    // Passmot: the logo leads back to the home screen, which opens settings.
+-                    BrandHomeState.shared.isPresented = true
+-                }
+-                // The confirmation dialog itself is hosted on ContentView
+-                // (next to the failed-wipe banner), not on this Text: a host
+-                // that can be covered or removed could take the pending
+-                // dialog down with it.
+-                // This is the only entry point to App Info, but it reads as
+-                // static text; surface the tap. (The triple-tap panic wipe
+-                // stays undiscoverable on purpose — it's destructive.)
+-                .accessibilityAddTraits(.isButton)
+-                .accessibilityHint(
+-                    String(localized: "content.accessibility.app_info_hint", comment: "Accessibility hint on the bitchat/ logo explaining a tap opens app info")
+-                )
+-                .accessibilityAction {
+-                    BrandHomeState.shared.isPresented = true
+-                }
+-
+-            HStack(spacing: 0) {
+-                Text(verbatim: "@")
+-                    .bitchatFont(size: 14)
+-                    .foregroundColor(palette.secondary)
+-                    // Keep the sigil whole while the field beside it shrinks.
+-                    .fixedSize()
+-
+-                TextField(
+-                    "content.input.nickname_placeholder",
+-                    text: Binding(
+-                        get: { appChromeModel.nickname },
+-                        set: { appChromeModel.setNickname($0) }
+-                    )
+-                )
+-                .textFieldStyle(.plain)
+-                .bitchatFont(size: 14)
+-                .frame(maxWidth: 80)
+-                .foregroundColor(palette.primary)
+-                .focused(isNicknameFieldFocused)
+-                .autocorrectionDisabled(true)
+-                #if os(iOS)
+-                .textInputAutocapitalization(.never)
+-                #endif
+-                .modifier(FocusEffectDisabledModifier())
+-                .onChange(of: isNicknameFieldFocused.wrappedValue) { isFocused in
+-                    if !isFocused {
+-                        appChromeModel.validateAndSaveNickname()
+-                    }
+-                }
+-                .onSubmit {
+-                    appChromeModel.validateAndSaveNickname()
+-                }
+-            }
++            // Passmot: room header in the conversation style (Brand/BrandHeaders.swift). The back
++            // button leads home; name and wipe moved to the home menu.
++            BrandRoomTitle(
++                geohash: {
++                    if case .location(let channel) = locationChannelsModel.selectedChannel { return channel.geohash }
++                    return nil
++                }(),
++                inRange: peerListModel.reachableMeshPeerCount + bridgeService.bridgedPeerCount,
++                onBack: { BrandHomeState.shared.isPresented = true }
++            )
+ 
+             Spacer()
+ 
+@@ -249,13 +191,20 @@ struct ContentHeaderView: View {
+                     let badgeColor: Color = {
+                         switch locationChannelsModel.selectedChannel {
+                         case .mesh:
+-                            return Color(hue: 0.60, saturation: 0.85, brightness: 0.82)
++                            return palette.secondary
+                         case .location:
+                             return palette.locationAccent
+                         }
+                     }()
+ 
+-                    Text(badgeText)
++                    Group {
++                        // Passmot: the local room shows a plain globe instead of "#mesh".
++                        if case .mesh = locationChannelsModel.selectedChannel {
++                            Image(systemName: "globe")
++                        } else {
++                            Text(badgeText)
++                        }
++                    }
+                         .bitchatFont(size: 14)
+                         .foregroundColor(badgeColor)
+                         .lineLimit(headerLineLimit)
+diff --git a/bitchat/Views/ContentSheetViews.swift b/bitchat/Views/ContentSheetViews.swift
+index e76cc2d..048c3bd 100644
+--- a/bitchat/Views/ContentSheetViews.swift
++++ b/bitchat/Views/ContentSheetViews.swift
+@@ -469,6 +469,7 @@ private extension ContentPeopleListView {
+ 
+ private struct ContentPrivateChatSheetView: View {
+     @EnvironmentObject private var privateConversationModel: PrivateConversationModel
++    @EnvironmentObject private var appChromeModel: AppChromeModel
+ 
+     @Binding var showSidebar: Bool
+     @Binding var messageText: String
+@@ -504,8 +505,8 @@ private struct ContentPrivateChatSheetView: View {
+                         }
+                     }) {
+                         Image(systemName: "chevron.left")
+-                            .font(.bitchatSystem(size: 12))
+-                            .foregroundColor(palette.primary)
++                            .font(.system(size: 18, weight: .semibold))
++                            .foregroundColor(palette.accent)
+                             .frame(width: 44, height: 44)
+                             .contentShape(Rectangle())
+                     }
+@@ -514,13 +515,13 @@ private struct ContentPrivateChatSheetView: View {
+                         String(localized: "content.accessibility.back_to_main_chat", comment: "Accessibility label for returning to main chat")
+                     )
+ 
+-                    Spacer(minLength: 0)
++                    // Passmot: note, name and connection state (Brand/BrandHeaders.swift).
++                    BrandConversationTitle(headerState: headerState) {
++                        guard !headerState.isGroupConversation else { return }
++                        appChromeModel.showFingerprint(for: headerState.headerPeerID)
++                    }
+ 
+                     HStack(spacing: 8) {
+-                        ContentPrivateHeaderInfoButton(
+-                            headerState: headerState,
+-                            headerHeight: headerHeight
+-                        )
+ 
+                         if headerState.supportsFavoriteToggle {
+                             Button(action: {
+@@ -541,9 +542,6 @@ private struct ContentPrivateChatSheetView: View {
+                             )
+                         }
+                     }
+-                    .frame(maxWidth: .infinity)
+-
+-                    Spacer(minLength: 0)
+ 
+                     SheetCloseButton {
+                         withAnimation(.easeInOut(duration: TransportConfig.uiAnimationMediumSeconds)) {
+@@ -639,7 +637,7 @@ private struct ContentPrivateChatSheetView: View {
+             Text(verbatim: privacyCaptionText)
+                 .bitchatFont(size: 11, weight: .medium)
+         }
+-        .foregroundColor(Color.orange)
++        .foregroundColor(palette.secondary)
+         .frame(maxWidth: .infinity)
+         .padding(.vertical, 4)
+         // The orange text is signature enough; a tinted band here reads as a
+@@ -690,9 +688,10 @@ private struct PrivateHeaderChrome: ViewModifier {
+         } else {
+             // Orange tint before themedSurface so it layers in front of the
+             // opaque themed background rather than behind it.
++            // Passmot: plain surface with a hairline, as in the conversation mockup.
+             content
+-                .background(Color.orange.opacity(0.06))
+                 .themedSurface()
++                .overlay(alignment: .bottom) { Divider() }
+         }
+     }
+ }
