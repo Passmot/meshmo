@@ -206,7 +206,9 @@ Phase 3 (conversations), 2026-10-31 :
 
 - iOS : en-têtes du salon et des conversations privées au style B, patch `0006`, `overlay/ios/BrandHeaders.swift`. Le nom et « Tout effacer » (confirmation existante) passent dans le menu réglages de l'accueil iOS. La légende de chiffrement au-dessus de la saisie n'est plus orange.
 
-Reste : zone de saisie avec « + », couleurs codées en dur, réglages avancés repliés, boutons pour créer un salon ou un groupe.
+- Retours sur iPhone (2026-10-31) : l'app passe en clair uniquement sur iOS, et en clair par défaut sur Android (le sombre reste au choix dans les réglages Android), patches iOS `0007` et Android `0012`. Liste des personnes iOS au style « Autour de moi » (`overlay/ios/BrandPeopleList.swift`). Salon vide sans astérisques, boutons de saisie en vert forêt, textes de saisie sans jargon. Recalage abricot refait : chaque pixel est ramené vers `#F3A46B` en gardant 35 % de sa texture, ce qui supprime le cadre orange.
+
+Reste : liste des personnes Android au même style, zone de saisie avec « + », couleurs codées en dur, réglages avancés repliés, boutons pour créer un salon ou un groupe, mode sombre pensé pour la marque.
 
 ## 6. Décisions à prendre
 

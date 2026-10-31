@@ -33,3 +33,6 @@
 "brand.menu.wipe" = "Wipe everything";
 "brand.menu.save" = "Save";
 "brand.menu.cancel" = "Cancel";
+"brand.people.section" = "In range";
+"brand.people.direct" = "In direct range";
+"brand.people.relayed" = "Through another phone";

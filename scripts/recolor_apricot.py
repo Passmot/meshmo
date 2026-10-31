@@ -1,38 +1,37 @@
-"""Shift the textured apricot paper of overlay copies to the palette apricot, keeping texture."""
-import sys, statistics
+"""Pull the textured apricot paper of overlay copies toward the palette apricot.
+
+The interface pack draws a darker, more saturated band near the torn edge than the flat
+center, which reads as an orange frame once the card is stretched. Each apricot pixel is
+moved most of the way to #F3A46B, keeping a fraction of its deviation as paper texture.
+The torn ivory rim is left alone. Usage: recolor_apricot.py <png or webp>...
+"""
+import sys
 from pathlib import Path
 from PIL import Image
 
 TARGET = (243, 164, 107)
+KEEP = 0.35  # share of the original deviation kept as texture
+
 
 def is_apricot(p):
     r, g, b, a = p
-    return a > 0 and r > 200 and 110 < g < 190 and b < 150 and r - b > 90
+    return a > 0 and r > 190 and 90 < g < 195 and b < 160 and r - b > 80
+
 
 def recolor(path):
     im = Image.open(path).convert('RGBA')
     px = im.load()
     w, h = im.size
-    sample = [px[x, y] for x in range(0, w, 2) for y in range(0, h, 2)
-              if is_apricot(px[x, y]) and px[x, y][:3] != TARGET]
-    if not sample:
-        return None
-    mean = tuple(statistics.mean(p[i] for p in sample) for i in range(3))
-    delta = tuple(TARGET[i] - mean[i] for i in range(3))
-    span = sum(abs(d) for d in delta) or 1
     for y in range(h):
         for x in range(w):
             p = px[x, y]
-            if is_apricot(p) and p[:3] != TARGET:
-                # Full shift for typical paper pixels, none for pixels already at the target,
-                # so the blend into the flat center keeps no visible seam.
-                weight = min(1.0, sum(abs(TARGET[i] - p[i]) for i in range(3)) / span)
-                px[x, y] = tuple(max(0, min(255, round(p[i] + delta[i] * weight))) for i in range(3)) + (p[3],)
+            if is_apricot(p):
+                px[x, y] = tuple(round(TARGET[i] + (p[i] - TARGET[i]) * KEEP) for i in range(3)) + (p[3],)
     if path.suffix == '.webp':
         im.save(path, 'WEBP', lossless=True, quality=100, method=6)
     else:
         im.save(path, 'PNG', optimize=True)
-    return [round(m) for m in mean]
+
 
 for arg in sys.argv[1:]:
-    print(arg.split('/overlay/')[1], recolor(Path(arg)))
+    recolor(Path(arg))

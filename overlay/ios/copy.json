@@ -2,24 +2,28 @@
   "fr": {
     "notification.nearby.title": "👥 Du monde à portée !",
     "content.empty.mesh_intro": "Tu es dans le salon autour de toi : tes messages arrivent aux téléphones à portée de Bluetooth.",
-    "content.empty.switch_hint": "Touche le nom du salon en haut pour changer · touche {name}/ pour l’aide",
+    "content.empty.switch_hint": "Touche ← en haut pour revenir à l’accueil.",
     "content.input.placeholder.mesh": "Écrire à tout le monde à portée",
     "content.banner.bluetooth_denied": "Accès Bluetooth refusé : personne à portée ne peut te joindre. Touche pour ouvrir les réglages.",
     "content.banner.bluetooth_unsupported": "Pas de Bluetooth sur cet appareil. Les salons par zone fonctionnent toujours via Internet.",
     "content.banner.tor_blocked": "Tor ne se connecte pas : les fonctions Internet sont en pause. Les échanges Bluetooth continuent.",
     "content.header.gateway_active": "Tu partages ta connexion Internet avec les téléphones proches",
     "content.accessibility.connected_mesh": "connecté par Bluetooth",
-    "content.accessibility.reachable_mesh": "joignable par d’autres téléphones"
+    "content.accessibility.reachable_mesh": "joignable par d’autres téléphones",
+    "content.input.placeholder.private": "Message privé à %@",
+    "content.input.placeholder.location": "Écrire dans #%@"
   },
   "en": {
     "notification.nearby.title": "👥 People nearby!",
     "content.empty.mesh_intro": "You’re in the room around you: your messages reach phones within Bluetooth range.",
-    "content.empty.switch_hint": "Tap the room name above to switch · tap {name}/ for help",
+    "content.empty.switch_hint": "Tap ← at the top to go back home.",
     "content.input.placeholder.mesh": "Write to everyone in range",
     "content.banner.bluetooth_denied": "Bluetooth access denied: nobody nearby can reach you. Tap to open settings.",
     "content.banner.bluetooth_unsupported": "No Bluetooth on this device. Area rooms still work over the internet.",
     "content.banner.tor_blocked": "Tor can’t connect: internet features are paused. Bluetooth still works.",
     "content.accessibility.connected_mesh": "connected over Bluetooth",
-    "content.accessibility.reachable_mesh": "reachable through other phones"
+    "content.accessibility.reachable_mesh": "reachable through other phones",
+    "content.input.placeholder.private": "Private message to %@",
+    "content.input.placeholder.location": "Write in #%@"
   }
 }

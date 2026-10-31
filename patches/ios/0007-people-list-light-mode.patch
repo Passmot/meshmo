@@ -1,0 +1,80 @@
+diff --git a/bitchat/BitchatApp.swift b/bitchat/BitchatApp.swift
+index 7533e47..61cfd0e 100644
+--- a/bitchat/BitchatApp.swift
++++ b/bitchat/BitchatApp.swift
+@@ -33,6 +33,8 @@ struct BitchatApp: App {
+     var body: some Scene {
+         WindowGroup {
+             ContentView()
++                // Passmot: the ivory paper design is light-only for now.
++                .preferredColorScheme(.light)
+                 .environment(\.appTheme, AppTheme(rawValue: appThemeRawValue) ?? .matrix)
+                 .environmentObject(runtime.publicChatModel)
+                 .environmentObject(runtime.privateInboxModel)
+diff --git a/bitchat/Views/Components/MeshEmptyStateView.swift b/bitchat/Views/Components/MeshEmptyStateView.swift
+index 4b4fe26..aad3076 100644
+--- a/bitchat/Views/Components/MeshEmptyStateView.swift
++++ b/bitchat/Views/Components/MeshEmptyStateView.swift
+@@ -218,7 +218,8 @@ private extension MeshEmptyStateView {
+     func emptyStateLine(_ text: String, color: Color) -> some View {
+         // Non-breaking space before the closing asterisk so a tight wrap
+         // can't orphan a lone "*" onto its own line.
+-        Text(verbatim: "* \(text)\u{00A0}*")
++        // Passmot: plain sentences, no IRC-style asterisks.
++        Text(verbatim: text)
+             .bitchatFont(size: 13)
+             .foregroundColor(color)
+             .fixedSize(horizontal: false, vertical: true)
+diff --git a/bitchat/Views/ContentComposerView.swift b/bitchat/Views/ContentComposerView.swift
+index b7deab2..44713da 100644
+--- a/bitchat/Views/ContentComposerView.swift
++++ b/bitchat/Views/ContentComposerView.swift
+@@ -253,7 +253,8 @@ private extension ContentComposerView {
+     }
+ 
+     var composerAccentColor: Color {
+-        privateConversationModel.selectedPeerID != nil ? Color.orange : palette.accent
++        // Passmot: forest controls everywhere; privacy is shown in the header.
++        palette.accent
+     }
+ 
+     var attachmentButton: some View {
+diff --git a/bitchat/Views/ContentSheetViews.swift b/bitchat/Views/ContentSheetViews.swift
+index 048c3bd..b582466 100644
+--- a/bitchat/Views/ContentSheetViews.swift
++++ b/bitchat/Views/ContentSheetViews.swift
+@@ -327,7 +327,7 @@ private struct ContentPeopleListView: View {
+             VStack(alignment: .leading, spacing: 8) {
+                 HStack(spacing: 12) {
+                     Text(peopleSheetTitle)
+-                        .bitchatFont(size: 18)
++                        .font(.system(size: 20, weight: .heavy))
+                         .foregroundColor(palette.primary)
+                     Spacer()
+                     if case .mesh = locationChannelsModel.selectedChannel {
+@@ -394,13 +394,9 @@ private struct ContentPeopleListView: View {
+                             }
+                         )
+                     } else {
+-                        PeopleSectionHeader(
+-                            icon: "antenna.radiowaves.left.and.right",
+-                            iconColor: palette.accentBlue,
+-                            title: "#mesh"
+-                        )
+-                        MeshPeerList(
+-                            onTapPeer: { peerID in
++                        // Passmot: people in range as cards with a write button (Brand/BrandPeopleList.swift).
++                        BrandPeopleList(
++                            onWrite: { peerID in
+                                 peerListModel.startConversation(with: peerID)
+                                 showSidebar = true
+                             },
+@@ -462,7 +458,7 @@ private struct ContentPeopleListView: View {
+ 
+ private extension ContentPeopleListView {
+     var peopleSheetTitle: String {
+-        String(localized: "content.header.people", comment: "Title for the people list sheet").lowercased()
++        String(localized: "brand.room.title", table: "Brand")
+     }
+ 
+ }
