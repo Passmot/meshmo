@@ -41,4 +41,7 @@
         <item quantity="other">Public room · %1$d people in range</item>
     </plurals>
     <string name="brand_room_subtitle_none">Public room · nobody in range</string>
+    <string name="brand_people_section">In range</string>
+    <string name="brand_people_direct">In direct range</string>
+    <string name="brand_people_relayed">Through another phone</string>
 </resources>

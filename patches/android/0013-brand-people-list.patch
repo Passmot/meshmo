@@ -1,0 +1,33 @@
+diff --git a/app/src/main/java/com/bitchat/android/ui/MeshPeerListSheet.kt b/app/src/main/java/com/bitchat/android/ui/MeshPeerListSheet.kt
+index 43a53a2..1669039 100644
+--- a/app/src/main/java/com/bitchat/android/ui/MeshPeerListSheet.kt
++++ b/app/src/main/java/com/bitchat/android/ui/MeshPeerListSheet.kt
+@@ -422,24 +422,18 @@ fun MeshPeerListSheet(
+                             }
+ 
+                             else -> {
+-                                PeopleSection(
++                                // Passmot: people in range with a write button (brand/BrandPeople.kt).
++                                com.bitchat.android.brand.BrandPeopleSection(
+                                     modifier = Modifier.padding(
+                                         top = if (
+                                             joinedChannels.isNotEmpty() ||
+                                             conversations.isNotEmpty()
+                                         ) 20.dp else 8.dp
+                                     ),
+-                                    connectedPeers = visibleConnectedPeers,
++                                    peers = visibleConnectedPeers,
+                                     peerNicknames = peerNicknames,
+-                                    peerRSSI = peerRSSI,
+-                                    nickname = nickname,
+-                                    colorScheme = colorScheme,
+-                                    selectedPrivatePeer = selectedPrivatePeer,
+-                                    wifiAwarePeerIDs = wifiAwarePeerIDs,
+-                                    peopleCount = peopleCount,
+-                                    excludedIdentityAliases = conversationIdentityAliases,
+                                     viewModel = viewModel,
+-                                    onPrivateChatStart = { peerID ->
++                                    onWrite = { peerID ->
+                                         viewModel.showPrivateChatSheet(peerID)
+                                         onDismiss()
+                                     }

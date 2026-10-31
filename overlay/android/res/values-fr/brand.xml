@@ -41,4 +41,7 @@
         <item quantity="other">Salon public · %1$d personnes à portée</item>
     </plurals>
     <string name="brand_room_subtitle_none">Salon public · personne à portée</string>
+    <string name="brand_people_section">À portée</string>
+    <string name="brand_people_direct">À portée directe</string>
+    <string name="brand_people_relayed">Via un autre téléphone</string>
 </resources>
