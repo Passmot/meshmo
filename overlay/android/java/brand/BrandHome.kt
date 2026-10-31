@@ -29,19 +29,25 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.luminance
@@ -59,6 +65,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bitchat.android.R
 import com.bitchat.android.ui.ChatViewModel
@@ -107,7 +114,7 @@ fun BrandHome(
                     inRange = connectedPeers.map { peerNicknames[it] ?: "?" },
                     dark = dark,
                     onOpenRoom = onOpenRoom,
-                    onOpenSettings = onOpenSettings,
+                    settingsMenu = { HomeMenu(viewModel = viewModel, onOpenSettings = onOpenSettings) },
                 )
             }
             item {
@@ -158,7 +165,7 @@ private fun HomeBand(
     inRange: List<String>,
     dark: Boolean,
     onOpenRoom: () -> Unit,
-    onOpenSettings: () -> Unit,
+    settingsMenu: @Composable () -> Unit,
 ) {
     val edge = ImageBitmap.imageResource(if (dark) R.drawable.passmot_bandeau_bord_dark else R.drawable.passmot_bandeau_bord)
     Column {
@@ -189,9 +196,7 @@ private fun HomeBand(
                         .padding(horizontal = 10.dp)
                         .semantics { heading() },
                 )
-                IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.brand_home_settings), tint = Ivory)
-                }
+                settingsMenu()
             }
             InRangeCard(names = inRange, onClick = onOpenRoom)
         }
@@ -325,6 +330,90 @@ private fun ConversationCard(
                 }
             }
         }
+    }
+}
+
+/** A person's paper note, used by the conversation header too. */
+@Composable
+internal fun BrandNote(name: String, size: androidx.compose.ui.unit.Dp) {
+    Billet(
+        name = name,
+        variant = abs(name.hashCode()),
+        size = size,
+        dark = MaterialTheme.colorScheme.background.luminance() < 0.5f,
+    )
+}
+
+/**
+ * Settings button with the actions that used to hide behind the room header:
+ * changing the name and wiping all data, which now asks for confirmation explicitly.
+ */
+@Composable
+private fun HomeMenu(viewModel: ChatViewModel, onOpenSettings: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    var editingName by remember { mutableStateOf(false) }
+    var confirmWipe by remember { mutableStateOf(false) }
+    val nickname by viewModel.nickname.collectAsStateWithLifecycle()
+
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.brand_home_settings), tint = Ivory)
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.brand_menu_name, nickname)) },
+                onClick = { expanded = false; editingName = true },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.brand_home_settings)) },
+                onClick = { expanded = false; onOpenSettings() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.brand_menu_wipe), color = MaterialTheme.colorScheme.error) },
+                onClick = { expanded = false; confirmWipe = true },
+            )
+        }
+    }
+
+    if (editingName) {
+        var draft by remember { mutableStateOf(nickname) }
+        AlertDialog(
+            onDismissRequest = { editingName = false },
+            title = { Text(stringResource(R.string.brand_name_title)) },
+            text = {
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { draft = it.take(24) },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.brand_name_label)) },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = draft.isNotBlank(),
+                    onClick = { viewModel.setNickname(draft.trim()); editingName = false },
+                ) { Text(stringResource(R.string.brand_menu_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingName = false }) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
+    }
+
+    if (confirmWipe) {
+        AlertDialog(
+            onDismissRequest = { confirmWipe = false },
+            title = { Text(stringResource(R.string.panic_confirm_title)) },
+            text = { Text(stringResource(R.string.panic_confirm_body)) },
+            confirmButton = {
+                TextButton(onClick = { confirmWipe = false; viewModel.panicClearAllData() }) {
+                    Text(stringResource(R.string.panic_confirm_action), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmWipe = false }) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
     }
 }
 

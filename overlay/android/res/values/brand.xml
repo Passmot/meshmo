@@ -23,4 +23,22 @@
         <item quantity="one">One person in range</item>
         <item quantity="other">%1$d people in range</item>
     </plurals>
+    <string name="brand_header_back_home">Back to home</string>
+    <string name="brand_header_back">Back</string>
+    <string name="brand_room_title">Around me</string>
+    <string name="brand_room_area_subtitle">Area room, over the internet</string>
+    <string name="brand_dm_status_internet">Over the internet</string>
+    <string name="brand_dm_status_encrypted_in_range">End-to-end encrypted · in range</string>
+    <string name="brand_dm_status_encrypted">End-to-end encrypted</string>
+    <string name="brand_dm_status_connecting">Securing the connection</string>
+    <string name="brand_dm_status_in_range">In range</string>
+    <string name="brand_dm_status_out_of_range">Out of range</string>
+    <string name="brand_menu_name">My name: %1$s</string>
+    <string name="brand_menu_wipe">Wipe everything</string>
+    <string name="brand_menu_save">Save</string>
+    <plurals name="brand_room_subtitle">
+        <item quantity="one">Public room · one person in range</item>
+        <item quantity="other">Public room · %1$d people in range</item>
+    </plurals>
+    <string name="brand_room_subtitle_none">Public room · nobody in range</string>
 </resources>

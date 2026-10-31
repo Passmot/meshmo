@@ -1,0 +1,182 @@
+diff --git a/bitchat/ViewModels/ChatMessageFormatter.swift b/bitchat/ViewModels/ChatMessageFormatter.swift
+index 8a5310c..46faa1a 100644
+--- a/bitchat/ViewModels/ChatMessageFormatter.swift
++++ b/bitchat/ViewModels/ChatMessageFormatter.swift
+@@ -56,18 +56,23 @@ final class ChatMessageFormatter {
+ 
+         let isDark = colorScheme == .dark
+         let isVerifiedSender = !isSelf && isVerifiedSender(of: message)
+-        let cacheVariant = theme.formatCacheVariant + (isVerifiedSender ? "-vf" : "")
++        let cacheVariant = theme.formatCacheVariant + (isVerifiedSender ? "-vf" : "") + "-pm"
+         if let cachedText = message.getCachedFormattedText(isDark: isDark, isSelf: isSelf, variant: cacheVariant) {
+             return cachedText
+         }
+ 
+         var result = AttributedString()
+-        let baseColor: Color = isSelf ? .orange : peerColor(for: message, isDark: isDark)
++        // Passmot: names keep the peer color; message text uses ink, dark on the apricot bubble.
++        let nameColor: Color = isSelf ? .orange : peerColor(for: message, isDark: isDark)
++        let baseColor: Color = isSelf
++            ? Color(red: 16/255, green: 44/255, blue: 35/255)
++            : (isDark ? Color(red: 246/255, green: 243/255, blue: 236/255) : Color(red: 23/255, green: 56/255, blue: 45/255))
+ 
+         if message.sender != "system" {
+             let (baseName, suffix) = message.sender.splitSuffix()
++            let showsName = !isSelf && !message.isPrivate
+             var senderStyle = AttributeContainer()
+-            senderStyle.foregroundColor = baseColor
++            senderStyle.foregroundColor = nameColor
+             let fontWeight: Font.Weight = isSelf ? .bold : .medium
+             senderStyle.font = .bitchatSystem(size: 14, weight: fontWeight, design: design)
+             if let spid = message.senderPeerID,
+@@ -75,20 +80,19 @@ final class ChatMessageFormatter {
+                 senderStyle.link = url
+             }
+ 
+-            result.append(AttributedString("<@").mergingAttributes(senderStyle))
+-            result.append(AttributedString(baseName).mergingAttributes(senderStyle))
+-            if !suffix.isEmpty {
++            if showsName { result.append(AttributedString(baseName).mergingAttributes(senderStyle)) }
++            if showsName, !suffix.isEmpty {
+                 var suffixStyle = senderStyle
+-                suffixStyle.foregroundColor = baseColor.opacity(0.6)
++                suffixStyle.foregroundColor = nameColor.opacity(0.6)
+                 result.append(AttributedString(suffix).mergingAttributes(suffixStyle))
+             }
+             // Private rows render a filled SF Symbol seal beside the lock
+             // (TextMessageView / MediaMessageView); skip the in-string ✓ there
+             // so verified DMs don't show two markers.
+-            if isVerifiedSender, !message.isPrivate {
+-                appendVerifiedSeal(to: &result, baseColor: baseColor, design: design)
++            if showsName, isVerifiedSender {
++                appendVerifiedSeal(to: &result, baseColor: nameColor, design: design)
+             }
+-            result.append(AttributedString("> ").mergingAttributes(senderStyle))
++            if showsName { result.append(AttributedString("\n").mergingAttributes(senderStyle)) }
+ 
+             let content = message.content
+             let nsContent = content as NSString
+@@ -97,9 +101,7 @@ final class ChatMessageFormatter {
+             if content.isOversizedForRichFormatting() {
+                 var plainStyle = AttributeContainer()
+                 plainStyle.foregroundColor = baseColor
+-                plainStyle.font = isSelf
+-                    ? .bitchatSystem(size: 14, weight: .bold, design: design)
+-                    : .bitchatSystem(size: 14, design: design)
++                plainStyle.font = .bitchatSystem(size: 15, design: design)
+                 result.append(AttributedString(content).mergingAttributes(plainStyle))
+             } else {
+                 let hashtagRegex = Patterns.hashtag
+@@ -216,9 +218,7 @@ final class ChatMessageFormatter {
+                         if !beforeText.isEmpty {
+                             var beforeStyle = AttributeContainer()
+                             beforeStyle.foregroundColor = baseColor
+-                            beforeStyle.font = isSelf
+-                                ? .bitchatSystem(size: 14, weight: .bold, design: design)
+-                                : .bitchatSystem(size: 14, design: design)
++                            beforeStyle.font = .bitchatSystem(size: 15, design: design)
+                             if isMentioned {
+                                 beforeStyle.font = beforeStyle.font?.bold()
+                             }
+@@ -286,9 +286,7 @@ final class ChatMessageFormatter {
+                         }()
+ 
+                         var tagStyle = AttributeContainer()
+-                        tagStyle.font = isSelf
+-                            ? .bitchatSystem(size: 14, weight: .bold, design: design)
+-                            : .bitchatSystem(size: 14, design: design)
++                        tagStyle.font = .bitchatSystem(size: 15, design: design)
+                         tagStyle.foregroundColor = baseColor
+                         if isGeohash && !attachedToMentionToken && standalone,
+                            let url = URL(string: "bitchat://geohash/\(token)") {
+@@ -299,9 +297,7 @@ final class ChatMessageFormatter {
+                     } else if type == "cashu" || type == "lightning" || type == "bolt11" || type == "lnurl" {
+                         var spacer = AttributeContainer()
+                         spacer.foregroundColor = baseColor
+-                        spacer.font = isSelf
+-                            ? .bitchatSystem(size: 14, weight: .bold, design: design)
+-                            : .bitchatSystem(size: 14, design: design)
++                        spacer.font = .bitchatSystem(size: 15, design: design)
+                         result.append(AttributedString(" ").mergingAttributes(spacer))
+                     } else {
+                         var matchStyle = AttributeContainer()
+@@ -329,9 +325,7 @@ final class ChatMessageFormatter {
+                     let remainingText = String(content[lastEnd...])
+                     var remainingStyle = AttributeContainer()
+                     remainingStyle.foregroundColor = baseColor
+-                    remainingStyle.font = isSelf
+-                        ? .bitchatSystem(size: 14, weight: .bold, design: design)
+-                        : .bitchatSystem(size: 14, design: design)
++                    remainingStyle.font = .bitchatSystem(size: 15, design: design)
+                     if isMentioned {
+                         remainingStyle.font = remainingStyle.font?.bold()
+                     }
+@@ -339,19 +333,19 @@ final class ChatMessageFormatter {
+                 }
+             }
+ 
+-            let timestamp = AttributedString(" [\(message.formattedTimestamp)]")
++            let timestamp = AttributedString("  \(message.formattedTimestamp.prefix(5))")
+             var timestampStyle = AttributeContainer()
+-            timestampStyle.foregroundColor = Color.gray.opacity(0.7)
++            timestampStyle.foregroundColor = baseColor.opacity(0.55)
+             timestampStyle.font = .bitchatSystem(size: 10, design: design)
+             result.append(timestamp.mergingAttributes(timestampStyle))
+         } else {
+             var contentStyle = AttributeContainer()
+             contentStyle.foregroundColor = Color.gray
+-            let content = AttributedString("* \(message.content) *")
++            let content = AttributedString(message.content)
+             contentStyle.font = .bitchatSystem(size: 12, design: design).italic()
+             result.append(content.mergingAttributes(contentStyle))
+ 
+-            let timestamp = AttributedString(" [\(message.formattedTimestamp)]")
++            let timestamp = AttributedString("  \(message.formattedTimestamp.prefix(5))")
+             var timestampStyle = AttributeContainer()
+             timestampStyle.foregroundColor = Color.gray.opacity(0.5)
+             timestampStyle.font = .bitchatSystem(size: 10, design: design)
+diff --git a/bitchat/Views/Components/TextMessageView.swift b/bitchat/Views/Components/TextMessageView.swift
+index c7f3ee3..23e966b 100644
+--- a/bitchat/Views/Components/TextMessageView.swift
++++ b/bitchat/Views/Components/TextMessageView.swift
+@@ -32,7 +32,14 @@ struct TextMessageView: View {
+         self.deliveryStatus = message.deliveryStatus
+     }
+ 
++    // Passmot: every text message sits in a bubble (Brand/BrandMessageBubble.swift).
+     var body: some View {
++        BrandMessageBubble(isSelf: conversationUIModel.isSentByCurrentUser(message)) {
++            rowContent
++        }
++    }
++
++    private var rowContent: some View {
+         VStack(alignment: .leading, spacing: 0) {
+             // Heavy token scans run once per message, not once per render
+             let scan = message.contentScan
+@@ -69,7 +76,6 @@ struct TextMessageView: View {
+                 Text(conversationUIModel.formatMessage(message, colorScheme: colorScheme, theme: theme))
+                     .fixedSize(horizontal: false, vertical: true)
+                     .lineLimit(scan.isLongForDisplay && !isExpanded ? TransportConfig.uiLongMessageLineLimit : nil)
+-                    .frame(maxWidth: .infinity, alignment: .leading)
+                 
+                 // Delivery status indicator for private messages. Tappable:
+                 // .help() tooltips only exist on macOS, so iOS users get the
+diff --git a/bitchat/Views/MessageListView.swift b/bitchat/Views/MessageListView.swift
+index 5872295..2a4f48c 100644
+--- a/bitchat/Views/MessageListView.swift
++++ b/bitchat/Views/MessageListView.swift
+@@ -614,9 +614,12 @@ private extension MessageListView {
+ 
+     @ViewBuilder
+     func systemMessageRow(_ message: BitchatMessage) -> some View {
++        // Passmot: system notices are centered between the bubbles.
+         Text(conversationUIModel.formatMessage(message, colorScheme: colorScheme, theme: theme))
+             .fixedSize(horizontal: false, vertical: true)
+-            .frame(maxWidth: .infinity, alignment: .leading)
++            .multilineTextAlignment(.center)
++            .frame(maxWidth: .infinity, alignment: .center)
++            .padding(.vertical, 4)
+     }
+ 
+     func expandWindow(ifNeededFor message: BitchatMessage,

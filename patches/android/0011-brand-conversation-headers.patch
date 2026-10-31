@@ -1,0 +1,75 @@
+diff --git a/app/src/main/java/com/bitchat/android/ui/ChatHeader.kt b/app/src/main/java/com/bitchat/android/ui/ChatHeader.kt
+index aac5283..1e98604 100644
+--- a/app/src/main/java/com/bitchat/android/ui/ChatHeader.kt
++++ b/app/src/main/java/com/bitchat/android/ui/ChatHeader.kt
+@@ -728,6 +728,28 @@ private fun MainHeader(
+     val selectedLocationChannel by viewModel.selectedLocationChannel.collectAsStateWithLifecycle()
+     val geohashPeople by viewModel.geohashPeople.collectAsStateWithLifecycle()
+ 
++    // Passmot: room header in the conversation style (brand/BrandHeaders.kt). The title action
++    // leads back home; name and wipe moved to the home menu.
++    com.bitchat.android.brand.BrandRoomHeader(
++        viewModel = viewModel,
++        height = ChatHeaderHeight,
++        onBack = onTitleClick,
++    ) {
++        LocationNotesButton(viewModel = viewModel, onClick = onLocationNotesClick)
++        LocationChannelsButton(viewModel = viewModel, onClick = onLocationChannelsClick, showLabel = false)
++        PeerCounter(
++            connectedPeers = connectedPeers.filter { it != viewModel.myPeerID },
++            joinedChannels = joinedChannels,
++            hasUnreadChannels = hasUnreadChannels,
++            isConnected = isConnected,
++            selectedLocationChannel = selectedLocationChannel,
++            geohashPeople = geohashPeople,
++            onClick = onSidebarClick,
++            showJoinedChannelCount = false
++        )
++    }
++    if (true) return
++
+     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+         val crowdingMode = headerCrowdingMode(maxWidth)
+ 
+diff --git a/app/src/main/java/com/bitchat/android/ui/MeshPeerListSheet.kt b/app/src/main/java/com/bitchat/android/ui/MeshPeerListSheet.kt
+index 6ef54f8..43a53a2 100644
+--- a/app/src/main/java/com/bitchat/android/ui/MeshPeerListSheet.kt
++++ b/app/src/main/java/com/bitchat/android/ui/MeshPeerListSheet.kt
+@@ -1896,19 +1896,15 @@ fun PrivateChatSheet(
+                     modifier = Modifier.align(Alignment.TopCenter),
+                     color = colorScheme.background
+                 ) {
+-                    ConversationHeader(
+-                        leadingIconRes = conversationTransportIcon(
+-                            isReachedOverInternet = isNostrPeer || isNostrReachableFavorite,
+-                            isWifiAware = isWifiAware,
+-                            isDirect = isDirect
+-                        ),
+-                        leadingIconTint = colorScheme.primary,
+-                        leadingContentDescription = when {
+-                            isNostrPeer || isNostrReachableFavorite ->
+-                                stringResource(R.string.cd_nostr_reachable)
+-                            else -> null
+-                        },
+-                        title = titleText
++                    // Passmot: conversation header with back, note, name and connection state.
++                    val headerDismiss = LocalSheetDismiss.current
++                    com.bitchat.android.brand.BrandConversationHeader(
++                        title = titleText,
++                        sessionState = sessionState,
++                        isConnected = isConnected,
++                        overInternet = isNostrPeer || isNostrReachableFavorite,
++                        height = ChatHeaderHeight,
++                        onBack = { headerDismiss?.invoke() ?: onDismiss() },
+                     ) {
+                         ConversationHeaderAction(
+                             onClick = { viewModel.toggleFavorite(peerID) },
+@@ -1967,8 +1963,6 @@ fun PrivateChatSheet(
+                             }
+                         }
+ 
+-                        val dismiss = LocalSheetDismiss.current
+-                        CloseButton(onClick = { dismiss?.invoke() ?: onDismiss() })
+                     }
+                 }
+             }

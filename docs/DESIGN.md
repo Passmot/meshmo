@@ -198,7 +198,13 @@ Phase 3 (accueil) faite le 2026-10-30 :
 - iOS : `overlay/ios/BrandHome.swift`, branché par le patch `0004` dans `ContentView.swift` et `ContentHeaderView.swift`.
 - Les cartes et billets sont ceux de `passmot-assets-interface-v2`, en 9-slice.
 
-Reste pour la phase 3 : couleurs codées en dur, écran de conversation iOS en bulles (il garde les lignes IRC), réglages avancés repliés, « tout effacer » explicite sur Android, boutons pour créer un salon ou un groupe.
+Phase 3 (conversations), 2026-10-31 :
+
+- Android : en-têtes du salon et des conversations privées au style B (retour, billet ou pastille, nom, « Salon public · N personnes à portée » ou « Chiffré de bout en bout · à portée »), patch `0011`, `overlay/android/java/brand/BrandHeaders.kt`. Le nom et « Tout effacer » (avec confirmation) passent dans le menu réglages de l'accueil.
+- iOS : messages en bulles (abricot à droite pour soi, papier blanc à gauche), nom au-dessus des messages des autres, heure courte, plus de `<@nom>` ni de crochets, notices système centrées. Patch `0005`, `overlay/ios/BrandMessageBubble.swift`.
+- Carte « à portée » et billets abricot : la bordure texturée était plus orange que le centre. Les copies de la surcouche sont recolorées vers `#F3A46B` par `scripts/recolor_apricot.py` (le pack d'origine n'est pas modifié).
+
+Reste : en-têtes iOS au style B et nom/effacement dans le menu iOS, zone de saisie avec « + », couleurs codées en dur, réglages avancés repliés, boutons pour créer un salon ou un groupe.
 
 ## 6. Décisions à prendre
 
