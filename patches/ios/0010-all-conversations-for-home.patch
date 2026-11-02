@@ -1,0 +1,30 @@
+diff --git a/bitchat/App/PeerListModel.swift b/bitchat/App/PeerListModel.swift
+index 6723568..ac45702 100644
+--- a/bitchat/App/PeerListModel.swift
++++ b/bitchat/App/PeerListModel.swift
+@@ -59,6 +59,8 @@ final class PeerListModel: ObservableObject {
+     @Published private(set) var geohashPeople: [GeohashPersonRow] = []
+     @Published private(set) var groupRows: [GroupChatRow] = []
+     @Published private(set) var recentChatRows: [RecentChatRow] = []
++    /// Passmot home: every direct conversation, people in range included.
++    @Published private(set) var allChatRows: [RecentChatRow] = []
+     @Published private(set) var reachableMeshPeerCount = 0
+     @Published private(set) var connectedMeshPeerCount = 0
+     @Published private(set) var visibleGeohashPeerCount = 0
+@@ -295,6 +297,8 @@ final class PeerListModel: ObservableObject {
+         let geohashPeople = buildGeohashPeople()
+         let groupRows = buildGroupRows()
+         let recentChatRows = buildRecentChatRows(meshRows: meshRows, geohashPeople: geohashPeople)
++        // Empty rosters: nothing is hidden, ephemeral and stable keys still collapse per person.
++        let allChatRows = buildRecentChatRows(meshRows: [], geohashPeople: [])
+ 
+         // Assign only what changed: every @Published write re-renders every
+         // view observing this model (root, header, the open sheet).
+@@ -305,6 +309,7 @@ final class PeerListModel: ObservableObject {
+         if visibleGeohashPeerCount != geohashPeople.count { visibleGeohashPeerCount = geohashPeople.count }
+         if self.groupRows != groupRows { self.groupRows = groupRows }
+         if self.recentChatRows != recentChatRows { self.recentChatRows = recentChatRows }
++        if self.allChatRows != allChatRows { self.allChatRows = allChatRows }
+     }
+ 
+     /// Direct conversations with people absent from the rosters above:

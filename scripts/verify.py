@@ -27,7 +27,7 @@ ALLOWED={
  'ios': [
     'Configs/Debug.xcconfig','Configs/Release.xcconfig','bitchat.xcodeproj/project.pbxproj',
     'bitchat/Info.plist','bitchatShareExtension/Info.plist',
-    'bitchat/BitchatApp.swift','bitchat/App/AppRuntime.swift','bitchat/Views/ContentView.swift','bitchat/ViewModels/ChatMessageFormatter.swift','bitchat/Views/Components/TextMessageView.swift','bitchat/Views/MessageListView.swift','bitchat/Views/ContentSheetViews.swift','bitchat/Views/Components/MeshEmptyStateView.swift','bitchat/Views/ContentComposerView.swift','bitchat/Views/Media/MediaMessageView.swift','bitchat/Utils/Theme.swift',
+    'bitchat/BitchatApp.swift','bitchat/App/AppRuntime.swift','bitchat/Views/ContentView.swift','bitchat/ViewModels/ChatMessageFormatter.swift','bitchat/Views/Components/TextMessageView.swift','bitchat/Views/MessageListView.swift','bitchat/Views/ContentSheetViews.swift','bitchat/Views/Components/MeshEmptyStateView.swift','bitchat/Views/ContentComposerView.swift','bitchat/Views/Media/MediaMessageView.swift','bitchat/App/PeerListModel.swift','bitchat/Utils/Theme.swift',
     'bitchat/Services/KeychainManager.swift','bitchat/Views/AppInfoView.swift','bitchat/Views/ContentHeaderView.swift',
     'bitchatShareExtension/ShareViewController.swift',
     'bitchat/Localizable.xcstrings','bitchatShareExtension/Localization/Localizable.xcstrings',

@@ -38,19 +38,12 @@ struct BrandHomeView: View {
         var id: String { peerID.id }
     }
 
+    /// Every private conversation, newest first, as Android lists them.
     private var rows: [Row] {
-        var seen = Set<String>()
-        var result: [Row] = []
-        for peer in peerListModel.meshRows where !peer.isMe {
-            guard let last = privateInboxModel.messages(for: peer.peerID).last else { continue }
-            seen.insert(peer.peerID.id)
-            result.append(Row(peerID: peer.peerID, name: peer.displayName, preview: preview(of: last), date: last.timestamp, unread: peer.hasUnread))
-        }
-        for chat in peerListModel.recentChatRows where !seen.contains(chat.peerID.id) {
+        peerListModel.allChatRows.map { chat in
             let last = privateInboxModel.messages(for: chat.peerID).last
-            result.append(Row(peerID: chat.peerID, name: chat.displayName, preview: last.map(preview(of:)) ?? "", date: chat.lastActivity, unread: chat.hasUnread))
+            return Row(peerID: chat.peerID, name: chat.displayName, preview: last.map(preview(of:)) ?? "", date: chat.lastActivity, unread: chat.hasUnread)
         }
-        return result.sorted { $0.date > $1.date }
     }
 
     /// Media messages carry a file reference as content; name the kind of message instead.
