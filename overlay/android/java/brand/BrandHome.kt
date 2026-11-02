@@ -119,7 +119,7 @@ fun BrandHome(
                     inRange = connectedPeers.map { peerNicknames[it] ?: "?" },
                     dark = dark,
                     onOpenRoom = onOpenRoom,
-                    onTripleTapLogo = { confirmWipe = true },
+                    onTripleTapLogo = { viewModel.panicClearAllData() },
                     settingsMenu = {
                         HomeMenu(viewModel = viewModel, onOpenSettings = onOpenSettings, onWipe = { confirmWipe = true })
                     },

@@ -129,8 +129,8 @@ struct BrandHomeView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 42, height: 33)
-                        // Three quick taps on the logo wipe everything, after confirmation.
-                        .onTapGesture(count: 3) { appChromeModel.requestPanicWipe() }
+                        // Three quick taps on the logo wipe everything at once.
+                        .onTapGesture(count: 3) { appChromeModel.panicClearAllData() }
                         .accessibilityHidden(true)
                     Text("brand.home.title", tableName: "Brand")
                         .font(.system(size: 26, weight: .heavy))
