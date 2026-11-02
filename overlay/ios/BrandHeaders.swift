@@ -137,9 +137,16 @@ struct BrandNoteView: View {
                 .resizable()
                 .scaledToFit()
                 .rotationEffect(.degrees(variant % 2 == 0 ? -4 : 3))
-            Text(verbatim: name.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() } ?? "?")
-                .font(.system(size: size * 0.4, weight: .bold))
-                .foregroundColor(color == 0 ? Color(red: 246/255, green: 243/255, blue: 236/255) : brandInk)
+            if name.trimmingCharacters(in: .whitespaces).range(of: "^anon[0-9]{3,}(#\\w+)?$", options: [.regularExpression, .caseInsensitive]) != nil {
+                // Default "anonNNNN" names carry no initial worth showing: a plain silhouette instead.
+                Image(systemName: "person.fill")
+                    .font(.system(size: size * 0.42, weight: .semibold))
+                    .foregroundColor((color == 0 ? Color(red: 246/255, green: 243/255, blue: 236/255) : brandInk).opacity(0.8))
+            } else {
+                Text(verbatim: name.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() } ?? "?")
+                    .font(.system(size: size * 0.4, weight: .bold))
+                    .foregroundColor(color == 0 ? Color(red: 246/255, green: 243/255, blue: 236/255) : brandInk)
+            }
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)

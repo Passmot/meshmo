@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -40,6 +41,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
@@ -95,6 +98,8 @@ fun BrandHome(
     val peerNicknames by viewModel.peerNicknames.collectAsStateWithLifecycle()
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { BrandLanguage.defaultToFrenchOnce(context.applicationContext) }
 
     Box(
         Modifier
@@ -437,14 +442,25 @@ private fun Billet(name: String, variant: Int, size: androidx.compose.ui.unit.Dp
                 .size(size)
                 .rotate(if (variant % 2 == 0) -4f else 3f),
         )
-        Text(
-            text = name.trim().firstOrNull()?.uppercase() ?: "?",
-            color = if (color == 0) Ivory else InkOnPaper,
-            fontSize = (size.value * 0.4f).sp,
-            fontWeight = FontWeight.Bold,
-        )
+        val ink = if (color == 0) Ivory else InkOnPaper
+        if (isDefaultNickname(name)) {
+            // Default "anonNNNN" names carry no initial worth showing: a plain silhouette instead.
+            Icon(Icons.Filled.Person, contentDescription = null, tint = ink.copy(alpha = 0.8f), modifier = Modifier.size(size * 0.5f))
+        } else {
+            Text(
+                text = name.trim().firstOrNull()?.uppercase() ?: "?",
+                color = ink,
+                fontSize = (size.value * 0.4f).sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
     }
 }
+
+private val DEFAULT_NICKNAME = Regex("^anon\\d{3,}(#\\w+)?$", RegexOption.IGNORE_CASE)
+
+/** True for the random "anonNNNN" names bitchat assigns before someone picks a name. */
+internal fun isDefaultNickname(name: String): Boolean = DEFAULT_NICKNAME.matches(name.trim())
 
 private val BILLETS = mapOf(
     "passmot_billet_foret_1" to R.drawable.passmot_billet_foret_1,

@@ -20,7 +20,7 @@ ALLOWED={
     'app/src/test/kotlin/com/bitchat/android/util/ApkDownloadSourceTest.kt',
     'app/src/test/kotlin/com/bitchat/android/util/GitHubReleaseClientTest.kt',
     *[ANDROID_PACKAGE+p for p in ['ui/theme/Theme.kt','onboarding/PermissionExplanationScreen.kt',
-       'util/AppConstants.kt','ui/NotificationManager.kt','ui/theme/ChatVisualTokens.kt','ui/theme/Typography.kt','ui/MessageComponents.kt','ui/media/MediaBubbleShell.kt','core/ui/component/button/BitChatBrandButton.kt','ui/ChatScreen.kt','ui/AboutSections.kt','ui/ChatHeader.kt','ui/MeshPeerListSheet.kt','ui/theme/ThemePreference.kt','service/MeshForegroundService.kt','util/ApkDownloadSource.kt','util/GitHubReleaseClient.kt']],
+       'util/AppConstants.kt','ui/NotificationManager.kt','ui/theme/ChatVisualTokens.kt','ui/theme/Typography.kt','ui/MessageComponents.kt','ui/media/MediaBubbleShell.kt','core/ui/component/button/BitChatBrandButton.kt','ui/ChatScreen.kt','ui/AboutSections.kt','ui/ChatHeader.kt','ui/MeshPeerListSheet.kt','ui/theme/ThemePreference.kt','ui/CommandProcessor.kt','ui/PrivateChatManager.kt','ui/GeohashViewModel.kt','ui/AboutSheet.kt','ui/LocationNotesSheetPresenter.kt','service/MeshForegroundService.kt','util/ApkDownloadSource.kt','util/GitHubReleaseClient.kt']],
     ANDROID_PACKAGE+'brand/*.kt',
     'app/src/main/res/drawable/ic_launcher_*.xml','app/src/main/res/drawable-*/passmot_*.webp','app/src/main/res/values/brand.xml','app/src/main/res/values-fr/brand.xml',
     'app/src/debug/res/values*/strings.xml','app/src/release/res/values*/strings.xml'],

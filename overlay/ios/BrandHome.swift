@@ -156,7 +156,7 @@ struct BrandHomeView: View {
                         if !inRange.isEmpty {
                             ZStack(alignment: .leading) {
                                 ForEach(Array(inRange.prefix(3).enumerated()), id: \.offset) { index, name in
-                                    billet(name: name, variant: index + 1, size: 32)
+                                    BrandNoteView(name: name, size: 32)
                                         .offset(x: CGFloat(index) * 20)
                                 }
                             }
@@ -206,7 +206,7 @@ struct BrandHomeView: View {
         let variant = abs(row.peerID.id.hashValue)
         return Button { onOpenChat(row.peerID) } label: {
             HStack(spacing: 14) {
-                billet(name: row.name, variant: variant, size: 48)
+                BrandNoteView(name: row.name, size: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: row.name)
                         .font(.system(size: 16, weight: row.unread ? .heavy : .semibold))
@@ -238,29 +238,6 @@ struct BrandHomeView: View {
         .buttonStyle(.plain)
         .padding(.horizontal, 16)
         .padding(.vertical, 5)
-    }
-
-    /// Initial on a small torn paper note, slightly tilted like the notes in the asset pack.
-    private func billet(name: String, variant: Int, size: CGFloat) -> some View {
-        let color = variant % 3
-        let cut = variant % 3 + 1
-        let image: String
-        switch color {
-        case 0: image = colorScheme == .dark ? "passmot_billet_foret_\(cut)_dark" : "passmot_billet_foret_\(cut)"
-        case 1: image = "passmot_billet_abricot_\(cut)"
-        default: image = "passmot_billet_ivoire_\(cut)"
-        }
-        return ZStack {
-            Image(image)
-                .resizable()
-                .scaledToFit()
-                .rotationEffect(.degrees(variant % 2 == 0 ? -4 : 3))
-            Text(verbatim: name.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() } ?? "?")
-                .font(.system(size: size * 0.4, weight: .bold))
-                .foregroundColor(color == 0 ? ivory : ink)
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
     }
 
     private var empty: some View {

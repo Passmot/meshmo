@@ -210,6 +210,11 @@ Phase 3 (conversations), 2026-10-31 :
 
 - Android : liste des personnes au style « Autour de moi » (`overlay/android/java/brand/BrandPeople.kt`, patch `0013`).
 
+- Français (2026-11-02) : français par défaut au premier lancement sur les deux plateformes (un choix fait ensuite dans les réglages est respecté), patches Android `0014` et iOS `0008`. Les 199 textes Android sans traduction sont traduits dans `overlay/android/copy.json`. Les textes écrits en dur dans le code Android (réponses aux commandes, blocage, notes de lieu, suggestions de commandes) passent par `BrandText` (français ou anglais selon la langue de l'app). Les actions /hug et /slap restent en anglais, car leur texte part aux autres téléphones, bitchat compris. Le catalogue iOS était déjà complet.
+- Carte « à portée » : papier abricot ramené exactement à `#F3A46B` (`scripts/recolor_apricot.py --keep 0`), seule la frange ivoire déchirée reste.
+- Pseudos par défaut (`anonNNNN`) : silhouette à la place de l'initiale sur les billets.
+- Conversations privées Android : plus de nom dans chaque bulle, patch `0015`.
+
 Reste : zone de saisie avec « + », couleurs codées en dur, réglages avancés repliés, boutons pour créer un salon ou un groupe, mode sombre pensé pour la marque.
 
 ## 6. Décisions à prendre

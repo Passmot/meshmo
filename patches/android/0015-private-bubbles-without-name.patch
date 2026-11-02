@@ -1,0 +1,14 @@
+diff --git a/app/src/main/java/com/bitchat/android/ui/MessageComponents.kt b/app/src/main/java/com/bitchat/android/ui/MessageComponents.kt
+index e1621a93..9575a2c6 100644
+--- a/app/src/main/java/com/bitchat/android/ui/MessageComponents.kt
++++ b/app/src/main/java/com/bitchat/android/ui/MessageComponents.kt
+@@ -1011,7 +1011,8 @@ private fun BubbleTextMessageLayout(
+                     // The sender's name heads the first bubble of their run, like classic group
+                     // messengers, instead of floating above it. Own bubbles never show a name —
+                     // the end side is attribution enough. Continuation bubbles skip it too.
+-                    if (showSender && !isSelf) {
++                    // Passmot: private chats name the person in the header, not on every bubble.
++                    if (showSender && !isSelf && !message.isPrivate) {
+                         AnnotatedClickableText(
+                             text = senderText,
+                             annotationTags = listOf("nickname_click"),
