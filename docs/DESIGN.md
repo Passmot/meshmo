@@ -215,8 +215,11 @@ Phase 3 (conversations), 2026-10-31 :
 - Pseudos par défaut (`anonNNNN`) : silhouette à la place de l'initiale sur les billets.
 - Conversations privées Android : plus de nom dans chaque bulle, patch `0015`.
 - iOS : plus de cadenas devant chaque message, l'en-tête l'indique déjà. Messages vocaux et photos dans les mêmes bulles que le texte (les tiens à droite en abricot), sans nom dans les conversations privées. Patch `0009`.
-- Accueil iOS : il liste toutes les conversations privées en cours, y compris avec les personnes à portée, comme Android. La conversation peut être rangée sous l'identifiant stable de la personne alors que la liste des personnes utilise l'identifiant temporaire ; l'accueil reprend le regroupement de bitchat (patch `0010`, `allChatRows`). Comme bitchat iOS, Passmot iOS ne garde aucun message après fermeture : la sécurité et le stockage restent ceux d'upstream.
+- Accueil iOS : il liste toutes les conversations privées en cours, y compris avec les personnes à portée, comme Android. La conversation peut être rangée sous l'identifiant stable de la personne alors que la liste des personnes utilise l'identifiant temporaire ; l'accueil reprend le regroupement de bitchat (patch `0010`, `allChatRows`). 
 - Accueil : marge gauche plus large sur la carte « à portée » ; silhouette aussi pour une personne dont le nom n'est pas encore connu ; un message vocal, une photo ou un fichier s'affichent comme tels dans la liste au lieu d'un chemin de fichier.
+
+- Historique privé iOS (2026-11-02, à la demande de Marius) : bitchat iOS ne garde aucun message privé après fermeture, contrairement à bitchat Android. Passmot iOS adopte l'approche Android. Les conversations privées rangées sous un identifiant stable (clé Noise, messages privés via Internet) sont scellées en AES-GCM dans Application Support (`overlay/ios/BrandPrivateArchive.swift`). La clé de 256 bits est dans le trousseau, lisible après le premier déverrouillage, sur cet appareil seulement. Enregistrement 1 s après chaque changement et au passage en arrière-plan, restauration au lancement. « Tout effacer » supprime le fichier et la clé. Patch iOS `0011`. C'est le seul écart volontaire au stockage d'upstream.
+- Triple appui sur le logo de l'accueil : demande la même confirmation que « Tout effacer », sur Android et iOS.
 
 Reste : zone de saisie avec « + », couleurs codées en dur, réglages avancés repliés, boutons pour créer un salon ou un groupe, mode sombre pensé pour la marque.
 

@@ -1,0 +1,34 @@
+diff --git a/bitchat/App/AppRuntime.swift b/bitchat/App/AppRuntime.swift
+index fd2ab2c..af108fd 100644
+--- a/bitchat/App/AppRuntime.swift
++++ b/bitchat/App/AppRuntime.swift
+@@ -124,6 +124,8 @@ final class AppRuntime: ObservableObject {
+         }
+         bindRuntimeObservers()
+         NotificationDelegate.shared.runtime = self
++        // Passmot: encrypted private history, as on Android (Brand/BrandPrivateArchive.swift).
++        BrandPrivateArchive.shared.attach(to: conversations)
+     }
+ 
+     func start() {
+@@ -200,6 +202,7 @@ final class AppRuntime: ObservableObject {
+         switch newPhase {
+         case .background:
+             record(.scenePhaseChanged(.background))
++            BrandPrivateArchive.shared.saveNow()
+             TorManager.shared.setAppForeground(false)
+             TorManager.shared.goDormantOnBackground()
+             chatViewModel.endGeohashSampling()
+diff --git a/bitchat/ViewModels/ChatViewModel.swift b/bitchat/ViewModels/ChatViewModel.swift
+index 36742d2..3ed1d48 100644
+--- a/bitchat/ViewModels/ChatViewModel.swift
++++ b/bitchat/ViewModels/ChatViewModel.swift
+@@ -1596,6 +1596,8 @@ final class ChatViewModel: ObservableObject, BitchatDelegate, SynchronousMessage
+         // single-writer ConversationStore; the derived `messages` view and
+         // the legacy mirror empty with it)
+         conversations.clearAll()
++        // Passmot: the encrypted private history and its key go with everything else.
++        BrandPrivateArchive.shared.wipe()
+         pendingGeohashSystemMessages.removeAll()
+ 
+         // Delete all keychain data (including Noise and Nostr keys)

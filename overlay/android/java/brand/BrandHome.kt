@@ -43,6 +43,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -97,6 +99,7 @@ fun BrandHome(
     val peerNicknames by viewModel.peerNicknames.collectAsStateWithLifecycle()
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    var confirmWipe by remember { mutableStateOf(false) }
 
     Box(
         Modifier
@@ -116,7 +119,10 @@ fun BrandHome(
                     inRange = connectedPeers.map { peerNicknames[it] ?: "?" },
                     dark = dark,
                     onOpenRoom = onOpenRoom,
-                    settingsMenu = { HomeMenu(viewModel = viewModel, onOpenSettings = onOpenSettings) },
+                    onTripleTapLogo = { confirmWipe = true },
+                    settingsMenu = {
+                        HomeMenu(viewModel = viewModel, onOpenSettings = onOpenSettings, onWipe = { confirmWipe = true })
+                    },
                 )
             }
             item {
@@ -166,6 +172,22 @@ fun BrandHome(
                 .padding(20.dp),
         )
     }
+
+    if (confirmWipe) {
+        AlertDialog(
+            onDismissRequest = { confirmWipe = false },
+            title = { Text(stringResource(R.string.panic_confirm_title)) },
+            text = { Text(stringResource(R.string.panic_confirm_body)) },
+            confirmButton = {
+                TextButton(onClick = { confirmWipe = false; viewModel.panicClearAllData() }) {
+                    Text(stringResource(R.string.panic_confirm_action), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmWipe = false }) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
+    }
 }
 
 @Composable
@@ -173,8 +195,11 @@ private fun HomeBand(
     inRange: List<String>,
     dark: Boolean,
     onOpenRoom: () -> Unit,
+    onTripleTapLogo: () -> Unit,
     settingsMenu: @Composable () -> Unit,
 ) {
+    var logoTaps by remember { mutableIntStateOf(0) }
+    var lastLogoTap by remember { mutableLongStateOf(0L) }
     val edge = ImageBitmap.imageResource(if (dark) R.drawable.passmot_bandeau_bord_dark else R.drawable.passmot_bandeau_bord)
     Column {
         Column(
@@ -190,7 +215,18 @@ private fun HomeBand(
                     imageVector = passmotLogo(onForest = true),
                     contentDescription = stringResource(R.string.app_name),
                     tint = Color.Unspecified,
-                    modifier = Modifier.size(width = 42.dp, height = 33.dp),
+                    modifier = Modifier
+                        .size(width = 42.dp, height = 33.dp)
+                        // Three quick taps on the logo wipe everything, after confirmation.
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                            val now = android.os.SystemClock.uptimeMillis()
+                            logoTaps = if (now - lastLogoTap < 500) logoTaps + 1 else 1
+                            lastLogoTap = now
+                            if (logoTaps >= 3) {
+                                logoTaps = 0
+                                onTripleTapLogo()
+                            }
+                        },
                 )
                 Text(
                     text = stringResource(R.string.brand_home_title),
@@ -358,10 +394,9 @@ internal fun BrandNote(name: String, size: androidx.compose.ui.unit.Dp) {
  * changing the name and wiping all data, which now asks for confirmation explicitly.
  */
 @Composable
-private fun HomeMenu(viewModel: ChatViewModel, onOpenSettings: () -> Unit) {
+private fun HomeMenu(viewModel: ChatViewModel, onOpenSettings: () -> Unit, onWipe: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     var editingName by remember { mutableStateOf(false) }
-    var confirmWipe by remember { mutableStateOf(false) }
     val nickname by viewModel.nickname.collectAsStateWithLifecycle()
 
     Box {
@@ -379,7 +414,7 @@ private fun HomeMenu(viewModel: ChatViewModel, onOpenSettings: () -> Unit) {
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.brand_menu_wipe), color = MaterialTheme.colorScheme.error) },
-                onClick = { expanded = false; confirmWipe = true },
+                onClick = { expanded = false; onWipe() },
             )
         }
     }
@@ -405,22 +440,6 @@ private fun HomeMenu(viewModel: ChatViewModel, onOpenSettings: () -> Unit) {
             },
             dismissButton = {
                 TextButton(onClick = { editingName = false }) { Text(stringResource(android.R.string.cancel)) }
-            },
-        )
-    }
-
-    if (confirmWipe) {
-        AlertDialog(
-            onDismissRequest = { confirmWipe = false },
-            title = { Text(stringResource(R.string.panic_confirm_title)) },
-            text = { Text(stringResource(R.string.panic_confirm_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirmWipe = false; viewModel.panicClearAllData() }) {
-                    Text(stringResource(R.string.panic_confirm_action), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmWipe = false }) { Text(stringResource(android.R.string.cancel)) }
             },
         )
     }
