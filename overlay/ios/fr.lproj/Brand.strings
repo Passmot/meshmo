@@ -48,3 +48,8 @@
 "brand.action.unread" = "Marquer comme non lu";
 "brand.action.delete" = "Supprimer";
 "brand.action.delete_title" = "Supprimer cette conversation ?";
+"brand.swipe.pin" = "Épingler";
+"brand.swipe.unpin" = "Désépingler";
+"brand.swipe.delete" = "Supprimer";
+"brand.swipe.read" = "Lu";
+"brand.swipe.unread" = "Non lu";

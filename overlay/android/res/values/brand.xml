@@ -104,4 +104,11 @@
     <string name="brand_preview_file">📎 File</string>
     <string name="brand_settings_change">Change</string>
     <string name="brand_settings_wipe_note">Erases all messages, keys and identity on this phone. Three taps on the home logo do the same, instantly.</string>
+    <string name="brand_swipe_pin">Pin</string>
+    <string name="brand_swipe_unpin">Unpin</string>
+    <string name="brand_swipe_mute">Mute</string>
+    <string name="brand_swipe_unmute">Unmute</string>
+    <string name="brand_swipe_delete">Delete</string>
+    <string name="brand_swipe_read">Read</string>
+    <string name="brand_swipe_unread">Unread</string>
 </resources>

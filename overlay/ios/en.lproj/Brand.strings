@@ -48,3 +48,8 @@
 "brand.action.unread" = "Mark as unread";
 "brand.action.delete" = "Delete";
 "brand.action.delete_title" = "Delete this conversation?";
+"brand.swipe.pin" = "Pin";
+"brand.swipe.unpin" = "Unpin";
+"brand.swipe.delete" = "Delete";
+"brand.swipe.read" = "Read";
+"brand.swipe.unread" = "Unread";

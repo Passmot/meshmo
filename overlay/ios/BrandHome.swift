@@ -16,6 +16,8 @@ struct BrandHomeView: View {
     @EnvironmentObject private var appChromeModel: AppChromeModel
     @EnvironmentObject private var conversationUIModel: ConversationUIModel
     @ObservedObject private var pinned = BrandPinnedChats.shared
+    @State private var openSwipeRowID: String?
+    @State private var pendingDelete: PeerID?
     @Environment(\.colorScheme) private var colorScheme
 
     let onOpenRoom: () -> Void
@@ -76,6 +78,21 @@ struct BrandHomeView: View {
 
     var body: some View {
         homeContent
+            .confirmationDialog(
+                Text("brand.action.delete_title", tableName: "Brand"),
+                isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button(String(localized: "brand.action.delete", table: "Brand"), role: .destructive) {
+                    if let peerID = pendingDelete {
+                        let key = peerListModel.brandIdentityKey(for: peerID)
+                        if pinned.isPinned(key) { pinned.toggle(key) }
+                        peerListModel.brandDeleteChat(with: peerID)
+                    }
+                    pendingDelete = nil
+                }
+                Button(String(localized: "brand.menu.cancel", table: "Brand"), role: .cancel) { pendingDelete = nil }
+            }
     }
 
     private var homeContent: some View {
@@ -203,6 +220,40 @@ struct BrandHomeView: View {
 
     /// One conversation on plain paper; a thin line separates it from the next.
     private func conversationRow(_ row: Row, showDivider: Bool) -> some View {
+        let key = peerListModel.brandIdentityKey(for: row.peerID)
+        return BrandSwipeRow(
+            rowID: row.id,
+            openRowID: $openSwipeRowID,
+            leading: [
+                BrandPaperAction(
+                    id: "read",
+                    title: String(localized: row.unread ? "brand.swipe.read" : "brand.swipe.unread", table: "Brand"),
+                    systemImage: row.unread ? "envelope.open" : "envelope.badge",
+                    note: "passmot_billet_abricot_2",
+                    ink: ink,
+                    action: { peerListModel.brandSetUnread(!row.unread, for: row.peerID) }
+                ),
+            ],
+            trailing: [
+                BrandPaperAction(
+                    id: "pin",
+                    title: String(localized: row.isPinned ? "brand.swipe.unpin" : "brand.swipe.pin", table: "Brand"),
+                    systemImage: row.isPinned ? "pin.slash" : "pin",
+                    note: "passmot_billet_foret_2",
+                    ink: ivory,
+                    action: { pinned.toggle(key) }
+                ),
+                BrandPaperAction(
+                    id: "delete",
+                    title: String(localized: "brand.swipe.delete", table: "Brand"),
+                    systemImage: "trash",
+                    note: "passmot_billet_brique_2",
+                    ink: .white,
+                    action: { pendingDelete = row.peerID }
+                ),
+            ],
+            background: colorScheme == .dark ? Color(red: 16/255, green: 44/255, blue: 35/255) : ivory
+        ) {
         Button { onOpenChat(row.peerID) } label: {
             HStack(spacing: 14) {
                 BrandNoteView(name: row.name, size: 48)
@@ -240,6 +291,7 @@ struct BrandHomeView: View {
         }
         .buttonStyle(.plain)
         .brandChatActions(peerID: row.peerID, hasUnread: row.unread)
+        }
         .overlay(alignment: .bottom) {
             if showDivider {
                 // Starts under the name, past the note, as in the approved mockup A.

@@ -104,4 +104,11 @@
     <string name="brand_preview_file">📎 Fichier</string>
     <string name="brand_settings_change">Modifier</string>
     <string name="brand_settings_wipe_note">Efface tous les messages, les clés et l’identité de ce téléphone. Trois appuis sur le logo de l’accueil font la même chose, tout de suite.</string>
+    <string name="brand_swipe_pin">Épingler</string>
+    <string name="brand_swipe_unpin">Désépingler</string>
+    <string name="brand_swipe_mute">Masquer</string>
+    <string name="brand_swipe_unmute">Réactiver</string>
+    <string name="brand_swipe_delete">Supprimer</string>
+    <string name="brand_swipe_read">Lu</string>
+    <string name="brand_swipe_unread">Non lu</string>
 </resources>

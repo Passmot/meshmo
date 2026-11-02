@@ -30,6 +30,16 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import kotlinx.coroutines.launch
+import com.bitchat.android.ui.ConversationSummary
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.MarkEmailUnread
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
@@ -95,6 +105,8 @@ fun BrandHome(
     val peerNicknames by viewModel.peerNicknames.collectAsStateWithLifecycle()
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val scope = rememberCoroutineScope()
+    var pendingDelete by remember { mutableStateOf<ConversationSummary?>(null) }
 
     Box(
         Modifier
@@ -137,6 +149,42 @@ fun BrandHome(
                 item { EmptyConversations() }
             } else {
                 itemsIndexed(conversations, key = { _, it -> it.conversationID }) { index, conversation ->
+                    val id = conversation.conversationID
+                    PaperSwipeRow(
+                        startActions = listOf(
+                            PaperAction(
+                                label = stringResource(if (conversation.unreadCount > 0) R.string.brand_swipe_read else R.string.brand_swipe_unread),
+                                icon = Icons.Outlined.MarkEmailUnread,
+                                note = R.drawable.passmot_billet_abricot_2,
+                                ink = InkOnPaper,
+                                onClick = { scope.launch { viewModel.setConversationRead(id, conversation.unreadCount > 0) } },
+                            ),
+                        ),
+                        endActions = listOf(
+                            PaperAction(
+                                label = stringResource(if (conversation.isPinned) R.string.brand_swipe_unpin else R.string.brand_swipe_pin),
+                                icon = Icons.Outlined.PushPin,
+                                note = R.drawable.passmot_billet_foret_2,
+                                ink = Ivory,
+                                onClick = { viewModel.toggleConversationPinned(id) },
+                            ),
+                            PaperAction(
+                                label = stringResource(if (conversation.isMuted) R.string.brand_swipe_unmute else R.string.brand_swipe_mute),
+                                icon = Icons.Outlined.NotificationsOff,
+                                note = R.drawable.passmot_billet_ivoire_2,
+                                ink = InkOnPaper,
+                                onClick = { viewModel.toggleConversationMuted(id) },
+                            ),
+                            PaperAction(
+                                label = stringResource(R.string.brand_swipe_delete),
+                                icon = Icons.Outlined.Delete,
+                                note = R.drawable.passmot_billet_brique_2,
+                                ink = Color.White,
+                                onClick = { pendingDelete = conversation },
+                            ),
+                        ),
+                        onClick = { onOpenPrivateChat(id) },
+                    ) { onRowClick ->
                     ConversationRow(
                         name = conversation.displayName,
                         preview = conversation.draft?.takeIf { it.isNotBlank() } ?: when (conversation.latestMessageType) {
@@ -151,8 +199,11 @@ fun BrandHome(
                         variant = abs(conversation.conversationID.hashCode()),
                         dark = dark,
                         showDivider = index < conversations.lastIndex,
-                        onClick = { onOpenPrivateChat(conversation.conversationID) },
+                        isPinned = conversation.isPinned,
+                        isMuted = conversation.isMuted,
+                        onClick = onRowClick,
                     )
+                    }
                 }
             }
         }
@@ -168,6 +219,25 @@ fun BrandHome(
                 .align(Alignment.BottomEnd)
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(20.dp),
+        )
+    }
+
+    pendingDelete?.let { conversation ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text(stringResource(R.string.delete_conversation_title)) },
+            text = { Text(stringResource(R.string.delete_conversation_message, conversation.displayName)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingDelete = null
+                    scope.launch { viewModel.deletePrivateConversation(conversation.conversationID) }
+                }) {
+                    Text(stringResource(R.string.brand_swipe_delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) { Text(stringResource(android.R.string.cancel)) }
+            },
         )
     }
 }
@@ -304,6 +374,8 @@ private fun ConversationRow(
     variant: Int,
     dark: Boolean,
     showDivider: Boolean,
+    isPinned: Boolean,
+    isMuted: Boolean,
     onClick: () -> Unit,
 ) {
     Column {
@@ -318,14 +390,23 @@ private fun ConversationRow(
         ) {
             Billet(name = name, variant = variant, size = 48.dp, dark = dark)
             Column(Modifier.weight(1f)) {
-                Text(
-                    text = name,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontSize = 16.sp,
-                    fontWeight = if (unread > 0) FontWeight.ExtraBold else FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = name,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontSize = 16.sp,
+                        fontWeight = if (unread > 0) FontWeight.ExtraBold else FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (isPinned) {
+                        Icon(Icons.Filled.PushPin, contentDescription = null, tint = Color(0xFF9C4F1D), modifier = Modifier.size(13.dp))
+                    }
+                    if (isMuted) {
+                        Icon(Icons.Outlined.NotificationsOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
+                    }
+                }
                 Text(
                     text = preview,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

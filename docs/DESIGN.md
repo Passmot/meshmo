@@ -229,6 +229,7 @@ Phase 3 (conversations), 2026-10-31 :
   - Le bouton réglages ouvre directement les réglages, sur l'onglet Réglages. Le nom est en haut (`BrandSettings`), « Tout effacer » en bas, avec confirmation, sur les deux plateformes (Android patch `0017`, iOS patch `0013`). Pas de pseudo dans l'en-tête du salon, jugé trop chargé.
   - iOS : zone de saisie à la Signal, « + » rond, champ en pilule et bouton rond envoyer ou micro, en Liquid Glass sur iOS 26 (patch `0014`, `BrandComposerStyle.swift`).
   - iOS : la liste des personnes montre d'abord les conversations en ligne, puis hors ligne, puis les personnes à portée, comme Android (patch `0016`). Appui long sur une conversation : épingler, lu ou non lu, supprimer (patch `0015`, `BrandChatActions.swift`). L'épinglage est gardé par Passmot (`BrandPinnedChats.swift`) car bitchat iOS ne l'a pas ; pas de « masquer » sur iOS, il faudrait toucher aux notifications de bitchat.
+  - Glissement à la Signal sur les conversations de l'accueil, deux plateformes : vers la droite « Non lu » ou « Lu » sur billet abricot, vers la gauche « Épingler » (billet forêt), « Masquer » (billet ivoire, Android seulement) et « Supprimer » (billet brique, `scripts/make_brick_note.py`), avec confirmation. Android reprend les actions de bitchat, sans patch (`BrandSwipe.kt`) ; iOS dans `BrandSwipeRow.swift`.
 
 Reste : zone de saisie avec « + », couleurs codées en dur, réglages avancés repliés, boutons pour créer un salon ou un groupe, mode sombre pensé pour la marque.
 
