@@ -222,6 +222,13 @@ Phase 3 (conversations), 2026-10-31 :
 - Triple appui sur le logo de l'accueil : efface tout tout de suite, sans confirmation, sur Android et iOS (2026-11-02, à la demande de Marius). Le bouton « Tout effacer » des réglages garde sa confirmation.
 - iOS : le retour d'une conversation privée ramène à l'accueil, comme sur Android (patch `0012`).
 - Android : en-tête de conversation privée aligné sur iOS. Le cadenas de droite disparaît, un appui sur le billet ou le nom ouvre la vérification de sécurité, une croix à droite ramène à la liste des personnes (patch `0016`).
+- Retouches validées le 2026-11-02 (maquettes « Passmot retouches accueil ») :
+  - Accueil version A : plus de papier derrière les conversations, une ligne fine entre chacune, à partir du nom.
+  - Papier tenu par la main de l'accueil vide en abricot (`scripts/recolor_held_paper.py`), deux plateformes.
+  - Bouton Écrire : crayon et texte à la même échelle (iOS crayon 18 pt, Android icône 18 dp et texte 17 sp).
+  - Le bouton réglages ouvre directement les réglages, sur l'onglet Réglages. Le nom est en haut (`BrandSettings`), « Tout effacer » en bas, avec confirmation, sur les deux plateformes (Android patch `0017`, iOS patch `0013`). Pas de pseudo dans l'en-tête du salon, jugé trop chargé.
+  - iOS : zone de saisie à la Signal, « + » rond, champ en pilule et bouton rond envoyer ou micro, en Liquid Glass sur iOS 26 (patch `0014`, `BrandComposerStyle.swift`).
+  - iOS : la liste des personnes montre d'abord les conversations en ligne, puis hors ligne, puis les personnes à portée, comme Android (patch `0016`). Appui long sur une conversation : épingler, lu ou non lu, supprimer (patch `0015`, `BrandChatActions.swift`). L'épinglage est gardé par Passmot (`BrandPinnedChats.swift`) car bitchat iOS ne l'a pas ; pas de « masquer » sur iOS, il faudrait toucher aux notifications de bitchat.
 
 Reste : zone de saisie avec « + », couleurs codées en dur, réglages avancés repliés, boutons pour créer un salon ou un groupe, mode sombre pensé pour la marque.
 

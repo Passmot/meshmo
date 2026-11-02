@@ -1,0 +1,43 @@
+diff --git a/bitchat/App/PeerListModel.swift b/bitchat/App/PeerListModel.swift
+index ac45702..39a354b 100644
+--- a/bitchat/App/PeerListModel.swift
++++ b/bitchat/App/PeerListModel.swift
+@@ -317,6 +317,38 @@ final class PeerListModel: ObservableObject {
+     /// mirrored under both an ephemeral and a stable peer ID collapse to
+     /// one row per identity (newest activity wins), matching how the
+     /// private-chat coordinators consolidate on open.
++    // MARK: - Passmot conversation actions (Brand/BrandPeopleList.swift, Brand/BrandHome.swift)
++
++    /// One key per person across their ephemeral and stable chat mirrors.
++    func brandIdentityKey(for peerID: PeerID) -> String {
++        chatViewModel.getFingerprint(for: peerID) ?? peerID.id
++    }
++
++    func brandSetUnread(_ unread: Bool, for peerID: PeerID) {
++        if unread {
++            conversations.markUnread(.directPeer(peerID))
++        } else {
++            for id in brandMirrorIDs(of: peerID) { conversations.markRead(id) }
++        }
++    }
++
++    /// Deletes the chat with this person, including the mirror kept under their other peer ID.
++    func brandDeleteChat(with peerID: PeerID) {
++        for id in brandMirrorIDs(of: peerID) {
++            if case .direct(let handle) = id {
++                chatViewModel.removePrivateChat(handle.routingPeerID)
++            }
++        }
++    }
++
++    private func brandMirrorIDs(of peerID: PeerID) -> [ConversationID] {
++        let key = brandIdentityKey(for: peerID)
++        return conversations.conversationsByID.keys.filter { id in
++            guard case .direct(let handle) = id else { return false }
++            return handle.routingPeerID == peerID || brandIdentityKey(for: handle.routingPeerID) == key
++        }
++    }
++
+     private func buildRecentChatRows(
+         meshRows: [MeshPeerRow],
+         geohashPeople: [GeohashPersonRow]

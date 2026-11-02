@@ -102,4 +102,6 @@
     <string name="brand_preview_voice">🎤 Voice message</string>
     <string name="brand_preview_photo">📷 Photo</string>
     <string name="brand_preview_file">📎 File</string>
+    <string name="brand_settings_change">Change</string>
+    <string name="brand_settings_wipe_note">Erases all messages, keys and identity on this phone. Three taps on the home logo do the same, instantly.</string>
 </resources>

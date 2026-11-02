@@ -15,8 +15,7 @@ struct BrandHomeView: View {
     @EnvironmentObject private var privateInboxModel: PrivateInboxModel
     @EnvironmentObject private var appChromeModel: AppChromeModel
     @EnvironmentObject private var conversationUIModel: ConversationUIModel
-    @State private var editingName = false
-    @State private var nameDraft = ""
+    @ObservedObject private var pinned = BrandPinnedChats.shared
     @Environment(\.colorScheme) private var colorScheme
 
     let onOpenRoom: () -> Void
@@ -35,11 +34,19 @@ struct BrandHomeView: View {
         let preview: String
         let date: Date
         let unread: Bool
+        let isPinned: Bool
         var id: String { peerID.id }
     }
 
-    /// Every private conversation, newest first, as Android lists them.
+    /// Every private conversation as Android lists them: pinned first, then newest first.
     private var rows: [Row] {
+        let all = unpinnedOrderRows
+        let pinnedRows = all.filter(\.isPinned)
+        return pinnedRows + all.filter { !$0.isPinned }
+    }
+
+    /// Every private conversation, newest first.
+    private var unpinnedOrderRows: [Row] {
         peerListModel.allChatRows.map { chat in
             let messages = privateInboxModel.messages(for: chat.peerID)
             // After a restart bitchat may not know the name of a restored chat yet; the
@@ -49,7 +56,8 @@ struct BrandHomeView: View {
                let theirs = messages.last(where: { $0.sender != appChromeModel.nickname && $0.sender != "system" }) {
                 name = theirs.sender
             }
-            return Row(peerID: chat.peerID, name: name, preview: messages.last.map(preview(of:)) ?? "", date: chat.lastActivity, unread: chat.hasUnread)
+            let isPinned = pinned.isPinned(peerListModel.brandIdentityKey(for: chat.peerID))
+            return Row(peerID: chat.peerID, name: name, preview: messages.last.map(preview(of:)) ?? "", date: chat.lastActivity, unread: chat.hasUnread, isPinned: isPinned)
         }
     }
 
@@ -68,16 +76,6 @@ struct BrandHomeView: View {
 
     var body: some View {
         homeContent
-            .alert(Text("brand.name.title", tableName: "Brand"), isPresented: $editingName) {
-                TextField(String(localized: "brand.name.label", table: "Brand"), text: $nameDraft)
-                Button(String(localized: "brand.menu.save", table: "Brand")) {
-                    let name = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard !name.isEmpty else { return }
-                    appChromeModel.setNickname(String(name.prefix(24)))
-                    appChromeModel.validateAndSaveNickname()
-                }
-                Button(String(localized: "brand.menu.cancel", table: "Brand"), role: .cancel) {}
-            }
     }
 
     private var homeContent: some View {
@@ -96,8 +94,8 @@ struct BrandHomeView: View {
                     if rows.isEmpty {
                         empty
                     } else {
-                        ForEach(rows) { row in
-                            conversationCard(row)
+                        ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                            conversationRow(row, showDivider: index < rows.count - 1)
                         }
                     }
                 }
@@ -109,7 +107,9 @@ struct BrandHomeView: View {
                 Label {
                     Text("brand.home.write", tableName: "Brand").font(.headline)
                 } icon: {
-                    Image(systemName: "pencil").foregroundColor(apricot)
+                    Image(systemName: "pencil")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(apricot)
                 }
                 .padding(.horizontal, 22)
                 .frame(minHeight: 56)
@@ -139,23 +139,8 @@ struct BrandHomeView: View {
                         .minimumScaleFactor(0.7)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
-                    // Name and wipe moved here from the room header; wiping keeps its confirmation.
-                    Menu {
-                        Button {
-                            nameDraft = appChromeModel.nickname
-                            editingName = true
-                        } label: {
-                            Text(String(format: String(localized: "brand.menu.name", table: "Brand"), appChromeModel.nickname))
-                        }
-                        Button(action: onOpenSettings) {
-                            Text("brand.menu.settings", tableName: "Brand")
-                        }
-                        Button(role: .destructive) {
-                            appChromeModel.requestPanicWipe()
-                        } label: {
-                            Text("brand.menu.wipe", tableName: "Brand")
-                        }
-                    } label: {
+                    // The name is at the top of the settings (Brand/BrandSettings.swift), the wipe at the bottom.
+                    Button(action: onOpenSettings) {
                         Image(systemName: "gearshape.fill")
                             .font(.system(size: 20))
                             .foregroundColor(ivory)
@@ -216,16 +201,23 @@ struct BrandHomeView: View {
         return String.localizedStringWithFormat(String(localized: "brand.home.in_range_other", table: "Brand"), count)
     }
 
-    private func conversationCard(_ row: Row) -> some View {
-        let variant = abs(row.peerID.id.hashValue)
-        return Button { onOpenChat(row.peerID) } label: {
+    /// One conversation on plain paper; a thin line separates it from the next.
+    private func conversationRow(_ row: Row, showDivider: Bool) -> some View {
+        Button { onOpenChat(row.peerID) } label: {
             HStack(spacing: 14) {
                 BrandNoteView(name: row.name, size: 48)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: row.name)
-                        .font(.system(size: 16, weight: row.unread ? .heavy : .semibold))
-                        .foregroundColor(ink)
-                        .lineLimit(1)
+                    HStack(spacing: 4) {
+                        Text(verbatim: row.name)
+                            .font(.system(size: 16, weight: row.unread ? .heavy : .semibold))
+                            .foregroundColor(colorScheme == .dark ? ivory : ink)
+                            .lineLimit(1)
+                        if row.isPinned {
+                            Image(systemName: "pin.fill")
+                                .font(.system(size: 11))
+                                .foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
+                        }
+                    }
                     Text(verbatim: row.preview)
                         .font(.system(size: 15))
                         .foregroundColor(Color(red: 83/255, green: 99/255, blue: 87/255))
@@ -241,17 +233,22 @@ struct BrandHomeView: View {
                     }
                 }
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 20)
             .padding(.vertical, 12)
-            .frame(minHeight: 76)
-            .background(
-                Image(variant % 2 == 0 ? "passmot_carte_conversation_1" : "passmot_carte_conversation_2")
-                    .resizable(capInsets: EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16), resizingMode: .stretch)
-            )
+            .frame(minHeight: 72)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 5)
+        .brandChatActions(peerID: row.peerID, hasUnread: row.unread)
+        .overlay(alignment: .bottom) {
+            if showDivider {
+                // Starts under the name, past the note, as in the approved mockup A.
+                forest.opacity(0.12)
+                    .frame(height: 1)
+                    .padding(.leading, 82)
+                    .padding(.trailing, 20)
+            }
+        }
     }
 
     private var empty: some View {

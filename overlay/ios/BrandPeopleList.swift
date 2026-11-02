@@ -1,10 +1,13 @@
 import BitFoundation
 import SwiftUI
 
-/// People in range, in the Passmot style: note, name, how they are reached and a write button.
-/// Long press keeps the upstream actions (fingerprint, favorite, block).
+/// The people sheet in the Passmot style, ordered as on Android: conversations with people
+/// online, conversations with people offline, then everyone in range. A conversation's long
+/// press offers pin, read state and delete; a person's keeps the upstream actions
+/// (fingerprint, favorite, block).
 struct BrandPeopleList: View {
     @EnvironmentObject private var peerListModel: PeerListModel
+    @ObservedObject private var pinned = BrandPinnedChats.shared
     @ThemedPalette private var palette
 
     let onWrite: (PeerID) -> Void
@@ -16,14 +19,23 @@ struct BrandPeopleList: View {
 
     var body: some View {
         let people = peerListModel.meshRows.filter { !$0.isMe }
+        // recentChatRows holds the conversations whose person no roster lists: the offline ones.
+        let offline = sortedByPin(peerListModel.recentChatRows)
+        let offlineIDs = Set(offline.map(\.id))
+        let online = sortedByPin(peerListModel.allChatRows.filter { !offlineIDs.contains($0.id) })
         VStack(alignment: .leading, spacing: 0) {
-            Text("brand.people.section", tableName: "Brand")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(palette.secondary)
-                .textCase(.uppercase)
-                .padding(.horizontal, 16)
-                .padding(.top, 12)
-                .padding(.bottom, 6)
+            if !online.isEmpty || !offline.isEmpty {
+                sectionTitle("brand.people.conversations")
+                if !online.isEmpty {
+                    groupLabel("brand.people.online")
+                    ForEach(online) { chatRow($0, isOnline: true) }
+                }
+                if !offline.isEmpty {
+                    groupLabel("brand.people.offline")
+                    ForEach(offline) { chatRow($0, isOnline: false) }
+                }
+            }
+            sectionTitle("brand.people.section")
             if people.isEmpty {
                 Text("brand.home.nobody", tableName: "Brand")
                     .font(.body)
@@ -35,6 +47,69 @@ struct BrandPeopleList: View {
                 row(peer)
             }
         }
+    }
+
+    private func sortedByPin(_ rows: [RecentChatRow]) -> [RecentChatRow] {
+        let pinnedRows = rows.filter { pinned.isPinned(peerListModel.brandIdentityKey(for: $0.peerID)) }
+        return pinnedRows + rows.filter { row in !pinnedRows.contains { $0.id == row.id } }
+    }
+
+    private func sectionTitle(_ key: LocalizedStringKey) -> some View {
+        Text(key, tableName: "Brand")
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundColor(palette.secondary)
+            .textCase(.uppercase)
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .padding(.bottom, 6)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func groupLabel(_ key: LocalizedStringKey) -> some View {
+        Text(key, tableName: "Brand")
+            .font(.system(size: 13, weight: .medium))
+            .foregroundColor(palette.secondary)
+            .padding(.horizontal, 16)
+            .padding(.top, 4)
+            .padding(.bottom, 2)
+    }
+
+    private func chatRow(_ chat: RecentChatRow, isOnline: Bool) -> some View {
+        let isPinned = pinned.isPinned(peerListModel.brandIdentityKey(for: chat.peerID))
+        return HStack(spacing: 12) {
+            BrandNoteView(name: chat.displayName, size: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    Text(verbatim: chat.displayName)
+                        .font(.system(size: 16, weight: chat.hasUnread ? .heavy : .semibold))
+                        .foregroundColor(palette.primary)
+                        .lineLimit(1)
+                    if isPinned {
+                        Image(systemName: "pin.fill").font(.system(size: 11)).foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
+                    }
+                }
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(isOnline ? Color(red: 46/255, green: 139/255, blue: 87/255) : Color(red: 184/255, green: 180/255, blue: 159/255))
+                        .frame(width: 8, height: 8)
+                    Text(isOnline ? "brand.people.online" : "brand.people.offline", tableName: "Brand")
+                        .font(.system(size: 13))
+                        .foregroundColor(palette.secondary)
+                }
+            }
+            Spacer(minLength: 4)
+            if chat.hasUnread {
+                Circle().fill(Color(red: 243/255, green: 164/255, blue: 107/255)).frame(width: 12, height: 12)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(minHeight: 64)
+        .contentShape(Rectangle())
+        .onTapGesture { onWrite(chat.peerID) }
+        .brandChatActions(peerID: chat.peerID, hasUnread: chat.hasUnread)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
     private func status(_ peer: MeshPeerRow) -> (String, Color) {

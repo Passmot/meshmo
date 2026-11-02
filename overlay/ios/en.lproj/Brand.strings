@@ -38,3 +38,13 @@
 "brand.people.relayed" = "Through another phone";
 "brand.preview.voice" = "🎤 Voice message";
 "brand.preview.photo" = "📷 Photo";
+"brand.settings.change" = "Change";
+"brand.people.conversations" = "Conversations";
+"brand.people.online" = "Online";
+"brand.people.offline" = "Offline";
+"brand.action.pin" = "Pin";
+"brand.action.unpin" = "Unpin";
+"brand.action.read" = "Mark as read";
+"brand.action.unread" = "Mark as unread";
+"brand.action.delete" = "Delete";
+"brand.action.delete_title" = "Delete this conversation?";

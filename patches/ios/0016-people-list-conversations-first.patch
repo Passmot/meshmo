@@ -1,0 +1,23 @@
+diff --git a/bitchat/Views/ContentSheetViews.swift b/bitchat/Views/ContentSheetViews.swift
+index 0c455d4..944ae78 100644
+--- a/bitchat/Views/ContentSheetViews.swift
++++ b/bitchat/Views/ContentSheetViews.swift
+@@ -424,16 +424,8 @@ private struct ContentPeopleListView: View {
+                                 showSidebar = true
+                             }
+                         )
+-                        // Conversations with people no roster above lists
+-                        // anymore — without this, a read DM from an offline
+-                        // non-favorite had no row anywhere in the UI.
+-                        RecentChatList(
+-                            chats: peerListModel.recentChatRows,
+-                            onTapChat: { peerID in
+-                                peerListModel.startConversation(with: peerID)
+-                                showSidebar = true
+-                            }
+-                        )
++                        // Passmot: offline conversations are listed first by BrandPeopleList,
++                        // as on Android.
+                     }
+                 }
+                 .padding(.top, 4)

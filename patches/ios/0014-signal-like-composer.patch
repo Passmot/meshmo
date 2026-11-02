@@ -1,0 +1,119 @@
+diff --git a/bitchat/Views/ContentComposerView.swift b/bitchat/Views/ContentComposerView.swift
+index 44713da..cd8fb38 100644
+--- a/bitchat/Views/ContentComposerView.swift
++++ b/bitchat/Views/ContentComposerView.swift
+@@ -65,7 +65,13 @@ struct ContentComposerView: View {
+                 recordingIndicator
+             }
+ 
+-            HStack(alignment: .center, spacing: 4) {
++            // Passmot: Signal-like row, "+" circle, glass pill, send or voice circle.
++            HStack(alignment: .bottom, spacing: 8) {
++                if conversationUIModel.canSendMediaInCurrentContext {
++                    attachmentButton
++                }
++
++                HStack(alignment: .center, spacing: 4) {
+                 TextField(
+                     "",
+                     text: $messageText,
+@@ -110,9 +116,7 @@ struct ContentComposerView: View {
+                     // dismissed keyboard, so it stays out of this.
+                     isTextFieldFocused.wrappedValue = true
+                 }
+-                .padding(.vertical, theme.usesGlassChrome ? 8 : 4)
+-                .padding(.horizontal, 6)
+-                .themedInputBackground()
++                .padding(.vertical, 11)
+                 .modifier(FocusEffectDisabledModifier())
+                 .frame(maxWidth: .infinity, alignment: .leading)
+                 .onChange(of: messageText) { newValue in
+@@ -125,21 +129,20 @@ struct ContentComposerView: View {
+                     }
+                 }
+ 
+-                HStack(alignment: .center, spacing: 4) {
+-                    if showsNearbyOnlyToggle {
+-                        nearbyOnlyToggle
+-                    }
+-
+-                    if conversationUIModel.canSendMediaInCurrentContext {
+-                        attachmentButton
+-                    }
+-
+-                    sendOrMicButton
++                if showsNearbyOnlyToggle {
++                    nearbyOnlyToggle
++                }
+                 }
++                .padding(.leading, 16)
++                .padding(.trailing, 8)
++                .frame(minHeight: 44)
++                .brandGlassCapsule()
++
++                sendOrMicButton
+             }
+         }
+-        .padding(.horizontal, 6)
+-        .padding(.top, theme.usesGlassChrome ? 8 : 6)
++        .padding(.horizontal, 12)
++        .padding(.top, 6)
+         .padding(.bottom, 8)
+         .themedChromePanel(edge: .bottom)
+         .onDisappear {
+@@ -259,10 +262,11 @@ private extension ContentComposerView {
+ 
+     var attachmentButton: some View {
+         #if os(iOS)
+-        Image(systemName: "camera.circle.fill")
+-            .font(.bitchatSystem(size: 24))
++        Image(systemName: "plus")
++            .font(.system(size: 19, weight: .semibold))
+             .foregroundColor(composerAccentColor)
+-            .frame(width: 36, height: 36)
++            .frame(width: 44, height: 44)
++            .brandGlassCircle()
+             .contentShape(Circle())
+             .onTapGesture {
+                 imagePickerSourceType = .photoLibrary
+@@ -311,10 +315,10 @@ private extension ContentComposerView {
+                     .opacity(hasText ? 1 : 0)
+                     .allowsHitTesting(hasText)
+             }
+-            .frame(width: 36, height: 36)
++            .frame(width: 44, height: 44)
+         } else {
+             sendButtonView(enabled: hasText)
+-                .frame(width: 36, height: 36)
++                .frame(width: 44, height: 44)
+         }
+     }
+ 
+@@ -336,12 +340,9 @@ private extension ContentComposerView {
+     }
+ 
+     var micButtonView: some View {
+-        Image(systemName: "mic.circle.fill")
+-            .font(.bitchatSystem(size: 24))
+-            .foregroundColor(micColor)
++        Image(systemName: "mic.fill")
++            .brandComposerAction(micColor)
+             .modifier(PulsingOpacityModifier(active: busyTalker != nil && !voiceRecordingVM.state.isActive))
+-            .frame(width: 36, height: 36)
+-            .contentShape(Circle())
+             .overlay(
+                 Color.clear
+                     .contentShape(Circle())
+@@ -387,10 +388,8 @@ private extension ContentComposerView {
+     func sendButtonView(enabled: Bool) -> some View {
+         let activeColor = composerAccentColor
+         return Button(action: onSendMessage) {
+-            Image(systemName: "arrow.up.circle.fill")
+-                .font(.bitchatSystem(size: 24))
+-                .foregroundColor(enabled ? activeColor : Color.gray)
+-                .frame(width: 36, height: 36)
++            Image(systemName: "arrow.up")
++                .brandComposerAction(enabled ? activeColor : Color.gray.opacity(0.5))
+         }
+         .buttonStyle(.plain)
+         .disabled(!enabled)

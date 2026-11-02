@@ -50,6 +50,7 @@ final class BrandPrivateArchive {
     func wipe() {
         knownStableIDs.removeAll()
         database.destroy()
+        BrandPinnedChats.shared.clear()
     }
 
     private func handle(_ change: ConversationChange) {

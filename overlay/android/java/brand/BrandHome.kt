@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -30,16 +30,12 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -99,7 +95,6 @@ fun BrandHome(
     val peerNicknames by viewModel.peerNicknames.collectAsStateWithLifecycle()
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    var confirmWipe by remember { mutableStateOf(false) }
 
     Box(
         Modifier
@@ -121,7 +116,9 @@ fun BrandHome(
                     onOpenRoom = onOpenRoom,
                     onTripleTapLogo = { viewModel.panicClearAllData() },
                     settingsMenu = {
-                        HomeMenu(viewModel = viewModel, onOpenSettings = onOpenSettings, onWipe = { confirmWipe = true })
+                        IconButton(onClick = onOpenSettings) {
+                            Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.brand_home_settings), tint = Ivory)
+                        }
                     },
                 )
             }
@@ -139,8 +136,8 @@ fun BrandHome(
             if (conversations.isEmpty()) {
                 item { EmptyConversations() }
             } else {
-                items(conversations, key = { it.conversationID }) { conversation ->
-                    ConversationCard(
+                itemsIndexed(conversations, key = { _, it -> it.conversationID }) { index, conversation ->
+                    ConversationRow(
                         name = conversation.displayName,
                         preview = conversation.draft?.takeIf { it.isNotBlank() } ?: when (conversation.latestMessageType) {
                             // Media previews are file paths upstream; name the kind of message instead.
@@ -153,6 +150,7 @@ fun BrandHome(
                         unread = conversation.unreadCount,
                         variant = abs(conversation.conversationID.hashCode()),
                         dark = dark,
+                        showDivider = index < conversations.lastIndex,
                         onClick = { onOpenPrivateChat(conversation.conversationID) },
                     )
                 }
@@ -164,28 +162,12 @@ fun BrandHome(
             containerColor = Forest,
             contentColor = Ivory,
             shape = RoundedCornerShape(28.dp),
-            icon = { Icon(Icons.Filled.Edit, contentDescription = null, tint = Apricot) },
-            text = { Text(stringResource(R.string.brand_home_write), fontWeight = FontWeight.Bold) },
+            icon = { Icon(Icons.Filled.Edit, contentDescription = null, tint = Apricot, modifier = Modifier.size(18.dp)) },
+            text = { Text(stringResource(R.string.brand_home_write), fontSize = 17.sp, fontWeight = FontWeight.Bold) },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(20.dp),
-        )
-    }
-
-    if (confirmWipe) {
-        AlertDialog(
-            onDismissRequest = { confirmWipe = false },
-            title = { Text(stringResource(R.string.panic_confirm_title)) },
-            text = { Text(stringResource(R.string.panic_confirm_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirmWipe = false; viewModel.panicClearAllData() }) {
-                    Text(stringResource(R.string.panic_confirm_action), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmWipe = false }) { Text(stringResource(android.R.string.cancel)) }
-            },
         )
     }
 }
@@ -312,68 +294,77 @@ private fun InRangeCard(names: List<String>, onClick: () -> Unit) {
     }
 }
 
+/** One conversation on plain paper; a thin line separates it from the next. */
 @Composable
-private fun ConversationCard(
+private fun ConversationRow(
     name: String,
     preview: String,
     time: Long,
     unread: Int,
     variant: Int,
     dark: Boolean,
+    showDivider: Boolean,
     onClick: () -> Unit,
 ) {
-    val card = if (variant % 2 == 0) R.drawable.passmot_carte_conversation_1 else R.drawable.passmot_carte_conversation_2
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 5.dp)
-            .nineSlice(card, capDp = 16f)
-            .clickable(onClick = onClick)
-            .heightIn(min = 76.dp)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-    ) {
-        Billet(name = name, variant = variant, size = 48.dp, dark = dark)
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = name,
-                color = InkOnPaper,
-                fontSize = 16.sp,
-                fontWeight = if (unread > 0) FontWeight.ExtraBold else FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = preview,
-                color = Color(0xFF536357),
-                fontSize = 15.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (time > 0) {
+    Column {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .heightIn(min = 72.dp)
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+        ) {
+            Billet(name = name, variant = variant, size = 48.dp, dark = dark)
+            Column(Modifier.weight(1f)) {
                 Text(
-                    text = if (android.text.format.DateUtils.isToday(time)) DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(time))
-                    else DateFormat.getDateInstance(DateFormat.SHORT).format(Date(time)),
-                    color = if (unread > 0) Color(0xFF9C4F1D) else Color(0xFF6F7D6F),
-                    fontSize = 12.sp,
-                    fontWeight = if (unread > 0) FontWeight.SemiBold else FontWeight.Normal,
+                    text = name,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontSize = 16.sp,
+                    fontWeight = if (unread > 0) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = preview,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (unread > 0) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .heightIn(min = 22.dp)
-                        .widthIn(min = 22.dp)
-                        .background(Apricot, CircleShape)
-                        .padding(horizontal = 6.dp),
-                ) {
-                    Text(unread.toString(), color = InkOnPaper, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (time > 0) {
+                    Text(
+                        text = if (android.text.format.DateUtils.isToday(time)) DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(time))
+                        else DateFormat.getDateInstance(DateFormat.SHORT).format(Date(time)),
+                        color = if (unread > 0) Color(0xFF9C4F1D) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        fontWeight = if (unread > 0) FontWeight.SemiBold else FontWeight.Normal,
+                    )
+                }
+                if (unread > 0) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .heightIn(min = 22.dp)
+                            .widthIn(min = 22.dp)
+                            .background(Apricot, CircleShape)
+                            .padding(horizontal = 6.dp),
+                    ) {
+                        Text(unread.toString(), color = InkOnPaper, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
+        }
+        if (showDivider) {
+            // Starts under the name, past the note, as in the approved mockup A.
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = Forest.copy(alpha = 0.12f),
+                modifier = Modifier.padding(start = 82.dp, end = 20.dp),
+            )
         }
     }
 }
@@ -387,62 +378,6 @@ internal fun BrandNote(name: String, size: androidx.compose.ui.unit.Dp) {
         size = size,
         dark = MaterialTheme.colorScheme.background.luminance() < 0.5f,
     )
-}
-
-/**
- * Settings button with the actions that used to hide behind the room header:
- * changing the name and wiping all data, which now asks for confirmation explicitly.
- */
-@Composable
-private fun HomeMenu(viewModel: ChatViewModel, onOpenSettings: () -> Unit, onWipe: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    var editingName by remember { mutableStateOf(false) }
-    val nickname by viewModel.nickname.collectAsStateWithLifecycle()
-
-    Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.brand_home_settings), tint = Ivory)
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.brand_menu_name, nickname)) },
-                onClick = { expanded = false; editingName = true },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.brand_home_settings)) },
-                onClick = { expanded = false; onOpenSettings() },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.brand_menu_wipe), color = MaterialTheme.colorScheme.error) },
-                onClick = { expanded = false; onWipe() },
-            )
-        }
-    }
-
-    if (editingName) {
-        var draft by remember { mutableStateOf(nickname) }
-        AlertDialog(
-            onDismissRequest = { editingName = false },
-            title = { Text(stringResource(R.string.brand_name_title)) },
-            text = {
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = { draft = it.take(24) },
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.brand_name_label)) },
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = draft.isNotBlank(),
-                    onClick = { viewModel.setNickname(draft.trim()); editingName = false },
-                ) { Text(stringResource(R.string.brand_menu_save)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { editingName = false }) { Text(stringResource(android.R.string.cancel)) }
-            },
-        )
-    }
 }
 
 /** Initial on a small torn paper note, slightly tilted like the notes in the asset pack. */
