@@ -41,8 +41,15 @@ struct BrandHomeView: View {
     /// Every private conversation, newest first, as Android lists them.
     private var rows: [Row] {
         peerListModel.allChatRows.map { chat in
-            let last = privateInboxModel.messages(for: chat.peerID).last
-            return Row(peerID: chat.peerID, name: chat.displayName, preview: last.map(preview(of:)) ?? "", date: chat.lastActivity, unread: chat.hasUnread)
+            let messages = privateInboxModel.messages(for: chat.peerID)
+            // After a restart bitchat may not know the name of a restored chat yet; the
+            // person's own last message still carries it.
+            var name = chat.displayName
+            if BrandNoteView.isDefaultName(name),
+               let theirs = messages.last(where: { $0.sender != appChromeModel.nickname && $0.sender != "system" }) {
+                name = theirs.sender
+            }
+            return Row(peerID: chat.peerID, name: name, preview: messages.last.map(preview(of:)) ?? "", date: chat.lastActivity, unread: chat.hasUnread)
         }
     }
 

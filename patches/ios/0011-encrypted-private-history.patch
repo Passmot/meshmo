@@ -1,17 +1,22 @@
 diff --git a/bitchat/App/AppRuntime.swift b/bitchat/App/AppRuntime.swift
-index fd2ab2c..af108fd 100644
+index fd2ab2c..d33b465 100644
 --- a/bitchat/App/AppRuntime.swift
 +++ b/bitchat/App/AppRuntime.swift
-@@ -124,6 +124,8 @@ final class AppRuntime: ObservableObject {
+@@ -124,6 +124,13 @@ final class AppRuntime: ObservableObject {
          }
          bindRuntimeObservers()
          NotificationDelegate.shared.runtime = self
 +        // Passmot: encrypted private history, as on Android (Brand/BrandPrivateArchive.swift).
-+        BrandPrivateArchive.shared.attach(to: conversations)
++        BrandPrivateArchive.shared.attach(to: conversations) { [chatViewModel, peerIdentityStore] peerID in
++            if let noiseKey = chatViewModel.unifiedPeerService.getPeer(by: peerID)?.noisePublicKey {
++                return PeerID(hexData: noiseKey)
++            }
++            return peerIdentityStore.stablePeerID(forShortID: peerID)
++        }
      }
  
      func start() {
-@@ -200,6 +202,7 @@ final class AppRuntime: ObservableObject {
+@@ -200,6 +207,7 @@ final class AppRuntime: ObservableObject {
          switch newPhase {
          case .background:
              record(.scenePhaseChanged(.background))
