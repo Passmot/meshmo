@@ -1,6 +1,7 @@
 package com.bitchat.android.brand
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,7 +74,10 @@ fun BrandRoomHeader(
     }
 }
 
-/** Private conversation header: back, the person's note, name and connection state. */
+/**
+ * Private conversation header: back, the person's note, name and connection state.
+ * Tapping the note or the name opens [onShowDetails] (security verification), as on iOS.
+ */
 @Composable
 fun BrandConversationHeader(
     title: String,
@@ -82,6 +86,7 @@ fun BrandConversationHeader(
     overInternet: Boolean,
     height: Dp,
     onBack: () -> Unit,
+    onShowDetails: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit,
 ) {
     val status = when {
@@ -93,28 +98,43 @@ fun BrandConversationHeader(
         else -> stringResource(R.string.brand_dm_status_out_of_range)
     }
     HeaderRow(height = height, onBack = onBack, backLabel = stringResource(R.string.brand_header_back), actions = actions) {
-        BrandNote(name = title, size = 38.dp)
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = title,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { heading() },
-            )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (sessionState == "established") {
-                    Icon(Icons.Filled.Lock, contentDescription = null, tint = Color(0xFF9C4F1D), modifier = Modifier.size(12.dp))
-                }
+        val detailsLabel = stringResource(R.string.verify_title)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .weight(1f)
+                .then(
+                    if (onShowDetails != null) {
+                        Modifier.clickable(onClickLabel = detailsLabel, onClick = onShowDetails)
+                    } else {
+                        Modifier
+                    }
+                ),
+        ) {
+            BrandNote(name = title, size = 38.dp)
+            Column(Modifier.weight(1f)) {
                 Text(
-                    text = status,
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = title,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.semantics { heading() },
                 )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (sessionState == "established") {
+                        Icon(Icons.Filled.Lock, contentDescription = null, tint = Color(0xFF9C4F1D), modifier = Modifier.size(12.dp))
+                    }
+                    Text(
+                        text = status,
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
