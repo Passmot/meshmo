@@ -70,7 +70,8 @@ def configure(root, dest, cfg, replace):
                 for key,value in entries.items():
                     locs=catalog['strings'][key]['localizations']
                     value=value.replace('{name}',cfg['BRAND_NAME'])
-                    assert re.findall(r'%[0-9$.*-]*[@a-zA-Z]',locs['en']['stringUnit']['value'])==re.findall(r'%[0-9$.*-]*[@a-zA-Z]',value),key
+                    source=locs.get('en',{}).get('stringUnit',{}).get('value',key)
+                    assert re.findall(r'%[0-9$.*-]*[@a-zA-Z]',source)==re.findall(r'%[0-9$.*-]*[@a-zA-Z]',value),key
                     locs[lang]['stringUnit']['value']=value
         # Keep catalog whitespace/order verbatim to make a small, reviewable diff.
         updated=iter(re.findall(r'"value"\s*:\s*("(?:[^"\\]|\\.)*")', json.dumps(catalog,ensure_ascii=False)))

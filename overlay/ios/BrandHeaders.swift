@@ -119,6 +119,13 @@ struct BrandConversationTitle: View {
 struct BrandNoteView: View {
     let name: String
     let size: CGFloat
+
+    /// The random "anonNNNN" names bitchat assigns, and names not announced yet.
+    static func isDefaultName(_ name: String) -> Bool {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        return trimmed.isEmpty || trimmed == "?"
+            || trimmed.range(of: "^anon[0-9]{3,}(#\\w+)?$", options: [.regularExpression, .caseInsensitive]) != nil
+    }
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -137,7 +144,7 @@ struct BrandNoteView: View {
                 .resizable()
                 .scaledToFit()
                 .rotationEffect(.degrees(variant % 2 == 0 ? -4 : 3))
-            if name.trimmingCharacters(in: .whitespaces).range(of: "^anon[0-9]{3,}(#\\w+)?$", options: [.regularExpression, .caseInsensitive]) != nil {
+            if Self.isDefaultName(name) {
                 // Default "anonNNNN" names carry no initial worth showing: a plain silhouette instead.
                 Image(systemName: "person.fill")
                     .font(.system(size: size * 0.42, weight: .semibold))

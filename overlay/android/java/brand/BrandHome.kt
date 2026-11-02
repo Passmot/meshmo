@@ -41,7 +41,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,7 +53,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
@@ -71,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bitchat.android.R
+import com.bitchat.android.model.BitchatMessageType
 import com.bitchat.android.ui.ChatViewModel
 import java.text.DateFormat
 import java.util.Date
@@ -98,8 +97,6 @@ fun BrandHome(
     val peerNicknames by viewModel.peerNicknames.collectAsStateWithLifecycle()
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val context = LocalContext.current
-    LaunchedEffect(Unit) { BrandLanguage.defaultToFrenchOnce(context.applicationContext) }
 
     Box(
         Modifier
@@ -139,7 +136,13 @@ fun BrandHome(
                 items(conversations, key = { it.conversationID }) { conversation ->
                     ConversationCard(
                         name = conversation.displayName,
-                        preview = conversation.draft?.takeIf { it.isNotBlank() } ?: conversation.latestMessagePreview,
+                        preview = conversation.draft?.takeIf { it.isNotBlank() } ?: when (conversation.latestMessageType) {
+                            // Media previews are file paths upstream; name the kind of message instead.
+                            BitchatMessageType.Audio -> stringResource(R.string.brand_preview_voice)
+                            BitchatMessageType.Image -> stringResource(R.string.brand_preview_photo)
+                            BitchatMessageType.File -> stringResource(R.string.brand_preview_file)
+                            else -> conversation.latestMessagePreview
+                        },
                         time = conversation.latestMessageAt,
                         unread = conversation.unreadCount,
                         variant = abs(conversation.conversationID.hashCode()),
@@ -239,7 +242,8 @@ private fun InRangeCard(names: List<String>, onClick: () -> Unit) {
             .nineSlice(R.drawable.passmot_carte_portee, capDp = 18f)
             .clickable(onClick = onClick)
             .heightIn(min = 72.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            // Extra start inset: the torn edge eats into the card's left side.
+            .padding(start = 26.dp, end = 18.dp, top = 12.dp, bottom = 12.dp),
     ) {
         if (count > 0) {
             Box(Modifier.size(width = (32 + 20 * (minOf(count, 3) - 1)).dp, height = 34.dp)) {
@@ -459,8 +463,9 @@ private fun Billet(name: String, variant: Int, size: androidx.compose.ui.unit.Dp
 
 private val DEFAULT_NICKNAME = Regex("^anon\\d{3,}(#\\w+)?$", RegexOption.IGNORE_CASE)
 
-/** True for the random "anonNNNN" names bitchat assigns before someone picks a name. */
-internal fun isDefaultNickname(name: String): Boolean = DEFAULT_NICKNAME.matches(name.trim())
+/** True for the random "anonNNNN" names bitchat assigns, and for names not announced yet. */
+internal fun isDefaultNickname(name: String): Boolean =
+    name.isBlank() || name.trim() == "?" || DEFAULT_NICKNAME.matches(name.trim())
 
 private val BILLETS = mapOf(
     "passmot_billet_foret_1" to R.drawable.passmot_billet_foret_1,

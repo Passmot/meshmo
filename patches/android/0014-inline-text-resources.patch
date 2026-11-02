@@ -1,18 +1,33 @@
+diff --git a/app/src/main/java/com/bitchat/android/BitchatApplication.kt b/app/src/main/java/com/bitchat/android/BitchatApplication.kt
+index b03bdd66..50eec286 100644
+--- a/app/src/main/java/com/bitchat/android/BitchatApplication.kt
++++ b/app/src/main/java/com/bitchat/android/BitchatApplication.kt
+@@ -12,6 +12,8 @@ class BitchatApplication : Application() {
+ 
+     override fun onCreate() {
+         super.onCreate()
++        // Passmot: string resources for text upstream writes inline (brand/BrandText.kt).
++        com.bitchat.android.brand.BrandText.init(this)
+ 
+         // Start the single process-wide power policy before transport components are constructed.
+         com.bitchat.android.mesh.PowerManager.getInstance(this).start()
 diff --git a/app/src/main/java/com/bitchat/android/ui/AboutSheet.kt b/app/src/main/java/com/bitchat/android/ui/AboutSheet.kt
-index 4fc57029..f8d0f04d 100644
+index 4fc57029..958b8c26 100644
 --- a/app/src/main/java/com/bitchat/android/ui/AboutSheet.kt
 +++ b/app/src/main/java/com/bitchat/android/ui/AboutSheet.kt
-@@ -555,7 +555,7 @@ fun AboutSheet(
+@@ -555,8 +555,8 @@ fun AboutSheet(
  
                                      SettingsToggleRow(
                                          icon = Icons.Filled.Mic,
 -                                        title = "Live push-to-talk",
-+                                        title = com.bitchat.android.brand.BrandText.t("Live push-to-talk", "Talkie-walkie en direct"),
-                                         subtitle = "Play voice bursts live on the mesh; voice notes are always sent on release",
+-                                        subtitle = "Play voice bursts live on the mesh; voice notes are always sent on release",
++                                        title = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_about_live_voice),
++                                        subtitle = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_about_live_voice_desc),
                                          checked = liveVoiceEnabled,
                                          onCheckedChange = { enabled ->
+                                             liveVoiceEnabled = enabled
 diff --git a/app/src/main/java/com/bitchat/android/ui/CommandProcessor.kt b/app/src/main/java/com/bitchat/android/ui/CommandProcessor.kt
-index 1cccfb19..9d8e0be9 100644
+index 1cccfb19..b16920af 100644
 --- a/app/src/main/java/com/bitchat/android/ui/CommandProcessor.kt
 +++ b/app/src/main/java/com/bitchat/android/ui/CommandProcessor.kt
 @@ -20,16 +20,16 @@ class CommandProcessor(
@@ -29,16 +44,16 @@ index 1cccfb19..9d8e0be9 100644
 -        CommandSuggestion("/slap", emptyList(), "<nickname>", "slap someone with a trout"),
 -        CommandSuggestion("/unblock", emptyList(), "<nickname>", "unblock a peer"),
 -        CommandSuggestion("/w", emptyList(), null, "see who's online")
-+        CommandSuggestion("/block", emptyList(), "[nickname]", com.bitchat.android.brand.BrandText.t("block or list blocked peers", "bloquer quelqu’un ou voir les personnes bloquées")),
-+        CommandSuggestion("/channels", emptyList(), null, com.bitchat.android.brand.BrandText.t("show all discovered channels", "voir tous les salons trouvés")),
-+        CommandSuggestion("/clear", emptyList(), null, com.bitchat.android.brand.BrandText.t("clear chat messages", "effacer les messages")),
-+        CommandSuggestion("/hug", emptyList(), "<nickname>", com.bitchat.android.brand.BrandText.t("send someone a warm hug", "faire un câlin à quelqu’un")),
-+        CommandSuggestion("/j", listOf("/join"), "<channel>", com.bitchat.android.brand.BrandText.t("join or create a channel", "rejoindre ou créer un salon")),
-+        CommandSuggestion("/m", listOf("/msg"), "<nickname> [message]", com.bitchat.android.brand.BrandText.t("send private message", "envoyer un message privé")),
-+        CommandSuggestion("/pay", emptyList(), "<token> [public]", com.bitchat.android.brand.BrandText.t("send a Cashu ecash token", "envoyer un jeton Cashu")),
-+        CommandSuggestion("/slap", emptyList(), "<nickname>", com.bitchat.android.brand.BrandText.t("slap someone with a trout", "lancer une truite à quelqu’un")),
-+        CommandSuggestion("/unblock", emptyList(), "<nickname>", com.bitchat.android.brand.BrandText.t("unblock a peer", "débloquer quelqu’un")),
-+        CommandSuggestion("/w", emptyList(), null, com.bitchat.android.brand.BrandText.t("see who's online", "voir qui est à portée"))
++        CommandSuggestion("/block", emptyList(), "[nickname]", com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_desc_block)),
++        CommandSuggestion("/channels", emptyList(), null, com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_desc_channels)),
++        CommandSuggestion("/clear", emptyList(), null, com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_desc_clear)),
++        CommandSuggestion("/hug", emptyList(), "<nickname>", com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_desc_hug)),
++        CommandSuggestion("/j", listOf("/join"), "<channel>", com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_desc_join)),
++        CommandSuggestion("/m", listOf("/msg"), "<nickname> [message]", com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_desc_msg)),
++        CommandSuggestion("/pay", emptyList(), "<token> [public]", com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_desc_pay)),
++        CommandSuggestion("/slap", emptyList(), "<nickname>", com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_desc_slap)),
++        CommandSuggestion("/unblock", emptyList(), "<nickname>", com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_desc_unblock)),
++        CommandSuggestion("/w", emptyList(), null, com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_desc_who))
      )
      
      // MARK: - Command Processing
@@ -47,7 +62,7 @@ index 1cccfb19..9d8e0be9 100644
                  val systemMessage = BitchatMessage(
                      sender = "system",
 -                    content = "joined channel $channel",
-+                    content = com.bitchat.android.brand.BrandText.t("joined channel $channel", "tu as rejoint le salon $channel"),
++                    content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_joined_channel, channel),
                      timestamp = Date(),
                      isRelay = false
                  )
@@ -56,7 +71,7 @@ index 1cccfb19..9d8e0be9 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "usage: /join <channel>",
-+                content = com.bitchat.android.brand.BrandText.t("usage: /join <channel>", "usage : /join <salon>"),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_usage_join),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -65,7 +80,7 @@ index 1cccfb19..9d8e0be9 100644
                          val systemMessage = BitchatMessage(
                              sender = "system",
 -                            content = "started private chat with $targetName",
-+                            content = com.bitchat.android.brand.BrandText.t("started private chat with $targetName", "conversation privée ouverte avec $targetName"),
++                            content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_started_private, targetName),
                              timestamp = Date(),
                              isRelay = false
                          )
@@ -74,7 +89,7 @@ index 1cccfb19..9d8e0be9 100644
                  val systemMessage = BitchatMessage(
                      sender = "system",
 -                    content = "user '$targetName' not found. they may be offline or using a different nickname.",
-+                    content = com.bitchat.android.brand.BrandText.t("user '$targetName' not found. they may be offline or using a different nickname.", "« $targetName » introuvable. cette personne est peut-être hors de portée ou utilise un autre nom."),
++                    content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_user_not_found_hint, targetName),
                      timestamp = Date(),
                      isRelay = false
                  )
@@ -83,7 +98,7 @@ index 1cccfb19..9d8e0be9 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "usage: /msg <nickname> [message]",
-+                content = com.bitchat.android.brand.BrandText.t("usage: /msg <nickname> [message]", "usage : /msg <nom> [message]"),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_usage_msg),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -92,7 +107,7 @@ index 1cccfb19..9d8e0be9 100644
                          getPeerNickname(peerID, meshService)
                      }
 -                    Pair(peerList, "online users")
-+                    Pair(peerList, com.bitchat.android.brand.BrandText.t("online users", "personnes à portée"))
++                    Pair(peerList, com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_online_users))
                  }
                  
                  is com.bitchat.android.geohash.ChannelID.Location -> {
@@ -101,7 +116,7 @@ index 1cccfb19..9d8e0be9 100644
                      }.joinToString(", ")
                      
 -                    Pair(participantList, "participants in ${selectedChannel.channel.geohash}")
-+                    Pair(participantList, com.bitchat.android.brand.BrandText.t("participants in ${selectedChannel.channel.geohash}", "participants dans ${selectedChannel.channel.geohash}"))
++                    Pair(participantList, com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_participants_in, selectedChannel.channel.geohash))
                  }
              }
          } else {
@@ -110,14 +125,14 @@ index 1cccfb19..9d8e0be9 100644
                  getPeerNickname(peerID, meshService)
              }
 -            Pair(peerList, "online users")
-+            Pair(peerList, com.bitchat.android.brand.BrandText.t("online users", "personnes à portée"))
++            Pair(peerList, com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_online_users))
          }
          
          val systemMessage = BitchatMessage(
              sender = "system",
              content = if (peerList.isEmpty()) {
 -                "no one else is around right now."
-+                com.bitchat.android.brand.BrandText.t("no one else is around right now.", "personne d’autre à portée pour l’instant.")
++                com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_nobody_around)
              } else {
                  "$contextDescription: $peerList"
              },
@@ -126,7 +141,7 @@ index 1cccfb19..9d8e0be9 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "you must be in a channel to set a password.",
-+                content = com.bitchat.android.brand.BrandText.t("you must be in a channel to set a password.", "il faut être dans un salon pour définir un mot de passe."),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_password_needs_channel),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -135,7 +150,7 @@ index 1cccfb19..9d8e0be9 100644
                  val systemMessage = BitchatMessage(
                      sender = "system",
 -                    content = "you must be the channel creator to set a password.",
-+                    content = com.bitchat.android.brand.BrandText.t("you must be the channel creator to set a password.", "seule la personne qui a créé le salon peut définir un mot de passe."),
++                    content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_password_needs_creator),
                      timestamp = Date(),
                      isRelay = false
                  )
@@ -144,7 +159,7 @@ index 1cccfb19..9d8e0be9 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "password changed for channel $currentChannel",
-+                content = com.bitchat.android.brand.BrandText.t("password changed for channel $currentChannel", "mot de passe du salon $currentChannel modifié"),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_password_changed, currentChannel),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -153,7 +168,7 @@ index 1cccfb19..9d8e0be9 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "usage: /pass <password>",
-+                content = com.bitchat.android.brand.BrandText.t("usage: /pass <password>", "usage : /pass <mot de passe>"),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_usage_pass),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -162,7 +177,7 @@ index 1cccfb19..9d8e0be9 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "usage: /unblock <nickname>",
-+                content = com.bitchat.android.brand.BrandText.t("usage: /unblock <nickname>", "usage : /unblock <nom>"),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_usage_unblock),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -171,7 +186,7 @@ index 1cccfb19..9d8e0be9 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "usage: /${parts[0].removePrefix("/")} <nickname>",
-+                content = com.bitchat.android.brand.BrandText.t("usage: /${parts[0].removePrefix("/")} <nickname>", "usage : /${parts[0].removePrefix("/")} <nom>"),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_usage_action, parts[0].removePrefix("/")),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -180,10 +195,10 @@ index 1cccfb19..9d8e0be9 100644
          val allChannels = channelManager.getJoinedChannelsList()
          val channelList = if (allChannels.isEmpty()) {
 -            "no channels joined"
-+            com.bitchat.android.brand.BrandText.t("no channels joined", "aucun salon rejoint")
++            com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_no_channels)
          } else {
 -            "joined channels: ${allChannels.joinToString(", ")}"
-+            com.bitchat.android.brand.BrandText.t("joined channels: ${allChannels.joinToString(", ")}", "salons rejoints : ${allChannels.joinToString(", ")}")
++            com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_joined_channels, allChannels.joinToString(", "))
          }
          
          val systemMessage = BitchatMessage(
@@ -192,7 +207,7 @@ index 1cccfb19..9d8e0be9 100644
          val args = command.trim().split(Regex("\\s+")).drop(1)
          if (args.isEmpty()) {
 -            addSystemMessage("usage: /pay <cashu token> [public] — Cashu tokens are bearer instruments")
-+            addSystemMessage(com.bitchat.android.brand.BrandText.t("usage: /pay <cashu token> [public] — Cashu tokens are bearer instruments", "usage : /pay <jeton cashu> [public] (un jeton Cashu appartient à qui le possède)"))
++            addSystemMessage(com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_usage_pay))
              return
          }
  
@@ -201,61 +216,53 @@ index 1cccfb19..9d8e0be9 100644
          val info = token?.let { CashuTokenDecoder.decode(it, strict = true) }
          if (token == null || info == null) {
 -            addSystemMessage("invalid cashu token — not sending it")
-+            addSystemMessage(com.bitchat.android.brand.BrandText.t("invalid cashu token — not sending it", "jeton cashu invalide, non envoyé"))
++            addSystemMessage(com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_invalid_cashu))
              return
          }
  
-@@ -402,8 +402,12 @@ class CommandProcessor(
+@@ -402,8 +402,7 @@ class CommandProcessor(
          } else {
              if (!publicConfirmed) {
                  addSystemMessage(
 -                    "Cashu tokens are bearer instruments. Anyone here can redeem this token. " +
 -                        "Confirm with: /pay <token> public"
-+                    com.bitchat.android.brand.BrandText.t(
-+                        "Cashu tokens are bearer instruments. Anyone here can redeem this token. " +
-+                            "Confirm with: /pay <token> public",
-+                        "un jeton Cashu appartient à qui le possède : n’importe qui ici peut l’encaisser. " +
-+                            "Confirme avec : /pay <jeton> public"
-+                    )
++                    com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_pay_confirm)
                  )
                  return
              }
-@@ -426,7 +430,10 @@ class CommandProcessor(
+@@ -426,7 +425,7 @@ class CommandProcessor(
          }
  
          addSystemMessage(
 -            "sent ${info.displayAmount ?: "Cashu token"} — bearer token; first redeemer wins"
-+            com.bitchat.android.brand.BrandText.t(
-+                "sent ${info.displayAmount ?: "Cashu token"} — bearer token; first redeemer wins",
-+                "${info.displayAmount ?: "jeton Cashu"} envoyé : la première personne qui l’encaisse le garde"
-+            )
++            com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_pay_sent, info.displayAmount ?: com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_cashu_token))
          )
      }
  
-@@ -458,7 +465,7 @@ class CommandProcessor(
+@@ -458,7 +457,7 @@ class CommandProcessor(
      private fun handleUnknownCommand(cmd: String) {
          val systemMessage = BitchatMessage(
              sender = "system",
 -            content = "unknown command: $cmd. type / to see available commands.",
-+            content = com.bitchat.android.brand.BrandText.t("unknown command: $cmd. type / to see available commands.", "commande inconnue : $cmd. tape / pour voir les commandes."),
++            content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_unknown, cmd),
              timestamp = Date(),
              isRelay = false
          )
-@@ -505,9 +512,9 @@ class CommandProcessor(
+@@ -505,9 +504,9 @@ class CommandProcessor(
          // Add channel-specific commands if in a channel
          val channelCommands = if (state.getCurrentChannelValue() != null) {
              listOf(
 -                CommandSuggestion("/pass", emptyList(), "[password]", "change channel password"),
 -                CommandSuggestion("/save", emptyList(), null, "save channel messages locally"),
 -                CommandSuggestion("/transfer", emptyList(), "<nickname>", "transfer channel ownership")
-+                CommandSuggestion("/pass", emptyList(), "[password]", com.bitchat.android.brand.BrandText.t("change channel password", "changer le mot de passe du salon")),
-+                CommandSuggestion("/save", emptyList(), null, com.bitchat.android.brand.BrandText.t("save channel messages locally", "garder les messages du salon sur ce téléphone")),
-+                CommandSuggestion("/transfer", emptyList(), "<nickname>", com.bitchat.android.brand.BrandText.t("transfer channel ownership", "transmettre la gestion du salon"))
++                CommandSuggestion("/pass", emptyList(), "[password]", com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_desc_pass)),
++                CommandSuggestion("/save", emptyList(), null, com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_desc_save)),
++                CommandSuggestion("/transfer", emptyList(), "<nickname>", com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cmd_desc_transfer))
              )
          } else {
              emptyList()
 diff --git a/app/src/main/java/com/bitchat/android/ui/GeohashViewModel.kt b/app/src/main/java/com/bitchat/android/ui/GeohashViewModel.kt
-index 48c8b605..692a4c4a 100644
+index 48c8b605..441f9cad 100644
 --- a/app/src/main/java/com/bitchat/android/ui/GeohashViewModel.kt
 +++ b/app/src/main/java/com/bitchat/android/ui/GeohashViewModel.kt
 @@ -295,7 +295,7 @@ class GeohashViewModel(
@@ -263,7 +270,7 @@ index 48c8b605..692a4c4a 100644
              val sysMsg = com.bitchat.android.model.BitchatMessage(
                  sender = "system",
 -                content = "blocked $targetNickname in geohash channels",
-+                content = com.bitchat.android.brand.BrandText.t("blocked $targetNickname in geohash channels", "$targetNickname est bloqué dans les salons par zone"),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_geo_blocked, targetNickname),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -272,12 +279,25 @@ index 48c8b605..692a4c4a 100644
              val sysMsg = com.bitchat.android.model.BitchatMessage(
                  sender = "system",
 -                content = "user '$targetNickname' not found in current geohash",
-+                content = com.bitchat.android.brand.BrandText.t("user '$targetNickname' not found in current geohash", "« $targetNickname » introuvable dans ce salon"),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_geo_not_found, targetNickname),
                  timestamp = Date(),
                  isRelay = false
              )
+diff --git a/app/src/main/java/com/bitchat/android/ui/InputComponents.kt b/app/src/main/java/com/bitchat/android/ui/InputComponents.kt
+index 1269fe6b..ba29d89d 100644
+--- a/app/src/main/java/com/bitchat/android/ui/InputComponents.kt
++++ b/app/src/main/java/com/bitchat/android/ui/InputComponents.kt
+@@ -762,7 +762,7 @@ private fun RecordingCancelButton(
+         ) {
+             Icon(
+                 imageVector = Icons.Filled.Close,
+-                contentDescription = "Cancel recording",
++                contentDescription = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_cancel_recording),
+                 tint = tint,
+                 modifier = Modifier.size(ComposerIconSize)
+             )
 diff --git a/app/src/main/java/com/bitchat/android/ui/LocationNotesSheetPresenter.kt b/app/src/main/java/com/bitchat/android/ui/LocationNotesSheetPresenter.kt
-index 9a8cf9e7..7973c127 100644
+index 9a8cf9e7..2355f43a 100644
 --- a/app/src/main/java/com/bitchat/android/ui/LocationNotesSheetPresenter.kt
 +++ b/app/src/main/java/com/bitchat/android/ui/LocationNotesSheetPresenter.kt
 @@ -80,7 +80,7 @@ private fun LocationNotesAcquiringSheet(
@@ -285,7 +305,7 @@ index 9a8cf9e7..7973c127 100644
          ) {
              Text(
 -                text = "Acquiring Location",
-+                text = com.bitchat.android.brand.BrandText.t("Acquiring Location", "Recherche de la position"),
++                text = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_notes_acquiring),
                  style = MaterialTheme.typography.titleMedium,
                  color = MaterialTheme.colorScheme.onSurface
              )
@@ -294,7 +314,7 @@ index 9a8cf9e7..7973c127 100644
              Spacer(modifier = Modifier.height(24.dp))
              Text(
 -                text = "Please wait while your location is being determined",
-+                text = com.bitchat.android.brand.BrandText.t("Please wait while your location is being determined", "Patiente pendant que ta position est déterminée"),
++                text = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_notes_wait),
                  style = MaterialTheme.typography.bodyMedium,
                  color = MaterialTheme.colorScheme.onSurfaceVariant
              )
@@ -303,14 +323,14 @@ index 9a8cf9e7..7973c127 100644
              ) {
                  Text(
 -                    text = "Location Unavailable",
-+                    text = com.bitchat.android.brand.BrandText.t("Location Unavailable", "Position indisponible"),
++                    text = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_notes_unavailable),
                      style = MaterialTheme.typography.titleMedium,
                      color = MaterialTheme.colorScheme.onSurface
                  )
                  Spacer(modifier = Modifier.height(16.dp))
                  Text(
 -                    text = "Location permission is required for notes",
-+                    text = com.bitchat.android.brand.BrandText.t("Location permission is required for notes", "Les notes demandent l’autorisation de localisation"),
++                    text = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_notes_permission),
                      style = MaterialTheme.typography.bodyMedium,
                      color = MaterialTheme.colorScheme.onSurfaceVariant
                  )
@@ -319,12 +339,12 @@ index 9a8cf9e7..7973c127 100644
                      locationManager.refreshChannels()
                  }) {
 -                    Text("Enable Location")
-+                    Text(com.bitchat.android.brand.BrandText.t("Enable Location", "Activer la localisation"))
++                    Text(com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_notes_enable))
                  }
              }
  
 diff --git a/app/src/main/java/com/bitchat/android/ui/PrivateChatManager.kt b/app/src/main/java/com/bitchat/android/ui/PrivateChatManager.kt
-index 12678625..eca30b55 100644
+index 12678625..68b4c3e0 100644
 --- a/app/src/main/java/com/bitchat/android/ui/PrivateChatManager.kt
 +++ b/app/src/main/java/com/bitchat/android/ui/PrivateChatManager.kt
 @@ -63,7 +63,7 @@ class PrivateChatManager(
@@ -332,7 +352,7 @@ index 12678625..eca30b55 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "cannot start chat with $peerNickname: user is blocked.",
-+                content = com.bitchat.android.brand.BrandText.t("cannot start chat with $peerNickname: user is blocked.", "impossible d’écrire à $peerNickname : cette personne est bloquée."),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_block_cannot_start, peerNickname),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -341,7 +361,7 @@ index 12678625..eca30b55 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "cannot send message to $recipientNickname: user is blocked.",
-+                content = com.bitchat.android.brand.BrandText.t("cannot send message to $recipientNickname: user is blocked.", "impossible d’envoyer à $recipientNickname : cette personne est bloquée."),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_block_cannot_send, recipientNickname),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -350,7 +370,7 @@ index 12678625..eca30b55 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "cannot send message to $recipientNickname: user is blocked.",
-+                content = com.bitchat.android.brand.BrandText.t("cannot send message to $recipientNickname: user is blocked.", "impossible d’envoyer à $recipientNickname : cette personne est bloquée."),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_block_cannot_send, recipientNickname),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -359,7 +379,7 @@ index 12678625..eca30b55 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "blocked user $peerNickname",
-+                content = com.bitchat.android.brand.BrandText.t("blocked user $peerNickname", "$peerNickname est bloqué"),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_block_done, peerNickname),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -368,7 +388,7 @@ index 12678625..eca30b55 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "unblocked user $peerNickname",
-+                content = com.bitchat.android.brand.BrandText.t("unblocked user $peerNickname", "$peerNickname est débloqué"),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_unblock_done, peerNickname),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -377,7 +397,7 @@ index 12678625..eca30b55 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "user '$targetName' not found",
-+                content = com.bitchat.android.brand.BrandText.t("user '$targetName' not found", "« $targetName » introuvable"),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_user_not_found, targetName),
                  timestamp = Date(),
                  isRelay = false
              )
@@ -386,7 +406,7 @@ index 12678625..eca30b55 100644
                  val systemMessage = BitchatMessage(
                      sender = "system",
 -                    content = "user '$targetName' is not blocked",
-+                    content = com.bitchat.android.brand.BrandText.t("user '$targetName' is not blocked", "« $targetName » n’est pas bloqué"),
++                    content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_user_not_blocked, targetName),
                      timestamp = Date(),
                      isRelay = false
                  )
@@ -395,7 +415,51 @@ index 12678625..eca30b55 100644
              val systemMessage = BitchatMessage(
                  sender = "system",
 -                content = "user '$targetName' not found",
-+                content = com.bitchat.android.brand.BrandText.t("user '$targetName' not found", "« $targetName » introuvable"),
++                content = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_user_not_found, targetName),
                  timestamp = Date(),
                  isRelay = false
              )
+diff --git a/app/src/main/java/com/bitchat/android/ui/VerificationSheet.kt b/app/src/main/java/com/bitchat/android/ui/VerificationSheet.kt
+index fca16399..adf9a31d 100644
+--- a/app/src/main/java/com/bitchat/android/ui/VerificationSheet.kt
++++ b/app/src/main/java/com/bitchat/android/ui/VerificationSheet.kt
+@@ -142,7 +142,7 @@ fun VerificationSheet(
+                     onClick = { selectedTab = 0 },
+                     text = {
+                         Text(
+-                            text = "My QR",
++                            text = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_verify_my_qr),
+                             fontFamily = BitchatFontFamily,
+                             fontSize = 14.sp
+                         )
+@@ -153,7 +153,7 @@ fun VerificationSheet(
+                     onClick = { selectedTab = 1 },
+                     text = {
+                         Text(
+-                            text = "Scan",
++                            text = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_verify_scan),
+                             fontFamily = BitchatFontFamily,
+                             fontSize = 14.sp
+                         )
+diff --git a/app/src/main/java/com/bitchat/android/ui/media/AudioMessageItem.kt b/app/src/main/java/com/bitchat/android/ui/media/AudioMessageItem.kt
+index 0fc3b622..1f75740f 100644
+--- a/app/src/main/java/com/bitchat/android/ui/media/AudioMessageItem.kt
++++ b/app/src/main/java/com/bitchat/android/ui/media/AudioMessageItem.kt
+@@ -72,7 +72,7 @@ fun AudioMessageItem(
+             Row(verticalAlignment = Alignment.CenterVertically) {
+                 if (isLive) {
+                     androidx.compose.material3.Text(
+-                        text = "LIVE",
++                        text = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_voice_live),
+                         color = Color(0xFFFFB300),
+                         style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                         modifier = Modifier.padding(end = 8.dp)
+@@ -137,7 +137,7 @@ fun AudioMessageItem(
+         Row(verticalAlignment = Alignment.CenterVertically) {
+             if (isLive) {
+                 androidx.compose.material3.Text(
+-                    text = "LIVE",
++                    text = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_voice_live),
+                     color = Color(0xFFFFB300),
+                     style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                     modifier = Modifier.padding(end = 8.dp)

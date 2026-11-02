@@ -36,3 +36,5 @@
 "brand.people.section" = "In range";
 "brand.people.direct" = "In direct range";
 "brand.people.relayed" = "Through another phone";
+"brand.preview.voice" = "🎤 Voice message";
+"brand.preview.photo" = "📷 Photo";

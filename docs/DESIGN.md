@@ -210,10 +210,12 @@ Phase 3 (conversations), 2026-10-31 :
 
 - Android : liste des personnes au style « Autour de moi » (`overlay/android/java/brand/BrandPeople.kt`, patch `0013`).
 
-- Français (2026-11-02) : français par défaut au premier lancement sur les deux plateformes (un choix fait ensuite dans les réglages est respecté), patches Android `0014` et iOS `0008`. Les 199 textes Android sans traduction sont traduits dans `overlay/android/copy.json`. Les textes écrits en dur dans le code Android (réponses aux commandes, blocage, notes de lieu, suggestions de commandes) passent par `BrandText` (français ou anglais selon la langue de l'app). Les actions /hug et /slap restent en anglais, car leur texte part aux autres téléphones, bitchat compris. Le catalogue iOS était déjà complet.
+- Langue (2026-11-02) : l'app suit la langue du téléphone. Le français par défaut essayé un temps est retiré ; le patch iOS `0008` annule ce réglage sur les téléphones de test qui l'ont reçu. Les 199 textes Android sans traduction sont traduits dans `overlay/android/copy.json`. Le code reste en anglais : les textes qu'upstream écrit en dur en Kotlin (réponses aux commandes, blocage, notes de lieu, libellés QR et vocal) passent par des ressources lues via `BrandText` (patch `0014`). Les textes français qui gardaient du jargon anglais (mesh, geohash, chat, token, handshake, nostr…) sont réécrits, 24 sur Android et 83 sur iOS. Les actions /hug et /slap restent en anglais, car leur texte part aux autres téléphones, bitchat compris. Le renommage bitchat → Passmot oubliait le mot placé juste après un retour à la ligne, c'est corrigé.
 - Carte « à portée » : papier abricot ramené exactement à `#F3A46B` (`scripts/recolor_apricot.py --keep 0`), seule la frange ivoire déchirée reste.
 - Pseudos par défaut (`anonNNNN`) : silhouette à la place de l'initiale sur les billets.
 - Conversations privées Android : plus de nom dans chaque bulle, patch `0015`.
+- iOS : plus de cadenas devant chaque message, l'en-tête l'indique déjà. Messages vocaux et photos dans les mêmes bulles que le texte (les tiens à droite en abricot), sans nom dans les conversations privées. Patch `0009`.
+- Accueil : marge gauche plus large sur la carte « à portée » ; silhouette aussi pour une personne dont le nom n'est pas encore connu ; un message vocal, une photo ou un fichier s'affichent comme tels dans la liste au lieu d'un chemin de fichier.
 
 Reste : zone de saisie avec « + », couleurs codées en dur, réglages avancés repliés, boutons pour créer un salon ou un groupe, mode sombre pensé pour la marque.
 

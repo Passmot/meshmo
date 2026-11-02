@@ -14,6 +14,7 @@ struct BrandHomeView: View {
     @EnvironmentObject private var peerListModel: PeerListModel
     @EnvironmentObject private var privateInboxModel: PrivateInboxModel
     @EnvironmentObject private var appChromeModel: AppChromeModel
+    @EnvironmentObject private var conversationUIModel: ConversationUIModel
     @State private var editingName = false
     @State private var nameDraft = ""
     @Environment(\.colorScheme) private var colorScheme
@@ -43,13 +44,22 @@ struct BrandHomeView: View {
         for peer in peerListModel.meshRows where !peer.isMe {
             guard let last = privateInboxModel.messages(for: peer.peerID).last else { continue }
             seen.insert(peer.peerID.id)
-            result.append(Row(peerID: peer.peerID, name: peer.displayName, preview: last.content, date: last.timestamp, unread: peer.hasUnread))
+            result.append(Row(peerID: peer.peerID, name: peer.displayName, preview: preview(of: last), date: last.timestamp, unread: peer.hasUnread))
         }
         for chat in peerListModel.recentChatRows where !seen.contains(chat.peerID.id) {
             let last = privateInboxModel.messages(for: chat.peerID).last
-            result.append(Row(peerID: chat.peerID, name: chat.displayName, preview: last?.content ?? "", date: chat.lastActivity, unread: chat.hasUnread))
+            result.append(Row(peerID: chat.peerID, name: chat.displayName, preview: last.map(preview(of:)) ?? "", date: chat.lastActivity, unread: chat.hasUnread))
         }
         return result.sorted { $0.date > $1.date }
+    }
+
+    /// Media messages carry a file reference as content; name the kind of message instead.
+    private func preview(of message: BitchatMessage) -> String {
+        switch conversationUIModel.mediaAttachment(for: message) {
+        case .voice: return String(localized: "brand.preview.voice", table: "Brand")
+        case .image: return String(localized: "brand.preview.photo", table: "Brand")
+        case nil: return message.content
+        }
     }
 
     private var inRange: [String] {
@@ -173,7 +183,9 @@ struct BrandHomeView: View {
                         Spacer()
                         Image(systemName: "chevron.right").foregroundColor(ink)
                     }
-                    .padding(.horizontal, 16)
+                    // Extra leading inset: the torn edge eats into the card's left side.
+                    .padding(.leading, 26)
+                    .padding(.trailing, 18)
                     .padding(.vertical, 12)
                     .frame(minHeight: 72)
                     .background(

@@ -21,7 +21,8 @@ import xml.etree.ElementTree as ET
 STRING_RE = re.compile(r'<string\s+name="([^"]+)"([^>]*)>(.*?)</string>', re.S)
 # "bitchat" as a displayed name, never inside a technical identifier
 # (bitchat://, bitchat1:, bitchat-…, bitchat.free, share_bitchat…).
-NAME_RE = re.compile(r'(?<![\w./@-])[Bb]it[Cc]hat(?![\w:/-]|\.\w)')
+# A literal "\\n" (escaped newline in Android XML) also starts a word.
+NAME_RE = re.compile(r'(?:(?<=\\n)|(?<![\w./@-]))[Bb]it[Cc]hat(?![\w:/-]|\.\w)')
 USERS_RE = re.compile(r'(?<![\w./@-])bitchatters\b')
 FORMAT_RE = re.compile(r'%[0-9$.*-]*[a-zA-Z]')
 COPY = json.loads((Path(__file__).resolve().parents[1] / 'overlay/android/copy.json').read_text(encoding='utf-8'))

@@ -1,0 +1,107 @@
+diff --git a/bitchat/ViewModels/ChatMessageFormatter.swift b/bitchat/ViewModels/ChatMessageFormatter.swift
+index 46faa1a..2712976 100644
+--- a/bitchat/ViewModels/ChatMessageFormatter.swift
++++ b/bitchat/ViewModels/ChatMessageFormatter.swift
+@@ -379,7 +379,7 @@ final class ChatMessageFormatter {
+         let isVerifiedSender = !isSelf && isVerifiedSender(of: message)
+         // Same key ingredients as the full-text cache, in a namespace of its
+         // own so a header and a full text never answer each other's lookups.
+-        let cacheVariant = Self.headerCacheNamespace + theme.formatCacheVariant + (isVerifiedSender ? "-vf" : "")
++        let cacheVariant = Self.headerCacheNamespace + theme.formatCacheVariant + (isVerifiedSender ? "-vf" : "") + "-pm"
+         if let cachedHeader = message.getCachedFormattedText(isDark: isDark, isSelf: isSelf, variant: cacheVariant) {
+             return cachedHeader
+         }
+@@ -395,6 +395,13 @@ final class ChatMessageFormatter {
+             return header
+         }
+ 
++        // Passmot: own media and private conversations need no name above the bubble.
++        if isSelf || message.isPrivate {
++            let empty = AttributedString()
++            message.setCachedFormattedText(empty, isDark: isDark, isSelf: isSelf, variant: cacheVariant)
++            return empty
++        }
++
+         var result = AttributedString()
+         let (baseName, suffix) = message.sender.splitSuffix()
+         var senderStyle = AttributeContainer()
+@@ -405,7 +412,6 @@ final class ChatMessageFormatter {
+             senderStyle.link = url
+         }
+ 
+-        result.append(AttributedString("<@").mergingAttributes(senderStyle))
+         result.append(AttributedString(baseName).mergingAttributes(senderStyle))
+         if !suffix.isEmpty {
+             var suffixStyle = senderStyle
+@@ -415,7 +421,6 @@ final class ChatMessageFormatter {
+         if isVerifiedSender, !message.isPrivate {
+             appendVerifiedSeal(to: &result, baseColor: baseColor, design: design)
+         }
+-        result.append(AttributedString("> ").mergingAttributes(senderStyle))
+         message.setCachedFormattedText(result, isDark: isDark, isSelf: isSelf, variant: cacheVariant)
+         return result
+     }
+diff --git a/bitchat/Views/Components/TextMessageView.swift b/bitchat/Views/Components/TextMessageView.swift
+index 23e966b..43a630b 100644
+--- a/bitchat/Views/Components/TextMessageView.swift
++++ b/bitchat/Views/Components/TextMessageView.swift
+@@ -48,13 +48,7 @@ struct TextMessageView: View {
+             // hanging below the line's visual center.
+             HStack(alignment: .firstTextBaseline, spacing: 0) {
+                 let isExpanded = expandedMessageIDs.contains(message.id)
+-                if message.isPrivate {
+-                    Image(systemName: "lock.fill")
+-                        .font(.bitchatSystem(size: 8))
+-                        .foregroundColor(Color.orange.opacity(0.75))
+-                        .padding(.trailing, 4)
+-                        .accessibilityHidden(true)
+-                }
++                // Passmot: no lock on each message; the conversation header shows encryption.
+                 if conversationUIModel.showsVerifiedSeal(for: message) {
+                     Image(systemName: "checkmark.seal.fill")
+                         .font(.bitchatSystem(size: 8))
+diff --git a/bitchat/Views/Media/MediaMessageView.swift b/bitchat/Views/Media/MediaMessageView.swift
+index 29711f3..83ed229 100644
+--- a/bitchat/Views/Media/MediaMessageView.swift
++++ b/bitchat/Views/Media/MediaMessageView.swift
+@@ -40,14 +40,10 @@ struct MediaMessageView: View {
+         // Baseline alignment (via the header text inside the VStack) keeps the
+         // lock on the header line; a fixed top padding left its solid body
+         // hanging below the line's visual center.
++        // Passmot: media sit in the same bubbles as text, own ones on the right.
++        BrandMessageBubble(isSelf: isFromMe) {
+         HStack(alignment: .firstTextBaseline, spacing: 0) {
+-            if message.isPrivate {
+-                Image(systemName: "lock.fill")
+-                    .font(.bitchatSystem(size: 8))
+-                    .foregroundColor(Color.orange.opacity(0.75))
+-                    .padding(.trailing, 4)
+-                    .accessibilityHidden(true)
+-            }
++            // Passmot: no lock on each message; the conversation header shows encryption.
+             if conversationUIModel.showsVerifiedSeal(for: message) {
+                 Image(systemName: "checkmark.seal.fill")
+                     .font(.bitchatSystem(size: 8))
+@@ -59,9 +55,11 @@ struct MediaMessageView: View {
+             }
+             VStack(alignment: .leading, spacing: 2) {
+                 HStack(alignment: .center, spacing: 4) {
+-                    Text(conversationUIModel.formatMessageHeader(message, colorScheme: colorScheme, theme: theme))
+-                        .fixedSize(horizontal: false, vertical: true)
+-                        .frame(maxWidth: .infinity, alignment: .leading)
++                    let header = conversationUIModel.formatMessageHeader(message, colorScheme: colorScheme, theme: theme)
++                    if !header.characters.isEmpty {
++                        Text(header)
++                            .fixedSize(horizontal: false, vertical: true)
++                    }
+                     // Delivery status indicator for private messages. Tappable:
+                     // .help() tooltips only exist on macOS, so iOS users get the
+                     // explanation as a caption under the row instead.
+@@ -127,6 +125,7 @@ struct MediaMessageView: View {
+                 }
+             }
+         }
++        }
+         .padding(.vertical, 4)
+         // Collapse the revealed caption when the status advances (e.g.
+         // sending → sent → delivered) so a detail opened for one state
