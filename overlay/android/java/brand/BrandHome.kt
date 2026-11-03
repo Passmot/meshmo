@@ -52,6 +52,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.MarkEmailUnread
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -138,6 +139,7 @@ fun BrandHome(
     var pendingDelete by remember { mutableStateOf<ConversationSummary?>(null) }
     val density = LocalDensity.current
     var bandHeight by remember { mutableStateOf(0.dp) }
+    var showInfos by remember { mutableStateOf(false) }
 
     Box(
         Modifier
@@ -239,6 +241,9 @@ fun BrandHome(
                 dark = dark,
                 onTripleTapLogo = { viewModel.panicClearAllData() },
                 settingsMenu = {
+                    IconButton(onClick = { showInfos = true }) {
+                        Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.brand_info_title), tint = Ivory)
+                    }
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.brand_home_settings), tint = Ivory)
                     }
@@ -259,6 +264,8 @@ fun BrandHome(
                 .padding(20.dp),
         )
     }
+
+    if (showInfos) BrandInfosSheet(onDismiss = { showInfos = false })
 
     pendingDelete?.let { conversation ->
         AlertDialog(

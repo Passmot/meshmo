@@ -37,6 +37,7 @@ struct BrandHomeView: View {
     @ObservedObject private var pinned = BrandPinnedChats.shared
     @State private var openSwipeRowID: String?
     @State private var pendingDelete: PeerID?
+    @State private var showInfos = false
     @Environment(\.colorScheme) private var colorScheme
 
     let onOpenRoom: () -> Void
@@ -152,6 +153,7 @@ struct BrandHomeView: View {
             }
             .padding(20)
         }
+        .sheet(isPresented: $showInfos) { BrandInfosView() }
     }
 
     private var band: some View {
@@ -172,6 +174,13 @@ struct BrandHomeView: View {
                         .minimumScaleFactor(0.7)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
+                    Button { showInfos = true } label: {
+                        Image(systemName: "info.circle")
+                            .font(.system(size: 21, weight: .medium))
+                            .foregroundColor(ivory)
+                            .frame(width: 40, height: 44)
+                    }
+                    .accessibilityLabel(Text("brand.info.title", tableName: "Brand"))
                     // The name is at the top of the settings (Brand/BrandSettings.swift), the wipe at the bottom.
                     Button(action: onOpenSettings) {
                         Image(systemName: "gearshape.fill")

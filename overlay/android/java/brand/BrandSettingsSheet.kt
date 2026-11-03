@@ -25,6 +25,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.AlternateEmail
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
@@ -95,7 +104,7 @@ private val SettingsFaint = Color(0xFF8A8F86)
 private val SettingsDanger = Color(0xFFB3261E)
 private val SettingsLine = SettingsForest.copy(alpha = 0.1f)
 
-private enum class SettingsPage { Main, Advanced, How }
+private enum class SettingsPage { Main, Advanced }
 
 /**
  * Passmot's settings, replacing bitchat's About sheet. The preferences are bitchat's own (same
@@ -126,7 +135,6 @@ fun BrandSettingsSheet(
                 when (page) {
                     SettingsPage.Main -> MainSettings(viewModel, dark, onDismiss, onOpen = { page = it })
                     SettingsPage.Advanced -> AdvancedSettings(dark, onShowDebug)
-                    SettingsPage.How -> HowItWorks(dark)
                 }
             }
             // The band stays put; pages scroll under its torn edge.
@@ -134,7 +142,6 @@ fun BrandSettingsSheet(
                 when (page) {
                     SettingsPage.Main -> SettingsBand(stringResource(R.string.brand_settings_title), dark, onClose = onDismiss)
                     SettingsPage.Advanced -> SettingsBand(stringResource(R.string.brand_settings_advanced), dark, onBack = { page = SettingsPage.Main })
-                    SettingsPage.How -> SettingsBand(stringResource(R.string.brand_settings_how), dark, onBack = { page = SettingsPage.Main })
                 }
             }
         }
@@ -248,15 +255,7 @@ private fun MainSettings(
         )
     }
 
-    SettingsSection(stringResource(R.string.brand_settings_passmot), dark) {
-        ShareAppRows(dark)
-        SettingsLink(
-            title = stringResource(R.string.brand_settings_how),
-            hint = stringResource(R.string.brand_settings_how_hint),
-            dark = dark,
-            onClick = { onOpen(SettingsPage.How) },
-        )
-    }
+    ShareAppSection(dark)
 
     Spacer(Modifier.height(8.dp))
     BrandWipeSetting(viewModel, onWiped = onDismiss)
@@ -326,7 +325,7 @@ private fun LanguageItem(label: String, selected: Boolean, onClick: () -> Unit) 
 
 /** Hands the installed app over Wi-Fi or Quick Share, through bitchat's own share flow. */
 @Composable
-private fun ShareAppRows(dark: Boolean) {
+private fun ShareAppSection(dark: Boolean) {
     val context = LocalContext.current
     val apkViewModel: ApkDownloadViewModel = viewModel()
     val apkUiState by apkViewModel.state.collectAsStateWithLifecycle()
@@ -364,20 +363,21 @@ private fun ShareAppRows(dark: Boolean) {
     }
 
     if (shareable == null) return
-    SettingsLink(
-        title = stringResource(R.string.brand_settings_share_wifi),
-        hint = stringResource(R.string.brand_settings_share_wifi_hint),
-        dark = dark,
-        onClick = { apkViewModel.onEvent(ApkUiEvent.HotspotShareClicked) },
-    )
-    SettingsDivider()
-    SettingsLink(
-        title = stringResource(R.string.brand_settings_share_other),
-        hint = stringResource(R.string.brand_settings_share_other_hint),
-        dark = dark,
-        onClick = { apkViewModel.onEvent(ApkUiEvent.AppShareClicked) },
-    )
-    SettingsDivider()
+    SettingsSection(stringResource(R.string.brand_settings_passmot), dark) {
+        SettingsLink(
+            title = stringResource(R.string.brand_settings_share_wifi),
+            hint = stringResource(R.string.brand_settings_share_wifi_hint),
+            dark = dark,
+            onClick = { apkViewModel.onEvent(ApkUiEvent.HotspotShareClicked) },
+        )
+        SettingsDivider()
+        SettingsLink(
+            title = stringResource(R.string.brand_settings_share_other),
+            hint = stringResource(R.string.brand_settings_share_other_hint),
+            dark = dark,
+            onClick = { apkViewModel.onEvent(ApkUiEvent.AppShareClicked) },
+        )
+    }
 
     if (apkUiState.showShareApkDialog) {
         AlertDialog(
@@ -474,33 +474,103 @@ private fun AdvancedSettings(dark: Boolean, onShowDebug: () -> Unit) {
     }
 }
 
-/** What used to be bitchat's Info tab, in a few plain paragraphs. */
+/** The info page behind the "i" on home: what bitchat's Info tab explains, in plain words. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HowItWorks(dark: Boolean) {
-    Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        androidx.compose.foundation.Image(
-            painter = painterResource(R.drawable.passmot_illustration_mains_transmission),
-            contentDescription = null,
-            modifier = Modifier.size(width = 240.dp, height = 160.dp),
-        )
-        Text(
-            text = stringResource(R.string.brand_welcome_body),
-            fontSize = 16.sp,
-            color = if (dark) SettingsIvory else SettingsInk,
-        )
-    }
-    listOf(
-        R.string.brand_how_rooms to R.string.brand_how_rooms_body,
-        R.string.brand_how_private to R.string.brand_how_private_body,
-        R.string.brand_how_wipe to R.string.brand_how_wipe_body,
-    ).forEach { (title, body) ->
-        SettingsSection(stringResource(title), dark) {
-            Text(
-                text = stringResource(body),
-                fontSize = 15.sp,
-                color = if (dark) SettingsIvory else SettingsInk,
-                modifier = Modifier.padding(14.dp),
-            )
+fun BrandInfosSheet(onDismiss: () -> Unit) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val density = LocalDensity.current
+    var bandHeight by remember { mutableStateOf(0.dp) }
+    val text = if (dark) SettingsIvory else SettingsInk
+
+    BitchatBottomSheet(onDismissRequest = onDismiss) {
+        Box(Modifier.fillMaxWidth().background(if (dark) SettingsInk else SettingsIvory)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(remember { ScrollState(0) })
+                    .padding(top = bandHeight, bottom = 32.dp),
+            ) {
+                Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.foundation.Image(
+                        painter = painterResource(R.drawable.passmot_illustration_mains_transmission),
+                        contentDescription = null,
+                        modifier = Modifier.size(width = 240.dp, height = 160.dp),
+                    )
+                    Text(text = stringResource(R.string.brand_welcome_body), fontSize = 16.sp, color = text)
+                }
+
+                val features = listOf(
+                    Triple(Icons.Filled.Bluetooth, R.string.brand_info_offline, R.string.brand_info_offline_body),
+                    Triple(Icons.Filled.Lock, R.string.brand_info_encrypted, R.string.brand_info_encrypted_body),
+                    Triple(Icons.Filled.Hub, R.string.brand_info_relay, R.string.brand_info_relay_body),
+                    Triple(Icons.Filled.Star, R.string.brand_info_favorites, R.string.brand_info_favorites_body),
+                    Triple(Icons.Filled.Public, R.string.brand_info_rooms, R.string.brand_info_rooms_body),
+                    Triple(Icons.Filled.AlternateEmail, R.string.brand_info_mentions, R.string.brand_info_mentions_body),
+                )
+                SettingsSection(stringResource(R.string.brand_info_features), dark) {
+                    features.forEachIndexed { index, (icon, title, body) ->
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp)) {
+                            Box(
+                                Modifier.size(30.dp).clip(CircleShape).background(SettingsForest),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(icon, contentDescription = null, tint = Color(0xFFF3A46B), modifier = Modifier.size(16.dp))
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(stringResource(title), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = text)
+                                SettingsNote(stringResource(body))
+                            }
+                        }
+                        if (index < features.lastIndex) {
+                            Box(Modifier.padding(start = 56.dp).fillMaxWidth().height(1.dp).background(SettingsLine))
+                        }
+                    }
+                }
+
+                val privacy = listOf(
+                    R.string.brand_info_no_account to R.string.brand_info_no_account_body,
+                    R.string.brand_info_no_tracking to R.string.brand_info_no_tracking_body,
+                    R.string.brand_info_wipe to R.string.brand_info_wipe_body,
+                )
+                SettingsSection(stringResource(R.string.brand_info_privacy), dark) {
+                    privacy.forEachIndexed { index, (title, body) ->
+                        Column(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(stringResource(title), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = text)
+                            SettingsNote(stringResource(body))
+                        }
+                        if (index < privacy.lastIndex) SettingsDivider()
+                    }
+                }
+
+                // Only the symbols Passmot's own screens show.
+                val symbols = listOf(
+                    Icons.Filled.Bluetooth to R.string.brand_info_symbol_mesh,
+                    Icons.Outlined.Public to R.string.brand_info_symbol_internet,
+                    Icons.Filled.Lock to R.string.brand_info_symbol_encrypted,
+                    Icons.Filled.Star to R.string.brand_info_symbol_favorite,
+                    Icons.Filled.PushPin to R.string.brand_info_symbol_pinned,
+                    Icons.Outlined.NotificationsOff to R.string.brand_info_symbol_muted,
+                )
+                SettingsSection(stringResource(R.string.brand_info_symbols), dark) {
+                    Column(Modifier.padding(vertical = 6.dp)) {
+                        symbols.forEach { (icon, label) ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                            ) {
+                                Icon(icon, contentDescription = null, tint = SettingsForest, modifier = Modifier.width(30.dp).height(18.dp))
+                                Spacer(Modifier.width(12.dp))
+                                Text(stringResource(label), fontSize = 14.sp, color = text)
+                            }
+                        }
+                    }
+                }
+            }
+            Box(Modifier.onSizeChanged { bandHeight = with(density) { it.height.toDp() } }) {
+                SettingsBand(stringResource(R.string.brand_info_title), dark, onClose = onDismiss)
+            }
         }
     }
 }
