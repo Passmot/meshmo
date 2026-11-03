@@ -544,10 +544,10 @@ private fun ConversationRow(
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (isPinned) {
-                        Icon(Icons.Filled.PushPin, contentDescription = null, tint = Color(0xFF9C4F1D), modifier = Modifier.size(13.dp))
+                        Icon(Icons.Filled.PushPin, contentDescription = stringResource(R.string.brand_info_symbol_pinned), tint = Color(0xFF9C4F1D), modifier = Modifier.size(13.dp))
                     }
                     if (isMuted) {
-                        Icon(Icons.Outlined.NotificationsOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
+                        Icon(Icons.Outlined.NotificationsOff, contentDescription = stringResource(R.string.brand_info_symbol_muted), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
                     }
                 }
                 Text(

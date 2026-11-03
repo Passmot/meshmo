@@ -1,0 +1,238 @@
+diff --git a/app/src/main/java/com/bitchat/android/ui/MessageComponents.kt b/app/src/main/java/com/bitchat/android/ui/MessageComponents.kt
+index 9575a2c..378e062 100644
+--- a/app/src/main/java/com/bitchat/android/ui/MessageComponents.kt
++++ b/app/src/main/java/com/bitchat/android/ui/MessageComponents.kt
+@@ -604,7 +604,7 @@ private fun SpamVerdict.debugLabel(): String = when (this) {
+         val (overrideProgress, _) = when (val st = message.deliveryStatus) {
+             is com.bitchat.android.model.DeliveryStatus.PartiallyDelivered -> {
+                 if (st.total > 0 && st.reached < st.total) {
+-                    (st.reached.toFloat() / st.total.toFloat()) to Color(0xFF1E88E5) // blue while sending
++                    (st.reached.toFloat() / st.total.toFloat()) to com.bitchat.android.brand.BrandColors.Forest
+                 } else null to null
+             }
+             else -> null to null
+diff --git a/app/src/main/java/com/bitchat/android/ui/SecurityVerificationSheet.kt b/app/src/main/java/com/bitchat/android/ui/SecurityVerificationSheet.kt
+index 71e59f0..9eed6fe 100644
+--- a/app/src/main/java/com/bitchat/android/ui/SecurityVerificationSheet.kt
++++ b/app/src/main/java/com/bitchat/android/ui/SecurityVerificationSheet.kt
+@@ -193,10 +193,10 @@ private fun buildStatusInfo(
+         else -> Icons.Outlined.NoEncryption
+     }
+     val tint = when {
+-        isVerified -> Color(0xFF32D74B)
+-        sessionState == "failed" -> Color(0xFFFF3B30)
+-        sessionState == "handshaking" -> Color(0xFFFF9500)
+-        sessionState == "established" -> Color(0xFF32D74B)
++        isVerified -> com.bitchat.android.brand.BrandColors.Forest
++        sessionState == "failed" -> com.bitchat.android.brand.BrandColors.Danger
++        sessionState == "handshaking" -> com.bitchat.android.brand.BrandColors.Rust
++        sessionState == "established" -> com.bitchat.android.brand.BrandColors.Forest
+         else -> accent.copy(alpha = 0.6f)
+     }
+     return SecurityStatusInfo(text, icon, tint)
+@@ -273,9 +273,9 @@ private fun SecurityVerificationActions(
+     if (isVerified) {
+         VerificationStatusRow(
+             icon = Icons.Filled.Verified,
+-            iconTint = Color(0xFF32D74B),
++            iconTint = com.bitchat.android.brand.BrandColors.Forest,
+             text = stringResource(R.string.fingerprint_verified_label),
+-            textTint = Color(0xFF32D74B)
++            textTint = com.bitchat.android.brand.BrandColors.Forest
+         )
+         Text(
+             text = stringResource(R.string.fingerprint_verified_message),
+@@ -289,7 +289,7 @@ private fun SecurityVerificationActions(
+         Button(
+             onClick = { fingerprint?.let(onUnverify) },
+             colors = ButtonDefaults.buttonColors(
+-                containerColor = Color(0xFFFF3B30),
++                containerColor = com.bitchat.android.brand.BrandColors.Danger,
+                 contentColor = Color.White
+             ),
+             modifier = Modifier.fillMaxWidth()
+@@ -303,9 +303,9 @@ private fun SecurityVerificationActions(
+     } else {
+         VerificationStatusRow(
+             icon = Icons.Filled.Warning,
+-            iconTint = Color(0xFFFF9500),
++            iconTint = com.bitchat.android.brand.BrandColors.Rust,
+             text = stringResource(R.string.fingerprint_not_verified_label),
+-            textTint = Color(0xFFFF9500)
++            textTint = com.bitchat.android.brand.BrandColors.Rust
+         )
+         Text(
+             text = stringResource(R.string.fingerprint_not_verified_message_fmt, displayName),
+@@ -320,7 +320,7 @@ private fun SecurityVerificationActions(
+             Button(
+                 onClick = { onVerify(fingerprint) },
+                 colors = ButtonDefaults.buttonColors(
+-                    containerColor = Color(0xFF34C759),
++                    containerColor = com.bitchat.android.brand.BrandColors.Forest,
+                     contentColor = Color.White
+                 ),
+                 modifier = Modifier.fillMaxWidth()
+@@ -425,7 +425,7 @@ private fun FingerprintBlock(
+             Text(
+                 text = stringResource(R.string.fingerprint_pending),
+                 style = MaterialTheme.typography.bodyMedium.copy(fontFamily = BitchatFontFamily),
+-                color = Color(0xFFFF9500),
++                color = com.bitchat.android.brand.BrandColors.Rust,
+                 modifier = Modifier.padding(16.dp)
+             )
+         }
+diff --git a/app/src/main/java/com/bitchat/android/ui/VoiceInputComponents.kt b/app/src/main/java/com/bitchat/android/ui/VoiceInputComponents.kt
+index 1545cd2..58aac81 100644
+--- a/app/src/main/java/com/bitchat/android/ui/VoiceInputComponents.kt
++++ b/app/src/main/java/com/bitchat/android/ui/VoiceInputComponents.kt
+@@ -147,7 +147,7 @@ fun VoiceRecordButton(
+         isActive = isRecording || isCapturing || courtesyActive,
+         isPressed = isCapturing,
+         activeColor = if (courtesyActive && !isRecording && !isCapturing) {
+-            androidx.compose.ui.graphics.Color(0xFFFFB300)
++            com.bitchat.android.brand.BrandColors.Rust
+         } else androidx.compose.ui.graphics.Color.Unspecified,
+         modifier = modifier
+             .onGloballyPositioned { buttonCoords = it }
+diff --git a/app/src/main/java/com/bitchat/android/ui/media/AudioMessageItem.kt b/app/src/main/java/com/bitchat/android/ui/media/AudioMessageItem.kt
+index 1f75740..2fc65be 100644
+--- a/app/src/main/java/com/bitchat/android/ui/media/AudioMessageItem.kt
++++ b/app/src/main/java/com/bitchat/android/ui/media/AudioMessageItem.kt
+@@ -51,7 +51,7 @@ fun AudioMessageItem(
+     val (overrideProgress, overrideColor) = when (val st = message.deliveryStatus) {
+         is com.bitchat.android.model.DeliveryStatus.PartiallyDelivered -> {
+             if (st.total > 0 && st.reached < st.total) {
+-                (st.reached.toFloat() / st.total.toFloat()) to Color(0xFF1E88E5) // blue while sending
++                (st.reached.toFloat() / st.total.toFloat()) to com.bitchat.android.brand.BrandColors.Forest
+             } else null to null
+         }
+         else -> null to null
+@@ -73,7 +73,7 @@ fun AudioMessageItem(
+                 if (isLive) {
+                     androidx.compose.material3.Text(
+                         text = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_voice_live),
+-                        color = Color(0xFFFFB300),
++                        color = com.bitchat.android.brand.BrandColors.Rust,
+                         style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                         modifier = Modifier.padding(end = 8.dp)
+                     )
+@@ -138,7 +138,7 @@ fun AudioMessageItem(
+             if (isLive) {
+                 androidx.compose.material3.Text(
+                     text = com.bitchat.android.brand.BrandText.s(com.bitchat.android.R.string.brand_voice_live),
+-                    color = Color(0xFFFFB300),
++                    color = com.bitchat.android.brand.BrandColors.Rust,
+                     style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                     modifier = Modifier.padding(end = 8.dp)
+                 )
+diff --git a/app/src/main/java/com/bitchat/android/ui/media/FileMessageItem.kt b/app/src/main/java/com/bitchat/android/ui/media/FileMessageItem.kt
+index 7a28968..883a317 100644
+--- a/app/src/main/java/com/bitchat/android/ui/media/FileMessageItem.kt
++++ b/app/src/main/java/com/bitchat/android/ui/media/FileMessageItem.kt
+@@ -119,13 +119,13 @@ fun FileMessageItem(
+ @Composable
+ private fun FileTypeBadge(mimeType: String) {
+     val (text, color) = when {
+-        mimeType.startsWith("application/pdf") -> "PDF" to Color(0xFFDC2626)
+-        mimeType.startsWith("text/") -> "TXT" to Color(0xFF059669)
+-        mimeType.startsWith("image/") -> "IMG" to Color(0xFF7C3AED)
+-        mimeType.startsWith("audio/") -> "AUD" to Color(0xFFEA580C)
+-        mimeType.startsWith("video/") -> "VID" to Color(0xFF2563EB)
+-        mimeType.contains("document") -> "DOC" to Color(0xFF1D4ED8)
+-        mimeType.contains("zip") || mimeType.contains("rar") -> "ZIP" to Color(0xFF7C2D12)
++        mimeType.startsWith("application/pdf") -> "PDF" to com.bitchat.android.brand.BrandColors.Danger
++        mimeType.startsWith("text/") -> "TXT" to com.bitchat.android.brand.BrandColors.Forest
++        mimeType.startsWith("image/") -> "IMG" to com.bitchat.android.brand.BrandColors.Muted
++        mimeType.startsWith("audio/") -> "AUD" to com.bitchat.android.brand.BrandColors.Rust
++        mimeType.startsWith("video/") -> "VID" to com.bitchat.android.brand.BrandColors.Forest
++        mimeType.contains("document") -> "DOC" to com.bitchat.android.brand.BrandColors.Forest
++        mimeType.contains("zip") || mimeType.contains("rar") -> "ZIP" to com.bitchat.android.brand.BrandColors.Rust
+         else -> "FILE" to MaterialTheme.colorScheme.onSurfaceVariant
+     }
+ 
+@@ -140,18 +140,19 @@ private fun FileTypeBadge(mimeType: String) {
+ /**
+  * Get appropriate icon color based on file extension
+  */
++@Composable
+ private fun getFileIconColor(fileName: String): Color {
+     val extension = fileName.substringAfterLast(".", "").lowercase()
+     return when (extension) {
+-        "pdf" -> Color(0xFFDC2626) // Red
+-        "doc", "docx" -> Color(0xFF1D4ED8) // Blue
+-        "xls", "xlsx" -> Color(0xFF059669) // Green
+-        "ppt", "pptx" -> Color(0xFFEA580C) // Orange
+-        "txt", "json", "xml" -> Color(0xFF7C3AED) // Purple
+-        "jpg", "png", "gif", "webp" -> Color(0xFF2563EB) // Blue
+-        "mp3", "wav", "m4a" -> Color(0xFFEA580C) // Orange
+-        "mp4", "avi", "mov" -> Color(0xFFDC2626) // Red
+-        "zip", "rar", "7z" -> Color(0xFF7C2D12) // Brown
++        "pdf" -> com.bitchat.android.brand.BrandColors.Danger
++        "doc", "docx" -> com.bitchat.android.brand.BrandColors.Forest
++        "xls", "xlsx" -> com.bitchat.android.brand.BrandColors.Forest
++        "ppt", "pptx" -> com.bitchat.android.brand.BrandColors.Rust
++        "txt", "json", "xml" -> com.bitchat.android.brand.BrandColors.Muted
++        "jpg", "png", "gif", "webp" -> com.bitchat.android.brand.BrandColors.Forest
++        "mp3", "wav", "m4a" -> com.bitchat.android.brand.BrandColors.Rust
++        "mp4", "avi", "mov" -> com.bitchat.android.brand.BrandColors.Danger
++        "zip", "rar", "7z" -> com.bitchat.android.brand.BrandColors.Rust
+         else -> Color(0xFF6B7280) // Gray
+     }
+ }
+diff --git a/app/src/main/java/com/bitchat/android/ui/media/FileSendingAnimation.kt b/app/src/main/java/com/bitchat/android/ui/media/FileSendingAnimation.kt
+index 51e6510..c374200 100644
+--- a/app/src/main/java/com/bitchat/android/ui/media/FileSendingAnimation.kt
++++ b/app/src/main/java/com/bitchat/android/ui/media/FileSendingAnimation.kt
+@@ -82,7 +82,7 @@ fun FileSendingAnimation(
+         Icon(
+             imageVector = Icons.Filled.Description,
+             contentDescription = stringResource(R.string.cd_file),
+-            tint = Color(0xFF00C851), // Green like app theme
++            tint = com.bitchat.android.brand.BrandColors.Forest,
+             modifier = Modifier.size(32.dp)
+         )
+ 
+@@ -151,7 +151,7 @@ private fun FileProgressBars(
+         text = progressString,
+         style = MaterialTheme.typography.bodySmall.copy(
+             fontFamily = BitchatFontFamily,
+-            color = Color(0xFF00FF7F) // Matrix green
++            color = com.bitchat.android.brand.BrandColors.Forest
+         ),
+         modifier = modifier
+     )
+diff --git a/app/src/main/java/com/bitchat/android/ui/media/RealtimeScrollingWaveform.kt b/app/src/main/java/com/bitchat/android/ui/media/RealtimeScrollingWaveform.kt
+index 484c18b..79c6273 100644
+--- a/app/src/main/java/com/bitchat/android/ui/media/RealtimeScrollingWaveform.kt
++++ b/app/src/main/java/com/bitchat/android/ui/media/RealtimeScrollingWaveform.kt
+@@ -25,7 +25,7 @@ fun RealtimeScrollingWaveform(
+     modifier: Modifier = Modifier,
+     amplitudeNorm: Float,
+     bars: Int = 240,
+-    barColor: Color = Color(0xFF00FF7F),
++    barColor: Color = com.bitchat.android.brand.BrandColors.Forest,
+     baseColor: Color = Color(0xFF444444)
+ ) {
+     val latestAmp by rememberUpdatedState(amplitudeNorm)
+diff --git a/app/src/main/java/com/bitchat/android/ui/media/WaveformViews.kt b/app/src/main/java/com/bitchat/android/ui/media/WaveformViews.kt
+index 8c598a6..1b9fb2d 100644
+--- a/app/src/main/java/com/bitchat/android/ui/media/WaveformViews.kt
++++ b/app/src/main/java/com/bitchat/android/ui/media/WaveformViews.kt
+@@ -42,7 +42,7 @@ fun ScrollingWaveformRecorder(
+             kotlinx.coroutines.delay(80)
+         }
+     }
+-    WaveformCanvas(modifier = modifier, samples = samples, fillProgress = 1f, baseColor = Color(0xFF444444), fillColor = Color(0xFF00FF7F))
++    WaveformCanvas(modifier = modifier, samples = samples, fillProgress = 1f, baseColor = Color(0xFF444444), fillColor = com.bitchat.android.brand.BrandColors.Forest)
+ }
+ 
+ @Composable
+@@ -81,7 +81,7 @@ fun WaveformPreview(
+         fillProgress = if (stateSamples.isEmpty()) 0f else progress,
+         baseColor = baseColor,
+         fillColor = when {
+-            sendProgress != null -> Color(0xFF1E88E5) // blue while sending
++            sendProgress != null -> com.bitchat.android.brand.BrandColors.Forest
+             else -> playedColor
+         },
+         onSeek = onSeek

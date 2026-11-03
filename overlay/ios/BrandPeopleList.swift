@@ -56,7 +56,7 @@ struct BrandPeopleList: View {
 
     private func sectionTitle(_ key: LocalizedStringKey) -> some View {
         Text(key, tableName: "Brand")
-            .font(.system(size: 13, weight: .semibold))
+            .font(.brand(size: 13, weight: .semibold))
             .foregroundColor(palette.secondary)
             .textCase(.uppercase)
             .padding(.horizontal, 16)
@@ -67,7 +67,7 @@ struct BrandPeopleList: View {
 
     private func groupLabel(_ key: LocalizedStringKey) -> some View {
         Text(key, tableName: "Brand")
-            .font(.system(size: 13, weight: .medium))
+            .font(.brand(size: 13, weight: .medium))
             .foregroundColor(palette.secondary)
             .padding(.horizontal, 16)
             .padding(.top, 4)
@@ -81,11 +81,11 @@ struct BrandPeopleList: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text(verbatim: chat.displayName)
-                        .font(.system(size: 16, weight: chat.hasUnread ? .heavy : .semibold))
+                        .font(.brand(size: 16, weight: chat.hasUnread ? .heavy : .semibold))
                         .foregroundColor(palette.primary)
                         .lineLimit(1)
                     if isPinned {
-                        Image(systemName: "pin.fill").font(.system(size: 11)).foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
+                        Image(systemName: "pin.fill").font(.brand(size: 11)).foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
                     }
                 }
                 HStack(spacing: 6) {
@@ -93,7 +93,7 @@ struct BrandPeopleList: View {
                         .fill(isOnline ? Color(red: 46/255, green: 139/255, blue: 87/255) : Color(red: 184/255, green: 180/255, blue: 159/255))
                         .frame(width: 8, height: 8)
                     Text(isOnline ? "brand.people.online" : "brand.people.offline", tableName: "Brand")
-                        .font(.system(size: 13))
+                        .font(.brand(size: 13))
                         .foregroundColor(palette.secondary)
                 }
             }
@@ -126,20 +126,20 @@ struct BrandPeopleList: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text(verbatim: peer.displayName)
-                        .font(.system(size: 16, weight: peer.hasUnread ? .heavy : .semibold))
+                        .font(.brand(size: 16, weight: peer.hasUnread ? .heavy : .semibold))
                         .foregroundColor(palette.primary)
                         .lineLimit(1)
                     if peer.isFavorite {
-                        Image(systemName: "star.fill").font(.system(size: 11)).foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
+                        Image(systemName: "star.fill").font(.brand(size: 11)).foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
                     }
                     if peer.isBlocked {
-                        Image(systemName: "nosign").font(.system(size: 11)).foregroundColor(.red)
+                        Image(systemName: "nosign").font(.brand(size: 11)).foregroundColor(.red)
                     }
                 }
                 HStack(spacing: 6) {
                     Circle().fill(dot).frame(width: 8, height: 8)
                     Text(label)
-                        .font(.system(size: 13))
+                        .font(.brand(size: 13))
                         .foregroundColor(palette.secondary)
                         .lineLimit(1)
                 }
@@ -147,7 +147,7 @@ struct BrandPeopleList: View {
             Spacer(minLength: 4)
             Button { onWrite(peer.peerID) } label: {
                 Text("brand.home.write", tableName: "Brand")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.brand(size: 14, weight: .semibold))
                     .foregroundColor(forest)
                     .padding(.horizontal, 14)
                     .frame(minHeight: 36)

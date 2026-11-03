@@ -33,7 +33,7 @@ struct BrandComposerAction: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .font(.system(size: 18, weight: .semibold))
+            .font(.brand(size: 18, weight: .semibold))
             .foregroundColor(Color(red: 246/255, green: 243/255, blue: 236/255))
             .frame(width: 44, height: 44)
             .background(Circle().fill(color))

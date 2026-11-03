@@ -4,7 +4,7 @@ Passmot s'installe à côté de bitchat sans partager ses données, ses permissi
 
 ## Configuration
 
-`brand.env` définit le nom affiché, la version, le numéro de build, l'application ID Android, le bundle ID iOS, l'App Group, le service de trousseau et le schéma d'URL iOS. Les valeurs `local.passmot.prototype` sont locales et ne sont réservées sur aucun store.
+`brand.env` définit le nom affiché, la version, le numéro de build, l'application ID Android, le bundle ID iOS, l'App Group, le service de trousseau et le schéma d'URL iOS. Les identifiants suivent le domaine passmot.fr : `fr.passmot.app` pour l'app sur Android et iOS, `group.fr.passmot.app` pour l'App Group (2026-11-03). Changer un identifiant installe une autre app, sans les données de l'ancienne.
 
 Palette : forêt `#174B3C`, abricot `#F3A46B`, ivoire `#F6F3EC`. Seules les couleurs changent, la mise en page reste celle de bitchat. Quelques écrans upstream ont des couleurs en dur et ne suivent pas le thème.
 
@@ -44,14 +44,14 @@ Le partage de l'APK installé reste possible, sauf pour une installation en APK 
 | App Group | `$(APP_GROUP_ID)` dans les entitlements, valeur Passmot dans les xcconfig |
 | Trousseau | Service configurable, pas de groupe de trousseau partagé |
 | Extension | Échoue si l'App Group manque, au lieu de retomber sur `group.chat.bitchat` |
-| Schéma d'URL | `passmot-prototype`, seulement pour le signal local `share` |
+| Schéma d'URL | `passmot`, seulement pour le signal local `share` |
 | Textes | Nom remplacé dans les catalogues, clés, variables et mentions légales préservées |
 
 `AppRuntime.start()` et `NetworkActivationService` restent upstream. L'aide Passmot se trouve dans l'onglet d'informations.
 
 ## Signer et installer sur iPhone
 
-Les scripts ne signent rien. Pour installer sur un appareil, il faut un compte développeur Apple avec des profils couvrant l'app, l'extension et l'App Group `group.local.passmot.prototype` (ou celui choisi dans `brand.env`).
+Les scripts ne signent rien. Pour installer sur un appareil, il faut un compte développeur Apple avec des profils couvrant l'app, l'extension et l'App Group `group.fr.passmot.app` (ou celui choisi dans `brand.env`).
 
 Depuis une source iOS préparée, avec `PASSMOT_TEAM_ID` défini :
 
@@ -73,7 +73,7 @@ Vérifier ensuite `codesign --verify --deep --strict`, les entitlements de l'app
 ```sh
 xcrun devicectl device install app --device "$PASSMOT_DEVICE_ID" \
   ../DerivedData-device-signed/Build/Products/Release-iphoneos/bitchat.app
-xcrun devicectl device process launch --device "$PASSMOT_DEVICE_ID" local.passmot.prototype
+xcrun devicectl device process launch --device "$PASSMOT_DEVICE_ID" fr.passmot.app
 ```
 
 Les certificats, profils et identifiants d'équipe ou d'appareil ne doivent jamais être commités.

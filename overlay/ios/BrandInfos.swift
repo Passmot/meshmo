@@ -7,6 +7,8 @@ struct BrandInfosView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var card = 0
     @State private var openQuestion: Int?
+    /// Only the text part of a card grows with the text size; the drawing keeps its height.
+    @ScaledMetric(relativeTo: .body) private var cardText: CGFloat = 190
 
     private let cards: [(drawing: BrandInfoDrawing.Kind, title: String, body: String)] = [
         (.bluetooth, "brand.info.card1", "brand.info.card1.body"),
@@ -49,7 +51,7 @@ struct BrandInfosView: View {
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
-                .frame(height: 350)
+                .frame(height: 160 + min(cardText, 380))
                 dots
 
                 label("brand.info.questions").padding(.top, 18)
@@ -63,12 +65,12 @@ struct BrandInfosView: View {
                         ForEach(symbols.indices, id: \.self) { index in
                             HStack(spacing: 10) {
                                 Image(systemName: symbols[index].icon)
-                                    .font(.system(size: 14))
+                                    .font(.brand(size: 14))
                                     .foregroundColor(BrandSettingsStyle.forest)
                                     .frame(width: 24)
                                     .accessibilityHidden(true)
                                 Text(symbols[index].text, tableName: "Brand")
-                                    .font(.system(size: 13))
+                                    .font(.brand(size: 13))
                                     .foregroundColor(text)
                             }
                             .padding(.vertical, 5)
@@ -88,7 +90,7 @@ struct BrandInfosView: View {
 
     private func label(_ key: LocalizedStringKey) -> some View {
         Text(key, tableName: "Brand")
-            .font(.system(size: 13, weight: .bold))
+            .font(.brand(size: 13, weight: .bold))
             .kerning(0.5)
             .textCase(.uppercase)
             .foregroundColor(BrandSettingsStyle.muted)
@@ -101,16 +103,16 @@ struct BrandInfosView: View {
         VStack(alignment: .leading, spacing: 10) {
             BrandInfoDrawing(kind: cards[index].drawing)
             Text(verbatim: String.localizedStringWithFormat(String(localized: "brand.info.step", table: "Brand"), index + 1, cards.count))
-                .font(.system(size: 12, weight: .bold))
+                .font(.brand(size: 12, weight: .bold))
                 .kerning(0.6)
                 .textCase(.uppercase)
                 .foregroundColor(BrandSettingsStyle.rust)
             Text(LocalizedStringKey(cards[index].title), tableName: "Brand")
-                .font(.system(size: 19, weight: .heavy))
+                .font(.brand(size: 19, weight: .heavy))
                 .foregroundColor(text)
                 .fixedSize(horizontal: false, vertical: true)
             Text(LocalizedStringKey(cards[index].body), tableName: "Brand")
-                .font(.system(size: 14))
+                .font(.brand(size: 14))
                 .foregroundColor(BrandSettingsStyle.muted)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -145,7 +147,7 @@ struct BrandInfosView: View {
             } label: {
                 HStack(alignment: .top, spacing: 10) {
                     Text(LocalizedStringKey(item.question), tableName: "Brand")
-                        .font(.system(size: 16, weight: .heavy))
+                        .font(.brand(size: 16, weight: .heavy))
                         .foregroundColor(text)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -154,7 +156,7 @@ struct BrandInfosView: View {
                         stamp(yes)
                     } else {
                         Image(systemName: "chevron.down")
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.brand(size: 14, weight: .bold))
                             .foregroundColor(BrandSettingsStyle.rust)
                             .rotationEffect(.degrees(isOpen ? 180 : 0))
                     }
@@ -167,7 +169,7 @@ struct BrandInfosView: View {
                     BrandInfoDrawing(kind: drawing)
                 }
                 Text(LocalizedStringKey(item.answer), tableName: "Brand")
-                    .font(.system(size: 14))
+                    .font(.brand(size: 14))
                     .foregroundColor(BrandSettingsStyle.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -182,7 +184,7 @@ struct BrandInfosView: View {
     private func stamp(_ yes: Bool) -> some View {
         let color = yes ? BrandSettingsStyle.forest : Color(red: 185/255, green: 69/255, blue: 47/255)
         return Text(yes ? "brand.info.yes" : "brand.info.no", tableName: "Brand")
-            .font(.system(size: 17, weight: .black))
+            .font(.brand(size: 17, weight: .black))
             .kerning(1)
             .foregroundColor(color)
             .padding(.horizontal, 8)

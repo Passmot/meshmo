@@ -1,0 +1,379 @@
+diff --git a/bitchat/Views/BridgePeopleList.swift b/bitchat/Views/BridgePeopleList.swift
+index 8916239..fa83a6c 100644
+--- a/bitchat/Views/BridgePeopleList.swift
++++ b/bitchat/Views/BridgePeopleList.swift
+@@ -54,7 +54,7 @@ struct BridgePeopleList: View {
+             VStack(alignment: .leading, spacing: 0) {
+                 PeopleSectionHeader(
+                     icon: "network",
+-                    iconColor: Color.cyan.opacity(0.9),
++                    iconColor: BrandTheme.muted,
+                     title: Strings.sectionTitle
+                 )
+ 
+diff --git a/bitchat/Views/Components/ConnectivityStatusBanner.swift b/bitchat/Views/Components/ConnectivityStatusBanner.swift
+index 4caedcc..4a73356 100644
+--- a/bitchat/Views/Components/ConnectivityStatusBanner.swift
++++ b/bitchat/Views/Components/ConnectivityStatusBanner.swift
+@@ -110,7 +110,7 @@ struct ConnectivityStatusBanner: View {
+         .frame(maxWidth: .infinity, alignment: .leading)
+         .padding(.horizontal, 12)
+         .padding(.vertical, 6)
+-        .background(Color.red.opacity(0.12))
++        .background(BrandTheme.danger.opacity(0.12))
+         .accessibilityElement(children: .combine)
+     }
+ }
+diff --git a/bitchat/Views/Components/DeliveryStatusView.swift b/bitchat/Views/Components/DeliveryStatusView.swift
+index ad8039e..b9d29e1 100644
+--- a/bitchat/Views/Components/DeliveryStatusView.swift
++++ b/bitchat/Views/Components/DeliveryStatusView.swift
+@@ -118,7 +118,7 @@ struct DeliveryStatusView: View {
+         case .failed:
+             Image(systemName: "exclamationmark.triangle")
+                 .font(.bitchatSystem(size: 10))
+-                .foregroundColor(Color.red.opacity(0.8))
++                .foregroundColor(BrandTheme.danger.opacity(0.8))
+ 
+         case .partiallyDelivered(let reached, let total):
+             HStack(spacing: 1) {
+diff --git a/bitchat/Views/Components/PanicWipeBlockedBanner.swift b/bitchat/Views/Components/PanicWipeBlockedBanner.swift
+index 9039caf..51b2933 100644
+--- a/bitchat/Views/Components/PanicWipeBlockedBanner.swift
++++ b/bitchat/Views/Components/PanicWipeBlockedBanner.swift
+@@ -36,7 +36,7 @@ struct PanicWipeBlockedBanner: View {
+         .frame(maxWidth: .infinity, alignment: .leading)
+         .padding(.horizontal, 12)
+         .padding(.vertical, 6)
+-        .background(Color.red.opacity(0.12))
++        .background(BrandTheme.danger.opacity(0.12))
+         .accessibilityElement(children: .combine)
+     }
+ }
+diff --git a/bitchat/Views/Components/TextMessageView.swift b/bitchat/Views/Components/TextMessageView.swift
+index 43a630b..b8c32db 100644
+--- a/bitchat/Views/Components/TextMessageView.swift
++++ b/bitchat/Views/Components/TextMessageView.swift
+@@ -52,7 +52,7 @@ struct TextMessageView: View {
+                 if conversationUIModel.showsVerifiedSeal(for: message) {
+                     Image(systemName: "checkmark.seal.fill")
+                         .font(.bitchatSystem(size: 8))
+-                        .foregroundColor(Color.green.opacity(0.85))
++                        .foregroundColor(BrandTheme.forest.opacity(0.85))
+                         .padding(.trailing, 4)
+                         .accessibilityLabel(
+                             String(localized: "content.accessibility.verified_sender", defaultValue: "Verified sender", comment: "Accessibility label for the seal next to a verified peer's name on a private message")
+@@ -61,7 +61,7 @@ struct TextMessageView: View {
+                 if message.isBridged {
+                     Image(systemName: "network")
+                         .font(.bitchatSystem(size: 8))
+-                        .foregroundColor(Color.cyan.opacity(0.75))
++                        .foregroundColor(BrandTheme.rust)
+                         .padding(.trailing, 4)
+                         .accessibilityLabel(
+                             String(localized: "content.accessibility.bridged_message", defaultValue: "Arrived across a mesh bridge", comment: "Accessibility label for the glyph marking a message that arrived across a mesh bridge")
+@@ -97,7 +97,7 @@ struct TextMessageView: View {
+                 if case .failed = deliveryStatus {
+                     Text(verbatim: deliveryStatus.bitchatDescription)
+                         .bitchatFont(size: 11)
+-                        .foregroundColor(Color.red.opacity(0.9))
++                        .foregroundColor(BrandTheme.danger.opacity(0.9))
+                         .fixedSize(horizontal: false, vertical: true)
+                         .padding(.top, 2)
+                 } else if showDeliveryDetail {
+diff --git a/bitchat/Views/ContentComposerView.swift b/bitchat/Views/ContentComposerView.swift
+index cd8fb38..1c549f8 100644
+--- a/bitchat/Views/ContentComposerView.swift
++++ b/bitchat/Views/ContentComposerView.swift
+@@ -170,7 +170,7 @@ private extension ContentComposerView {
+         Button(action: { bridgeService.nearbyOnly.toggle() }) {
+             Image(systemName: bridgeService.nearbyOnly ? "antenna.radiowaves.left.and.right" : "network")
+                 .font(.bitchatSystem(size: 16))
+-                .foregroundColor(bridgeService.nearbyOnly ? palette.secondary : Color.cyan.opacity(0.9))
++                .foregroundColor(bridgeService.nearbyOnly ? palette.secondary : BrandTheme.muted)
+                 .frame(width: 28, height: 28)
+                 .contentShape(Rectangle())
+         }
+@@ -217,7 +217,7 @@ private extension ContentComposerView {
+     var recordingIndicator: some View {
+         HStack(spacing: 12) {
+             Image(systemName: voiceRecordingVM.isLiveStreaming ? "dot.radiowaves.left.and.right" : "waveform.circle.fill")
+-                .foregroundColor(.red)
++                .foregroundColor(BrandTheme.danger)
+                 .font(.bitchatSystem(size: 20))
+                 .modifier(PulsingOpacityModifier(active: voiceRecordingVM.isLiveStreaming))
+             TimelineView(.periodic(from: .now, by: 0.05)) { context in
+@@ -229,14 +229,14 @@ private extension ContentComposerView {
+                         comment: "Recording HUD label while a voice message streams live to the recipient"
+                     )
+                     .bitchatFont(size: 13, weight: .bold)
+-                    .foregroundColor(.red)
++                    .foregroundColor(BrandTheme.danger)
+                 } else {
+                     Text(
+                         "recording \(voiceRecordingVM.formattedDuration(for: context.date))",
+                         comment: "Voice note recording duration indicator"
+                     )
+                     .bitchatFont(size: 13)
+-                    .foregroundColor(.red)
++                    .foregroundColor(BrandTheme.danger)
+                 }
+             }
+             Spacer()
+@@ -244,14 +244,14 @@ private extension ContentComposerView {
+                 Label(String(localized: "common.cancel", comment: "Cancel action in the voice recording HUD"), systemImage: "xmark.circle")
+                     .labelStyle(.iconOnly)
+                     .font(.bitchatSystem(size: 18))
+-                    .foregroundColor(.red)
++                    .foregroundColor(BrandTheme.danger)
+             }
+             .buttonStyle(.plain)
+         }
+         .padding(10)
+         .background(
+             RoundedRectangle(cornerRadius: 12)
+-                .fill(Color.red.opacity(0.15))
++                .fill(BrandTheme.danger.opacity(0.15))
+         )
+     }
+ 
+@@ -335,7 +335,7 @@ private extension ContentComposerView {
+     /// LIVE treatment, not the idle button color.
+     var micColor: Color {
+         if voiceRecordingVM.state.isActive { return .red }
+-        if busyTalker != nil { return Color.red.opacity(0.6) }
++        if busyTalker != nil { return BrandTheme.danger.opacity(0.6) }
+         return composerAccentColor
+     }
+ 
+diff --git a/bitchat/Views/ContentHeaderView.swift b/bitchat/Views/ContentHeaderView.swift
+index 62d008d..81205b9 100644
+--- a/bitchat/Views/ContentHeaderView.swift
++++ b/bitchat/Views/ContentHeaderView.swift
+@@ -111,7 +111,7 @@ struct ContentHeaderView: View {
+                     Button(action: { appChromeModel.openMostRelevantPrivateChat() }) {
+                         Image(systemName: "envelope.fill")
+                             .font(.bitchatSystem(size: 12))
+-                            .foregroundColor(Color.orange)
++                            .foregroundColor(BrandTheme.rust)
+                             .headerTapTarget()
+                     }
+                     .buttonStyle(.plain)
+@@ -134,7 +134,7 @@ struct ContentHeaderView: View {
+                         .font(.bitchatSystem(size: 12))
+                         .foregroundColor(
+                             scopeHasNotices || unseenNoticesCount > 0
+-                                ? Color.orange.opacity(0.8)
++                                ? BrandTheme.rust.opacity(0.8)
+                                 : palette.secondary.opacity(0.9)
+                         )
+                         .headerTapTarget()
+diff --git a/bitchat/Views/ContentSheetViews.swift b/bitchat/Views/ContentSheetViews.swift
+index 944ae78..42b0bb4 100644
+--- a/bitchat/Views/ContentSheetViews.swift
++++ b/bitchat/Views/ContentSheetViews.swift
+@@ -520,7 +520,7 @@ private struct ContentPrivateChatSheetView: View {
+                             }) {
+                                 Image(systemName: headerState.isFavorite ? "star.fill" : "star")
+                                     .font(.bitchatSystem(size: 14))
+-                                    .foregroundColor(headerState.isFavorite ? Color.yellow : palette.primary)
++                                    .foregroundColor(headerState.isFavorite ? BrandTheme.rust : palette.primary)
+                                     // Same visual box + 44pt hit target as SheetCloseButton.
+                                     .frame(width: 32, height: 32)
+                                     .contentShape(Rectangle().inset(by: -6))
+@@ -721,7 +721,7 @@ private struct ContentPrivateHeaderInfoButton: View {
+                     case .nostrAvailable:
+                         Image(systemName: "globe")
+                             .font(.bitchatSystem(size: 14))
+-                            .foregroundColor(.purple)
++                            .foregroundColor(BrandTheme.muted)
+                             .accessibilityLabel(String(localized: "content.accessibility.available_nostr", comment: "Accessibility label for Nostr-available peer indicator"))
+                     case .offline:
+                         // Slashed variant of the connected glyph — offline as
+@@ -756,7 +756,7 @@ private struct ContentPrivateHeaderInfoButton: View {
+                         .foregroundColor(
+                             encryptionStatus == .noiseVerified || encryptionStatus == .noiseSecured
+                             ? palette.primary
+-                            : Color.red
++                            : BrandTheme.danger
+                         )
+                         .accessibilityLabel(
+                             String(
+diff --git a/bitchat/Views/FingerprintView.swift b/bitchat/Views/FingerprintView.swift
+index bce7e89..11a0c87 100644
+--- a/bitchat/Views/FingerprintView.swift
++++ b/bitchat/Views/FingerprintView.swift
+@@ -84,7 +84,7 @@ struct FingerprintView: View {
+                     if let icon = fingerprintState.encryptionStatus.icon {
+                         Image(systemName: icon)
+                             .font(.bitchatSystem(size: 20))
+-                            .foregroundColor(fingerprintState.encryptionStatus == .noiseVerified ? Color.green : textColor)
++                            .foregroundColor(fingerprintState.encryptionStatus == .noiseVerified ? BrandTheme.forest : textColor)
+                     }
+                     
+                     VStack(alignment: .leading, spacing: 4) {
+@@ -153,7 +153,7 @@ struct FingerprintView: View {
+                     } else {
+                         Text(Strings.handshakePending)
+                             .bitchatFont(size: 14)
+-                            .foregroundColor(Color.orange)
++                            .foregroundColor(BrandTheme.rust)
+                             .padding()
+                     }
+                 }
+@@ -226,7 +226,7 @@ struct FingerprintView: View {
+                     VStack(spacing: 12) {
+                         Text(fingerprintState.isVerified ? Strings.verifiedBadge : Strings.notVerifiedBadge)
+                             .bitchatFont(size: 14, weight: .bold)
+-                            .foregroundColor(fingerprintState.isVerified ? Color.green : Color.orange)
++                            .foregroundColor(fingerprintState.isVerified ? BrandTheme.forest : BrandTheme.rust)
+                             .frame(maxWidth: .infinity)
+                         
+                         Group {
+@@ -253,7 +253,7 @@ struct FingerprintView: View {
+                                     .foregroundColor(.white)
+                                     .padding(.horizontal, 20)
+                                     .padding(.vertical, 10)
+-                                    .background(Color.green)
++                                    .background(BrandTheme.forest)
+                                     .cornerRadius(8)
+                             }
+                             .buttonStyle(PlainButtonStyle())
+@@ -267,7 +267,7 @@ struct FingerprintView: View {
+                                     .foregroundColor(.white)
+                                     .padding(.horizontal, 20)
+                                     .padding(.vertical, 10)
+-                                    .background(Color.red)
++                                    .background(BrandTheme.danger)
+                                     .cornerRadius(8)
+                             }
+                             .buttonStyle(PlainButtonStyle())
+diff --git a/bitchat/Views/GeohashPeopleList.swift b/bitchat/Views/GeohashPeopleList.swift
+index bfcc5b6..ec19065 100644
+--- a/bitchat/Views/GeohashPeopleList.swift
++++ b/bitchat/Views/GeohashPeopleList.swift
+@@ -74,7 +74,7 @@ struct GeohashPeopleList: View, Equatable {
+                                 .lineLimit(1)
+                                 .truncationMode(.tail)
+                             if !suffix.isEmpty {
+-                                let suffixColor = person.isMe ? Color.orange.opacity(0.6) : rowColor.opacity(0.6)
++                                let suffixColor = person.isMe ? BrandTheme.rust.opacity(0.6) : rowColor.opacity(0.6)
+                                 Text(suffix)
+                                     .bitchatFont(size: 14)
+                                     .foregroundColor(suffixColor)
+@@ -88,7 +88,7 @@ struct GeohashPeopleList: View, Equatable {
+                         if person.isBlocked {
+                             Image(systemName: "nosign")
+                                 .font(.bitchatSystem(size: 10))
+-                                .foregroundColor(.red)
++                                .foregroundColor(BrandTheme.danger)
+                                 .help(Strings.blockedTooltip)
+                         }
+                         Spacer()
+diff --git a/bitchat/Views/GroupChatList.swift b/bitchat/Views/GroupChatList.swift
+index 564d656..b55573f 100644
+--- a/bitchat/Views/GroupChatList.swift
++++ b/bitchat/Views/GroupChatList.swift
+@@ -43,7 +43,7 @@ struct GroupChatList: View {
+                         if group.isCreator {
+                             Image(systemName: "crown.fill")
+                                 .font(.bitchatSystem(size: 9))
+-                                .foregroundColor(.yellow)
++                                .foregroundColor(BrandTheme.rust)
+                                 .help(Strings.creator)
+                         }
+ 
+@@ -52,7 +52,7 @@ struct GroupChatList: View {
+                         if group.hasUnread {
+                             Image(systemName: "envelope.fill")
+                                 .font(.bitchatSystem(size: 10))
+-                                .foregroundColor(.orange)
++                                .foregroundColor(BrandTheme.rust)
+                                 .help(Strings.newMessagesTooltip)
+                         }
+                     }
+diff --git a/bitchat/Views/Image Viewers/ImagePreviewView.swift b/bitchat/Views/Image Viewers/ImagePreviewView.swift
+index c7b4fb9..9c4ca83 100644
+--- a/bitchat/Views/Image Viewers/ImagePreviewView.swift	
++++ b/bitchat/Views/Image Viewers/ImagePreviewView.swift	
+@@ -61,7 +61,7 @@ struct ImagePreviewView: View {
+                             .foregroundColor(.white)
+                             .padding(.horizontal, 16)
+                             .padding(.vertical, 8)
+-                            .background(RoundedRectangle(cornerRadius: 12).fill(Color.blue.opacity(0.6)))
++                            .background(RoundedRectangle(cornerRadius: 12).fill(BrandTheme.forest.opacity(0.6)))
+                     }
+                 }
+                 .padding([.horizontal, .bottom], 24)
+diff --git a/bitchat/Views/Media/LiveVoiceBadge.swift b/bitchat/Views/Media/LiveVoiceBadge.swift
+index 709a170..8b68361 100644
+--- a/bitchat/Views/Media/LiveVoiceBadge.swift
++++ b/bitchat/Views/Media/LiveVoiceBadge.swift
+@@ -32,16 +32,16 @@ struct LiveVoiceBadge: View {
+     var body: some View {
+         HStack(spacing: 4) {
+             Circle()
+-                .fill(Color.red)
++                .fill(BrandTheme.danger)
+                 .frame(width: 6, height: 6)
+             Text("media.voice.live_badge", comment: "Badge on a voice message that is currently streaming in live")
+                 .bitchatFont(size: 10, weight: .bold)
+-                .foregroundColor(.red)
++                .foregroundColor(BrandTheme.danger)
+         }
+         .padding(.horizontal, 6)
+         .padding(.vertical, 3)
+         .background(
+-            Capsule().fill(Color.red.opacity(0.15))
++            Capsule().fill(BrandTheme.danger.opacity(0.15))
+         )
+         .modifier(PulsingOpacityModifier(active: true))
+         .accessibilityLabel(
+diff --git a/bitchat/Views/Media/MediaMessageView.swift b/bitchat/Views/Media/MediaMessageView.swift
+index 83ed229..c71222a 100644
+--- a/bitchat/Views/Media/MediaMessageView.swift
++++ b/bitchat/Views/Media/MediaMessageView.swift
+@@ -47,7 +47,7 @@ struct MediaMessageView: View {
+             if conversationUIModel.showsVerifiedSeal(for: message) {
+                 Image(systemName: "checkmark.seal.fill")
+                     .font(.bitchatSystem(size: 8))
+-                    .foregroundColor(Color.green.opacity(0.85))
++                    .foregroundColor(BrandTheme.forest.opacity(0.85))
+                     .padding(.trailing, 4)
+                     .accessibilityLabel(
+                         String(localized: "content.accessibility.verified_sender", defaultValue: "Verified sender", comment: "Accessibility label for the seal next to a verified peer's name on a private message")
+@@ -86,7 +86,7 @@ struct MediaMessageView: View {
+                     if case .failed = deliveryStatus {
+                         Text(verbatim: deliveryStatus.bitchatDescription)
+                             .bitchatFont(size: 11)
+-                            .foregroundColor(Color.red.opacity(0.9))
++                            .foregroundColor(BrandTheme.danger.opacity(0.9))
+                             .fixedSize(horizontal: false, vertical: true)
+                     } else if showDeliveryDetail {
+                         Text(verbatim: deliveryStatus.bitchatDescription)
+diff --git a/bitchat/Views/Media/VoiceNoteView.swift b/bitchat/Views/Media/VoiceNoteView.swift
+index 661d219..aa1000c 100644
+--- a/bitchat/Views/Media/VoiceNoteView.swift
++++ b/bitchat/Views/Media/VoiceNoteView.swift
+@@ -84,7 +84,7 @@ struct VoiceNoteView: View {
+                     Image(systemName: "xmark")
+                         .font(.bitchatSystem(size: 12, weight: .bold))
+                         .frame(width: 28, height: 28)
+-                        .background(Circle().fill(Color.red.opacity(0.9)))
++                        .background(Circle().fill(BrandTheme.danger.opacity(0.9)))
+                         .foregroundColor(.white)
+                 }
+                 .buttonStyle(.plain)
+diff --git a/bitchat/Views/RecentChatList.swift b/bitchat/Views/RecentChatList.swift
+index 85180eb..f342f63 100644
+--- a/bitchat/Views/RecentChatList.swift
++++ b/bitchat/Views/RecentChatList.swift
+@@ -61,7 +61,7 @@ struct RecentChatList: View {
+                         if chat.hasUnread {
+                             Image(systemName: "envelope.fill")
+                                 .font(.bitchatSystem(size: 10))
+-                                .foregroundColor(.orange)
++                                .foregroundColor(BrandTheme.rust)
+                                 .help(Strings.newMessagesTooltip)
+                         }
+                     }

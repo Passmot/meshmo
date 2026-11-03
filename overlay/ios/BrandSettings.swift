@@ -10,10 +10,10 @@ struct BrandNameSetting: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("brand.name.label", tableName: "Brand")
-                    .font(.system(size: 13))
+                    .font(.brand(size: 13))
                     .foregroundColor(.secondary)
                 Text(verbatim: appChromeModel.nickname)
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.brand(size: 17, weight: .bold))
             }
             Spacer()
             Button {
@@ -21,7 +21,7 @@ struct BrandNameSetting: View {
                 editing = true
             } label: {
                 Text("brand.settings.change", tableName: "Brand")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.brand(size: 15, weight: .semibold))
             }
         }
         .alert(Text("brand.name.title", tableName: "Brand"), isPresented: $editing) {

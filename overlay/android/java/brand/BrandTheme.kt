@@ -1,8 +1,11 @@
 package com.bitchat.android.brand
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.bitchat.android.ui.theme.BitchatPalette
@@ -13,6 +16,14 @@ import com.bitchat.android.ui.theme.PeerColorStyle
 
 private val Coral = Color(0xFFF3A46B)
 private val CoralDeep = Color(0xFF9C4F1D)
+
+/** Stand-ins for the literal colors upstream screens use directly. They follow light and dark. */
+object BrandColors {
+    val Forest: Color @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.primary
+    val Rust: Color @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.tertiary
+    val Muted: Color @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.onSurfaceVariant
+    val Danger: Color @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.error
+}
 
 internal val BrandDarkColorScheme = darkColorScheme(
     primary = Color(0xFF8AC6A7),
@@ -56,7 +67,7 @@ internal val BrandLightColorScheme = lightColorScheme(
     onSurfaceVariant = Color(0xFF536357),
     outline = Color(0xFFC2CEC1),
     outlineVariant = Color(0xFFD8DDD0),
-    error = Color(0xFFC8102E),
+    error = Color(0xFFB3261E),
     onError = Color.White
 )
 
@@ -68,7 +79,7 @@ internal val BrandDarkPalette = BitchatPalette(
     inputButton = Color(0xFF254C3B),
     textTertiary = Color(0xFF8AA591),
     accentOrange = Coral,
-    accentPurple = Color(0xFFC59BFF),
+    accentPurple = Color(0xFFB3C5BA),
     peerColors = PeerColorStyle.Dark,
 )
 
@@ -80,7 +91,7 @@ internal val BrandLightPalette = BitchatPalette(
     inputButton = Color(0xFFE4E6DA),
     textTertiary = Color(0xFF6F7D6F),
     accentOrange = CoralDeep,
-    accentPurple = Color(0xFF7E3FD1),
+    accentPurple = Color(0xFF536357),
     peerColors = PeerColorStyle.Light,
 )
 

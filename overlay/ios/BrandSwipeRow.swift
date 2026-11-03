@@ -100,9 +100,9 @@ struct BrandSwipeRow<Content: View>: View {
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: action.systemImage)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.brand(size: 17, weight: .semibold))
                 Text(verbatim: action.title)
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.brand(size: 12, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .padding(.horizontal, 6)

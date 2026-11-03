@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -396,6 +397,7 @@ private fun MeshRoomRow(count: Int, isSelected: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .padding(end = 8.dp)
             .background(if (isSelected) SheetSelected else Color.Transparent, RoundedCornerShape(12.dp))
+            .semantics { selected = isSelected }
             .clickable(onClick = onClick)
             .padding(10.dp),
     ) {
@@ -423,7 +425,7 @@ private fun AreaRoomRow(
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f).clickable(onClick = onClick).padding(vertical = 8.dp),
+            modifier = Modifier.weight(1f).semantics { selected = isSelected }.clickable(onClick = onClick).padding(vertical = 8.dp),
         ) {
             Column(Modifier.weight(1f)) {
                 Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)

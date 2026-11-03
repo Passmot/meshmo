@@ -96,7 +96,7 @@ struct BrandSettingsView: View {
                     }
 
                     Text(verbatim: versionLine)
-                        .font(.system(size: 12))
+                        .font(.brand(size: 12))
                         .foregroundColor(BrandSettingsStyle.faint)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 20)
@@ -128,7 +128,7 @@ struct BrandSettingsView: View {
             } label: {
                 HStack {
                     Text("brand.settings.language", tableName: "Brand")
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.brand(size: 16, weight: .bold))
                         .foregroundColor(BrandSettingsStyle.text(colorScheme))
                     Spacer()
                     Group {
@@ -138,10 +138,10 @@ struct BrandSettingsView: View {
                             Text(verbatim: AppLanguageSettings.endonym(for: languageOverride))
                         }
                     }
-                    .font(.system(size: 15))
+                    .font(.brand(size: 15))
                     .foregroundColor(BrandSettingsStyle.muted)
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.brand(size: 11, weight: .semibold))
                         .foregroundColor(BrandSettingsStyle.muted)
                 }
                 .contentShape(Rectangle())
@@ -172,7 +172,7 @@ struct BrandSettingsView: View {
         VStack(alignment: .leading, spacing: 8) {
             Button { showPanicConfirmation = true } label: {
                 Text("brand.menu.wipe", tableName: "Brand")
-                    .font(.system(size: 15, weight: .heavy))
+                    .font(.brand(size: 15, weight: .heavy))
                     .foregroundColor(BrandSettingsStyle.danger)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 13)
@@ -272,7 +272,7 @@ struct BrandAdvancedSettingsView: View {
                     relayText(relay, color: BrandSettingsStyle.muted)
                     Spacer(minLength: 4)
                     Text("brand.settings.relays.built_in", tableName: "Brand")
-                        .font(.system(size: 12))
+                        .font(.brand(size: 12))
                         .foregroundColor(BrandSettingsStyle.faint)
                 }
             }
@@ -293,7 +293,7 @@ struct BrandAdvancedSettingsView: View {
             if customRelays.count < NostrRelaySettings.maxCustomRelays {
                 HStack(spacing: 8) {
                     TextField("wss://relay.example.com", text: $relayInput)
-                        .font(.system(size: 15))
+                        .font(.brand(size: 15))
                         .autocorrectionDisabled(true)
                         .textInputAutocapitalization(.never)
                         .keyboardType(.URL)
@@ -303,7 +303,7 @@ struct BrandAdvancedSettingsView: View {
                         .background(RoundedRectangle(cornerRadius: 10).fill(BrandSettingsStyle.field(colorScheme)))
                     Button(action: addRelay) {
                         Text("brand.settings.relays.add", tableName: "Brand")
-                            .font(.system(size: 15, weight: .bold))
+                            .font(.brand(size: 15, weight: .bold))
                             .foregroundColor(BrandSettingsStyle.rust)
                     }
                     .buttonStyle(.plain)
@@ -319,7 +319,7 @@ struct BrandAdvancedSettingsView: View {
 
     private func relayText(_ relay: String, color: Color) -> some View {
         Text(verbatim: relay)
-            .font(.system(size: 14))
+            .font(.brand(size: 14))
             .foregroundColor(color)
             .lineLimit(1)
             .truncationMode(.middle)
@@ -395,7 +395,7 @@ struct BrandSettingsBand: View {
                     roundButton("chevron.left", label: "brand.settings.back", action: onBack)
                 }
                 Text(title, tableName: "Brand")
-                    .font(.system(size: 26, weight: .heavy))
+                    .font(.brand(size: 26, weight: .heavy))
                     .foregroundColor(BrandSettingsStyle.ivory)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -422,7 +422,7 @@ struct BrandSettingsBand: View {
     private func roundButton(_ systemName: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 16, weight: .bold))
+                .font(.brand(size: 16, weight: .bold))
                 .foregroundColor(BrandSettingsStyle.ivory)
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(BrandSettingsStyle.ivory.opacity(0.14)))
@@ -445,7 +445,7 @@ struct BrandSettingsSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title, tableName: "Brand")
-                .font(.system(size: 13, weight: .bold))
+                .font(.brand(size: 13, weight: .bold))
                 .kerning(0.5)
                 .textCase(.uppercase)
                 .foregroundColor(BrandSettingsStyle.muted)
@@ -482,7 +482,7 @@ struct BrandSettingsNote: View {
 
     var body: some View {
         text
-            .font(.system(size: 13))
+            .font(.brand(size: 13))
             .foregroundColor(color)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -507,7 +507,7 @@ struct BrandSettingsToggle<Extra: View>: View {
             Toggle(isOn: $isOn) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title, tableName: "Brand")
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.brand(size: 16, weight: .bold))
                         .foregroundColor(BrandSettingsStyle.text(colorScheme))
                     BrandSettingsNote(hint)
                 }
@@ -529,13 +529,13 @@ struct BrandSettingsLink: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title, tableName: "Brand")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.brand(size: 16, weight: .bold))
                     .foregroundColor(BrandSettingsStyle.text(colorScheme))
                 BrandSettingsNote(hint)
             }
             Spacer()
             Image(systemName: "chevron.right")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.brand(size: 14, weight: .semibold))
                 .foregroundColor(BrandSettingsStyle.muted)
         }
         .padding(.horizontal, 14)

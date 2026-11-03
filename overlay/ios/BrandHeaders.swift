@@ -27,7 +27,7 @@ struct BrandRoomTitle: View {
         HStack(spacing: 10) {
             Button(action: onBack) {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.brand(size: 18, weight: .semibold))
                     .foregroundColor(palette.accent)
                     .frame(width: 32, height: 44)
                     .contentShape(Rectangle())
@@ -38,7 +38,7 @@ struct BrandRoomTitle: View {
             ZStack {
                 Circle().fill(brandApricot)
                 Image(systemName: "person.2.fill")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.brand(size: 14, weight: .semibold))
                     .foregroundColor(brandInk)
             }
             .frame(width: 36, height: 36)
@@ -48,18 +48,18 @@ struct BrandRoomTitle: View {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 4) {
                         Text(geohash.map { "#\($0)" } ?? String(localized: "brand.room.title", table: "Brand"))
-                            .font(.system(size: 16, weight: .bold))
+                            .font(.brand(size: 16, weight: .bold))
                             .foregroundColor(palette.primary)
                             .lineLimit(1)
                             .accessibilityAddTraits(.isHeader)
                         if onSelectRoom != nil {
                             Image(systemName: "chevron.down")
-                                .font(.system(size: 11, weight: .bold))
+                                .font(.brand(size: 11, weight: .bold))
                                 .foregroundColor(palette.accent)
                         }
                     }
                     Text(subtitle)
-                        .font(.system(size: 12))
+                        .font(.brand(size: 12))
                         .foregroundColor(palette.secondary)
                         .lineLimit(1)
                 }
@@ -107,15 +107,15 @@ struct BrandConversationTitle: View {
                 BrandNoteView(name: headerState.displayName, size: 38)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: headerState.displayName)
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.brand(size: 16, weight: .bold))
                         .foregroundColor(palette.primary)
                         .lineLimit(1)
                     HStack(spacing: 4) {
                         Image(systemName: "lock.fill")
-                            .font(.system(size: 10))
+                            .font(.brand(size: 10))
                             .foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
                         Text(status)
-                            .font(.system(size: 12))
+                            .font(.brand(size: 12))
                             .foregroundColor(palette.secondary)
                             .lineLimit(1)
                     }
@@ -162,11 +162,11 @@ struct BrandNoteView: View {
             if Self.isDefaultName(name) {
                 // Default "anonNNNN" names carry no initial worth showing: a plain silhouette instead.
                 Image(systemName: "person.fill")
-                    .font(.system(size: size * 0.42, weight: .semibold))
+                    .font(.brand(size: size * 0.42, weight: .semibold))
                     .foregroundColor((color == 0 ? Color(red: 246/255, green: 243/255, blue: 236/255) : brandInk).opacity(0.8))
             } else {
                 Text(verbatim: name.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() } ?? "?")
-                    .font(.system(size: size * 0.4, weight: .bold))
+                    .font(.brand(size: size * 0.4, weight: .bold))
                     .foregroundColor(color == 0 ? Color(red: 246/255, green: 243/255, blue: 236/255) : brandInk)
             }
         }

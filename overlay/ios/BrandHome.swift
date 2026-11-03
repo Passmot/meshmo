@@ -142,7 +142,7 @@ struct BrandHomeView: View {
                     Text("brand.home.write", tableName: "Brand").font(.headline)
                 } icon: {
                     Image(systemName: "pencil")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.brand(size: 18, weight: .semibold))
                         .foregroundColor(apricot)
                 }
                 .padding(.horizontal, 22)
@@ -168,7 +168,7 @@ struct BrandHomeView: View {
                         .onTapGesture(count: 3) { appChromeModel.panicClearAllData() }
                         .accessibilityHidden(true)
                     Text("brand.home.title", tableName: "Brand")
-                        .font(.system(size: 26, weight: .heavy))
+                        .font(.brand(size: 26, weight: .heavy))
                         .foregroundColor(ivory)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -176,7 +176,7 @@ struct BrandHomeView: View {
                     Spacer()
                     Button { showInfos = true } label: {
                         Image(systemName: "info.circle")
-                            .font(.system(size: 21, weight: .medium))
+                            .font(.brand(size: 21, weight: .medium))
                             .foregroundColor(ivory)
                             .frame(width: 40, height: 44)
                     }
@@ -184,7 +184,7 @@ struct BrandHomeView: View {
                     // The name is at the top of the settings (Brand/BrandSettings.swift), the wipe at the bottom.
                     Button(action: onOpenSettings) {
                         Image(systemName: "gearshape.fill")
-                            .font(.system(size: 20))
+                            .font(.brand(size: 20))
                             .foregroundColor(ivory)
                             .frame(width: 44, height: 44)
                     }
@@ -246,24 +246,25 @@ struct BrandHomeView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 4) {
                         Text(verbatim: row.name)
-                            .font(.system(size: 16, weight: row.unread ? .heavy : .semibold))
+                            .font(.brand(size: 16, weight: row.unread ? .heavy : .semibold))
                             .foregroundColor(colorScheme == .dark ? ivory : ink)
                             .lineLimit(1)
                         if row.isPinned {
                             Image(systemName: "pin.fill")
-                                .font(.system(size: 11))
+                                .font(.brand(size: 11))
                                 .foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
+                                .accessibilityLabel(Text("brand.info.symbol.pinned", tableName: "Brand"))
                         }
                     }
                     Text(verbatim: row.preview)
-                        .font(.system(size: 15))
+                        .font(.brand(size: 15))
                         .foregroundColor(Color(red: 83/255, green: 99/255, blue: 87/255))
                         .lineLimit(1)
                 }
                 Spacer(minLength: 4)
                 VStack(alignment: .trailing, spacing: 6) {
                     Text(row.date, style: Calendar.current.isDateInToday(row.date) ? .time : .date)
-                        .font(.system(size: 12, weight: row.unread ? .semibold : .regular))
+                        .font(.brand(size: 12, weight: row.unread ? .semibold : .regular))
                         .foregroundColor(row.unread ? Color(red: 156/255, green: 79/255, blue: 29/255) : Color(red: 111/255, green: 125/255, blue: 111/255))
                     if row.unread {
                         Circle().fill(apricot).frame(width: 12, height: 12)
@@ -363,11 +364,11 @@ struct BrandHomeView: View {
                 icon
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: title)
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.brand(size: 16, weight: .bold))
                         .foregroundColor(colorScheme == .dark ? ivory : ink)
                         .lineLimit(1)
                     Text(verbatim: preview)
-                        .font(.system(size: 14))
+                        .font(.brand(size: 14))
                         .foregroundColor(Color(red: 83/255, green: 99/255, blue: 87/255))
                         .lineLimit(1)
                 }
@@ -375,11 +376,11 @@ struct BrandHomeView: View {
                 VStack(alignment: .trailing, spacing: 4) {
                     if let last {
                         Text(last.timestamp, style: Calendar.current.isDateInToday(last.timestamp) ? .time : .date)
-                            .font(.system(size: 12))
+                            .font(.brand(size: 12))
                             .foregroundColor(Color(red: 111/255, green: 125/255, blue: 111/255))
                     }
                     Text(verbatim: network)
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.brand(size: 11, weight: .bold))
                         .foregroundColor(networkColor)
                 }
             }
@@ -393,7 +394,7 @@ struct BrandHomeView: View {
 
     private func roomIcon(systemName: String, background: Color, tint: Color) -> some View {
         Image(systemName: systemName)
-            .font(.system(size: 20, weight: .semibold))
+            .font(.brand(size: 20, weight: .semibold))
             .foregroundColor(tint)
             .frame(width: 44, height: 44)
             .background(Circle().fill(background))
