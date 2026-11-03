@@ -199,6 +199,7 @@ fun BrandRoomsSheet(
                     val name = locationNames[channel.level]
                     AreaRoomRow(
                         title = if (name != null) stringResource(R.string.brand_rooms_sheet_area_title, level, name) else level,
+                        coverage = coverage(channel.geohash.length),
                         count = counts[channel.geohash] ?: 0,
                         isSelected = selectedGeohash == channel.geohash,
                         isFavorite = channel.geohash in bookmarks,
@@ -215,6 +216,7 @@ fun BrandRoomsSheet(
                     val level = GeohashChannelLevel.values().firstOrNull { it.precision == geohash.length } ?: GeohashChannelLevel.CITY
                     AreaRoomRow(
                         title = bookmarkNames[geohash] ?: "#$geohash",
+                        coverage = coverage(geohash.length),
                         count = counts[geohash] ?: 0,
                         isSelected = selectedGeohash == geohash,
                         isFavorite = true,
@@ -257,6 +259,7 @@ private fun MeshRoomRow(count: Int, isSelected: Boolean, onClick: () -> Unit) {
 @Composable
 private fun AreaRoomRow(
     title: String,
+    coverage: String,
     count: Int,
     isSelected: Boolean,
     isFavorite: Boolean,
@@ -270,7 +273,7 @@ private fun AreaRoomRow(
         ) {
             Column(Modifier.weight(1f)) {
                 Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(stringResource(R.string.brand_rooms_sheet_people, count), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.brand_rooms_sheet_people, coverage, count), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (isSelected) Icon(Icons.Filled.Check, contentDescription = null, tint = SheetForest)
         }
@@ -328,4 +331,26 @@ private fun levelName(level: GeohashChannelLevel): Int = when (level) {
     GeohashChannelLevel.CITY -> R.string.brand_rooms_level_city
     GeohashChannelLevel.PROVINCE -> R.string.brand_rooms_level_province
     GeohashChannelLevel.REGION -> R.string.brand_rooms_level_region
+}
+
+/** Approximate width of a geohash cell, the same table bitchat shows in its own sheet. */
+private fun coverage(precision: Int): String {
+    val meters = when (precision) {
+        2 -> 1_250_000.0
+        3 -> 156_000.0
+        4 -> 39_100.0
+        5 -> 4_890.0
+        6 -> 1_220.0
+        7 -> 153.0
+        8 -> 38.2
+        9 -> 4.77
+        10 -> 1.19
+        else -> if (precision <= 1) 5_000_000.0 else 1.19 * Math.pow(0.25, (precision - 10).toDouble())
+    }
+    val km = meters / 1000.0
+    return when {
+        km >= 100 -> "~${String.format(java.util.Locale.getDefault(), "%.0f", km)} km"
+        km >= 1 -> "~${String.format(java.util.Locale.getDefault(), "%.1f", km)} km"
+        else -> "~${String.format(java.util.Locale.getDefault(), "%.0f", meters)} m"
+    }
 }

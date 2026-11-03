@@ -62,8 +62,8 @@
 "brand.rooms.sheet.nearby" = "Near me, over the Internet";
 "brand.rooms.sheet.favorites" = "My favorites";
 "brand.rooms.sheet.more" = "More options (map, street, precise place)";
-"brand.rooms.sheet.mesh_subtitle" = "Mesh network, over Bluetooth · %lld people";
-"brand.rooms.sheet.people" = "%lld people";
+"brand.rooms.sheet.mesh_subtitle" = "Mesh network, over Bluetooth · ~10–50 m · %lld people";
+"brand.rooms.sheet.people" = "%@ · %lld people";
 "brand.rooms.sheet.area_title" = "%@ · %@";
 "brand.rooms.sheet.location_explainer" = "To talk with your neighborhood or your city, Passmot needs your approximate position, never the exact one. Messages then go over the Internet.";
 "brand.rooms.sheet.enable" = "Turn on Internet rooms";

@@ -136,6 +136,7 @@ struct BrandRoomsSheet: View {
         }()
         return roomRow(
             title: title,
+            coverage: Self.coverage(forPrecision: channel.geohash.count),
             count: peerListModel.participantCount(for: channel.geohash),
             isSelected: locationChannelsModel.isSelected(channel),
             geohash: channel.geohash,
@@ -146,6 +147,7 @@ struct BrandRoomsSheet: View {
     private func favoriteRow(_ geohash: String) -> some View {
         roomRow(
             title: locationChannelsModel.bookmarkNames[geohash] ?? "#\(geohash)",
+            coverage: Self.coverage(forPrecision: geohash.count),
             count: peerListModel.participantCount(for: geohash),
             isSelected: {
                 if case .location(let channel) = locationChannelsModel.selectedChannel { return channel.geohash == geohash }
@@ -157,7 +159,7 @@ struct BrandRoomsSheet: View {
         .onAppear { locationChannelsModel.resolveBookmarkNameIfNeeded(for: geohash) }
     }
 
-    private func roomRow(title: String, count: Int, isSelected: Bool, geohash: String, open: @escaping () -> Void) -> some View {
+    private func roomRow(title: String, coverage: String, count: Int, isSelected: Bool, geohash: String, open: @escaping () -> Void) -> some View {
         let isFavorite = locationChannelsModel.isBookmarked(geohash)
         return HStack(spacing: 12) {
             Button {
@@ -170,7 +172,7 @@ struct BrandRoomsSheet: View {
                             .font(.system(size: 16, weight: .bold))
                             .foregroundColor(textColor)
                             .lineLimit(1)
-                        Text(String.localizedStringWithFormat(String(localized: "brand.rooms.sheet.people", table: "Brand"), count))
+                        Text(String.localizedStringWithFormat(String(localized: "brand.rooms.sheet.people", table: "Brand"), coverage, count))
                             .font(.system(size: 13))
                             .foregroundColor(muted)
                     }
@@ -255,6 +257,32 @@ struct BrandRoomsSheet: View {
         Image(systemName: "checkmark")
             .font(.system(size: 15, weight: .bold))
             .foregroundColor(forest)
+    }
+
+    /// Approximate width of a geohash cell, the same table bitchat shows in its own sheet.
+    static func coverage(forPrecision length: Int) -> String {
+        let meters: Double
+        switch length {
+        case 2: meters = 1_250_000
+        case 3: meters = 156_000
+        case 4: meters = 39_100
+        case 5: meters = 4_890
+        case 6: meters = 1_220
+        case 7: meters = 153
+        case 8: meters = 38.2
+        case 9: meters = 4.77
+        case 10: meters = 1.19
+        default: meters = length <= 1 ? 5_000_000 : 1.19 * pow(0.25, Double(length - 10))
+        }
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        let km = meters / 1000
+        if km >= 1 {
+            formatter.maximumFractionDigits = km >= 100 ? 0 : 1
+            return "~\(formatter.string(from: NSNumber(value: km)) ?? "\(km)") km"
+        }
+        formatter.maximumFractionDigits = 0
+        return "~\(formatter.string(from: NSNumber(value: meters)) ?? "\(meters)") m"
     }
 
     private static func levelKey(_ level: GeohashChannelLevel) -> String {
