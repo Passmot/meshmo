@@ -57,3 +57,7 @@ Pour chaque essai, noter la version de l'OS, le modèle, la version de chaque cl
 6. Séparément : partage de l'APK installé, extension de partage iOS, conservation de l'identité après une mise à jour signée par la même clé.
 
 Internet et Nostr, fichiers, messages vocaux, messages différés et Wear OS demandent leurs propres essais.
+
+## Deux apps du réseau sur un même téléphone
+
+Constat du 2026-11-03 : avec bitchat et Passmot ouverts tous les deux sur le même iPhone, le Galaxy voit les deux identités (« marius » et « anon7396 ») derrière une seule adresse Bluetooth. Les messages iPhone vers Android passent, mais les messages privés Android vers Passmot iPhone se perdent : ils arrivent probablement dans l'app bitchat, qui partage le même service Bluetooth. Les deux apps utilisent volontairement les mêmes identifiants Bluetooth pour rester compatibles, donc Passmot ne peut pas l'éviter sans casser l'interopérabilité. Pour les essais, une seule des deux apps doit tourner par téléphone. À confirmer en coupant le Bluetooth de bitchat sur l'iPhone.
