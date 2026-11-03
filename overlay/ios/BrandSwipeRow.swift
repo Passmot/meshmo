@@ -12,17 +12,21 @@ struct BrandPaperAction: Identifiable {
 
 /// Signal-like swipe for rows inside a ScrollView, where `.swipeActions` is unavailable:
 /// dragging right reveals `leading`, dragging left reveals `trailing`. Only one row stays
-/// open at a time through `openRowID`; a tap on an open row closes it.
+/// open at a time through `openRowID`; a tap on an open row closes it. The row handles its
+/// own tap (`onTap`) instead of wrapping a Button, so a swipe never opens the conversation.
 struct BrandSwipeRow<Content: View>: View {
     let rowID: String
     @Binding var openRowID: String?
     let leading: [BrandPaperAction]
     let trailing: [BrandPaperAction]
     let background: Color
+    let onTap: () -> Void
     @ViewBuilder let content: () -> Content
 
     @State private var offset: CGFloat = 0
     @State private var dragStart: CGFloat?
+    /// Set when a horizontal drag starts; a tap arriving with the same touch is ignored.
+    @State private var lastDragEnd = Date.distantPast
 
     private let noteWidth: CGFloat = 92
     private let noteHeight: CGFloat = 66
@@ -44,18 +48,19 @@ struct BrandSwipeRow<Content: View>: View {
             .padding(.horizontal, 4)
 
             content()
+                .contentShape(Rectangle())
                 .background(background)
                 .offset(x: offset)
-                .overlay {
-                    // While open, a tap anywhere on the row closes it.
-                    if offset != 0 {
-                        Color.clear.contentShape(Rectangle()).onTapGesture { close() }.offset(x: offset)
-                    }
+                .onTapGesture {
+                    guard dragStart == nil, Date().timeIntervalSince(lastDragEnd) > 0.3 else { return }
+                    if offset != 0 { close() } else { onTap() }
                 }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { onTap() }
                 .simultaneousGesture(
-                    DragGesture(minimumDistance: 20)
+                    DragGesture(minimumDistance: 10)
                         .onChanged { value in
-                            guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                            guard dragStart != nil || abs(value.translation.width) > abs(value.translation.height) else { return }
                             let start = dragStart ?? offset
                             dragStart = start
                             offset = min(leadingWidth, max(-trailingWidth, start + value.translation.width))
@@ -63,6 +68,7 @@ struct BrandSwipeRow<Content: View>: View {
                         .onEnded { _ in
                             guard dragStart != nil else { return }
                             dragStart = nil
+                            lastDragEnd = Date()
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                                 if offset > leadingWidth / 2 {
                                     offset = leadingWidth

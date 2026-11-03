@@ -252,9 +252,9 @@ struct BrandHomeView: View {
                     action: { pendingDelete = row.peerID }
                 ),
             ],
-            background: colorScheme == .dark ? Color(red: 16/255, green: 44/255, blue: 35/255) : ivory
+            background: colorScheme == .dark ? Color(red: 16/255, green: 44/255, blue: 35/255) : ivory,
+            onTap: { onOpenChat(row.peerID) }
         ) {
-        Button { onOpenChat(row.peerID) } label: {
             HStack(spacing: 14) {
                 BrandNoteView(name: row.name, size: 48)
                 VStack(alignment: .leading, spacing: 2) {
@@ -288,9 +288,7 @@ struct BrandHomeView: View {
             .padding(.vertical, 12)
             .frame(minHeight: 72)
             .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .brandChatActions(peerID: row.peerID, hasUnread: row.unread)
+            .brandChatActions(peerID: row.peerID, hasUnread: row.unread)
         }
         .overlay(alignment: .bottom) {
             if showDivider {
