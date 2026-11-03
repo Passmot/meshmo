@@ -202,12 +202,20 @@ struct BrandInfoDrawing: View {
     private let apricot = Color(red: 243/255, green: 164/255, blue: 107/255)
     private let ivory = Color(red: 246/255, green: 243/255, blue: 236/255)
     private let rust = Color(red: 156/255, green: 79/255, blue: 29/255)
-    private let brick = Color(red: 185/255, green: 69/255, blue: 47/255)
     private let pale = Color(red: 238/255, green: 243/255, blue: 239/255)
     private let sand = Color(red: 184/255, green: 180/255, blue: 159/255)
     private let ink = Color(red: 16/255, green: 44/255, blue: 35/255)
 
+    @ViewBuilder
     var body: some View {
+        if kind == .wipe {
+            BrandInfoWipeScene()
+        } else {
+            canvas
+        }
+    }
+
+    private var canvas: some View {
         Canvas { ctx, size in
             ctx.scaleBy(x: size.width / 250, y: size.height / 120)
             ctx.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: 250, height: 120), cornerRadius: 12), with: .color(pale))
@@ -217,7 +225,7 @@ struct BrandInfoDrawing: View {
             case .sealed: sealed(&ctx)
             case .zones: zones(&ctx)
             case .favorites: favorites(&ctx)
-            case .wipe: wipe(&ctx)
+            case .wipe: break
             }
         }
         .aspectRatio(250 / 120, contentMode: .fit)
@@ -308,14 +316,93 @@ struct BrandInfoDrawing: View {
         dashed(&ctx, links, apricot)
     }
 
-    private func wipe(_ ctx: inout GraphicsContext) {
-        ctx.fill(Path(roundedRect: CGRect(x: 20, y: 26, width: 210, height: 44), cornerRadius: 8), with: .color(forest))
-        ctx.fill(Path(roundedRect: CGRect(x: 34, y: 36, width: 34, height: 24), cornerRadius: 5), with: .color(ivory))
-        for (radius, opacity) in [(20.0, 1.0), (28.0, 0.6), (36.0, 0.3)] {
-            let ring = Path(ellipseIn: CGRect(x: 51 - radius, y: 48 - radius, width: radius * 2, height: radius * 2))
-            ctx.stroke(ring, with: .color(apricot.opacity(opacity)), lineWidth: 2)
+}
+
+/// The home band in miniature, with rings around the logo: three quick taps there erase everything.
+private struct BrandInfoWipeScene: View {
+    private let forest = Color(red: 23/255, green: 75/255, blue: 60/255)
+    private let apricot = Color(red: 243/255, green: 164/255, blue: 107/255)
+    private let ivory = Color(red: 246/255, green: 243/255, blue: 236/255)
+    private let brick = Color(red: 185/255, green: 69/255, blue: 47/255)
+    private let pale = Color(red: 238/255, green: 243/255, blue: 239/255)
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: 0)
+            VStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    Image("PassmotLogoOnForest")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 34, height: 27)
+                        .background(rings)
+                    Text("brand.home.title", tableName: "Brand")
+                        .font(.system(size: 17, weight: .heavy))
+                        .foregroundColor(ivory)
+                        .lineLimit(1)
+                        .fixedSize()
+                    Spacer(minLength: 4)
+                    Image(systemName: "info.circle")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(ivory)
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 13))
+                        .foregroundColor(ivory)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .background(TopRoundedRectangle(radius: 10).fill(forest))
+                Image("passmot_bandeau_bord")
+                    .resizable(resizingMode: .tile)
+                    .frame(height: 12)
+                    .padding(.top, -1)
+            }
+            .padding(.horizontal, 12)
+
+            HStack(spacing: 6) {
+                Image(systemName: "arrow.turn.left.up")
+                    .font(.system(size: 13, weight: .bold))
+                Text("brand.info.draw.wipe", tableName: "Brand")
+                    .font(.system(size: 13, weight: .heavy))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .foregroundColor(brick)
+            .padding(.leading, 24)
+            .padding(.top, 8)
+            Spacer(minLength: 0)
         }
-        let times = Text(verbatim: "× 3").font(.system(size: 18, weight: .heavy)).foregroundColor(brick)
-        ctx.draw(times, at: CGPoint(x: 150, y: 96))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: 156)
+        .background(RoundedRectangle(cornerRadius: 12).fill(pale))
+        .accessibilityHidden(true)
+    }
+
+    /// The same rings the drawing used, centered on the logo.
+    private var rings: some View {
+        ZStack {
+            ForEach([(40.0, 1.0), (54.0, 0.6), (68.0, 0.3)], id: \.0) { size, opacity in
+                Circle()
+                    .stroke(apricot.opacity(opacity), lineWidth: 2)
+                    .frame(width: size, height: size)
+            }
+        }
+    }
+}
+
+/// A rectangle rounded at the top only, so the torn edge can hang from its bottom.
+private struct TopRoundedRectangle: Shape {
+    let radius: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + radius))
+        path.addQuadCurve(to: CGPoint(x: rect.minX + radius, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.minY))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + radius), control: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.closeSubpath()
+        return path
     }
 }

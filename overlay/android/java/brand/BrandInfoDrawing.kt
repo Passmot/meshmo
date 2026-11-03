@@ -1,6 +1,26 @@
 package com.bitchat.android.brand
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.NorthWest
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -38,6 +58,10 @@ private val DrawInk = Color(0xFF102C23)
 /** The small drawings of the info page, drawn in a 250 × 120 space and scaled to fit. */
 @Composable
 internal fun BrandInfoDrawing(kind: InfoDrawing) {
+    if (kind == InfoDrawing.Wipe) {
+        WipeScene()
+        return
+    }
     val measurer = rememberTextMeasurer()
     val labels = mapOf(
         "you" to stringResource(R.string.brand_info_draw_you),
@@ -57,7 +81,7 @@ internal fun BrandInfoDrawing(kind: InfoDrawing) {
             InfoDrawing.Sealed -> painter.sealed()
             InfoDrawing.Zones -> painter.zones(labels)
             InfoDrawing.Favorites -> painter.favorites()
-            InfoDrawing.Wipe -> painter.wipe()
+            InfoDrawing.Wipe -> Unit
         }
     }
 }
@@ -147,13 +171,58 @@ private class InfoPainter(val scope: DrawScope, val u: Float, val measurer: Text
             m(180f, 66f); q(154f, 72f, 142f, 56f)
         }, DrawApricot, 2.5f, floatArrayOf(4f, 4f))
     }
+}
 
-    fun wipe() {
-        box(20f, 26f, 210f, 44f, 8f, DrawForest)
-        box(34f, 36f, 34f, 24f, 5f, DrawIvory)
-        listOf(20f to 1f, 28f to 0.6f, 36f to 0.3f).forEach { (radius, alpha) ->
-            scope.drawCircle(DrawApricot.copy(alpha = alpha), radius * u, p(51f, 48f), style = Stroke(2f * u))
+/** The home band in miniature, with rings around the logo: three quick taps there erase everything. */
+@Composable
+private fun WipeScene() {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .height(156.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(DrawPale)
+            .padding(horizontal = 12.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(DrawForest, RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            Icon(
+                imageVector = passmotLogo(onForest = true),
+                contentDescription = null,
+                tint = Color.Unspecified,
+                modifier = Modifier
+                    .size(width = 34.dp, height = 27.dp)
+                    .drawBehind {
+                        // The same rings the drawing used, centered on the logo.
+                        listOf(20.dp to 1f, 27.dp to 0.6f, 34.dp to 0.3f).forEach { (radius, alpha) ->
+                            drawCircle(DrawApricot.copy(alpha = alpha), radius.toPx(), style = Stroke(2.dp.toPx()))
+                        }
+                    },
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.brand_home_title),
+                color = DrawIvory,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(Icons.Outlined.Info, contentDescription = null, tint = DrawIvory, modifier = Modifier.size(15.dp))
+            Spacer(Modifier.width(8.dp))
+            Icon(Icons.Filled.Settings, contentDescription = null, tint = DrawIvory, modifier = Modifier.size(15.dp))
         }
-        label("× 3", 150f, 96f, DrawBrick, size = 18f, bold = true)
+        PaperEdge(dark = false)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 12.dp, top = 6.dp)) {
+            Icon(Icons.Filled.NorthWest, contentDescription = null, tint = DrawBrick, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.brand_info_draw_wipe), color = DrawBrick, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+        }
     }
 }

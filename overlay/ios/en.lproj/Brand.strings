@@ -7,7 +7,7 @@
 "brand.name.label" = "First name or nickname";
 "brand.name.action" = "Let’s go";
 "brand.name.skip" = "Later";
-"brand.home.title" = "See you there.";
+"brand.home.title" = "Pass the word.";
 "brand.home.settings" = "Settings";
 "brand.home.conversations" = "My conversations";
 "brand.home.nobody" = "Nobody in range yet";
@@ -150,7 +150,7 @@
 "brand.info.card5" = "Far from a favorite? It still gets there";
 "brand.info.card5.body" = "When you have both marked each other as favorites, your private messages also go through the Internet.";
 "brand.info.card6" = "In one gesture, everything’s gone";
-"brand.info.card6.body" = "Three quick taps on the home logo instantly erase messages, keys and your identity.";
+"brand.info.card6.body" = "Three quick taps on the Passmot logo, at the top left of the home screen, instantly erase messages, keys and your identity.";
 "brand.info.draw.you" = "you";
 "brand.info.draw.range" = "10 to 50 m";
 "brand.info.draw.relay" = "relay";
@@ -167,8 +167,9 @@
 "brand.info.q4" = "How far do my messages go?";
 "brand.info.a4" = "10 to 50 meters directly, depending on walls and obstacles. Further when other phones relay, up to 7 times.";
 "brand.info.q5" = "What if someone takes my phone?";
-"brand.info.a5" = "Three quick taps on the home logo instantly erase messages, keys and your identity.";
+"brand.info.a5" = "Three quick taps on the Passmot logo, at the top left of the home screen, instantly erase messages, keys and your identity.";
 "brand.info.q6" = "Does Passmot talk with bitchat?";
 "brand.info.a6" = "Passmot uses the same network as bitchat. You can write to each other, in rooms and in private.";
 "brand.info.yes" = "YES";
 "brand.info.no" = "NO";
+"brand.info.draw.wipe" = "3 quick taps on the logo";

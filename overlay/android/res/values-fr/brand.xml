@@ -12,7 +12,7 @@
     <string name="brand_bluetooth_body">Android va te demander quelques autorisations : trouver les appareils proches, la position (Android l’exige pour le Bluetooth, Passmot ne l’envoie nulle part) et les notifications.</string>
     <string name="brand_bluetooth_details">Le salon public est visible par toutes les personnes à portée. Les messages privés sont chiffrés de bout en bout. Certaines fonctions avancées passent par Internet.</string>
     <string name="brand_bluetooth_action">Activer</string>
-    <string name="brand_home_title">On se retrouve.</string>
+    <string name="brand_home_title">Passe le mot.</string>
     <string name="brand_home_settings">Réglages</string>
     <string name="brand_home_conversations">Mes conversations</string>
     <string name="brand_home_nobody">Personne à portée pour l’instant</string>
@@ -210,7 +210,7 @@
     <string name="brand_info_card5">Loin d’un favori ? Il passe quand même</string>
     <string name="brand_info_card5_body">Quand vous êtes en favoris tous les deux, vos messages privés passent aussi par Internet.</string>
     <string name="brand_info_card6">En un geste, tout disparaît</string>
-    <string name="brand_info_card6_body">Trois appuis rapides sur le logo de l’accueil effacent tout de suite les messages, les clés et ton identité.</string>
+    <string name="brand_info_card6_body">Trois appuis rapides sur le logo Passmot, en haut à gauche de l’accueil, effacent tout de suite les messages, les clés et ton identité.</string>
     <string name="brand_info_draw_you">toi</string>
     <string name="brand_info_draw_range">10 à 50 m</string>
     <string name="brand_info_draw_relay">relais</string>
@@ -227,9 +227,10 @@
     <string name="brand_info_q4">Jusqu’où portent mes messages ?</string>
     <string name="brand_info_a4">De 10 à 50 mètres en direct, selon les murs et les obstacles. Plus loin quand d’autres téléphones relaient, jusqu’à 7 fois.</string>
     <string name="brand_info_q5">Et si on me prend mon téléphone ?</string>
-    <string name="brand_info_a5">Trois appuis rapides sur le logo de l’accueil effacent tout de suite les messages, les clés et ton identité.</string>
+    <string name="brand_info_a5">Trois appuis rapides sur le logo Passmot, en haut à gauche de l’accueil, effacent tout de suite les messages, les clés et ton identité.</string>
     <string name="brand_info_q6">Passmot parle avec bitchat ?</string>
     <string name="brand_info_a6">Passmot utilise le même réseau que bitchat. Vous pouvez vous écrire, dans les salons comme en privé.</string>
     <string name="brand_info_yes">OUI</string>
     <string name="brand_info_no">NON</string>
+    <string name="brand_info_draw_wipe">3 appuis rapides sur le logo</string>
 </resources>

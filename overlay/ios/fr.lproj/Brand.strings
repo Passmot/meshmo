@@ -7,7 +7,7 @@
 "brand.name.label" = "Prénom ou pseudo";
 "brand.name.action" = "C’est parti";
 "brand.name.skip" = "Plus tard";
-"brand.home.title" = "On se retrouve.";
+"brand.home.title" = "Passe le mot.";
 "brand.home.settings" = "Réglages";
 "brand.home.conversations" = "Mes conversations";
 "brand.home.nobody" = "Personne à portée pour l’instant";
@@ -150,7 +150,7 @@
 "brand.info.card5" = "Loin d’un favori ? Il passe quand même";
 "brand.info.card5.body" = "Quand vous êtes en favoris tous les deux, vos messages privés passent aussi par Internet.";
 "brand.info.card6" = "En un geste, tout disparaît";
-"brand.info.card6.body" = "Trois appuis rapides sur le logo de l’accueil effacent tout de suite les messages, les clés et ton identité.";
+"brand.info.card6.body" = "Trois appuis rapides sur le logo Passmot, en haut à gauche de l’accueil, effacent tout de suite les messages, les clés et ton identité.";
 "brand.info.draw.you" = "toi";
 "brand.info.draw.range" = "10 à 50 m";
 "brand.info.draw.relay" = "relais";
@@ -167,8 +167,9 @@
 "brand.info.q4" = "Jusqu’où portent mes messages ?";
 "brand.info.a4" = "De 10 à 50 mètres en direct, selon les murs et les obstacles. Plus loin quand d’autres téléphones relaient, jusqu’à 7 fois.";
 "brand.info.q5" = "Et si on me prend mon téléphone ?";
-"brand.info.a5" = "Trois appuis rapides sur le logo de l’accueil effacent tout de suite les messages, les clés et ton identité.";
+"brand.info.a5" = "Trois appuis rapides sur le logo Passmot, en haut à gauche de l’accueil, effacent tout de suite les messages, les clés et ton identité.";
 "brand.info.q6" = "Passmot parle avec bitchat ?";
 "brand.info.a6" = "Passmot utilise le même réseau que bitchat. Vous pouvez vous écrire, dans les salons comme en privé.";
 "brand.info.yes" = "OUI";
 "brand.info.no" = "NON";
+"brand.info.draw.wipe" = "3 appuis rapides sur le logo";
