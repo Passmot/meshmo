@@ -111,4 +111,17 @@
     <string name="brand_swipe_delete">Supprimer</string>
     <string name="brand_swipe_read">Lu</string>
     <string name="brand_swipe_unread">Non lu</string>
+    <string name="brand_rooms_section">Salons</string>
+    <string name="brand_rooms_level_block">Ma rue</string>
+    <string name="brand_rooms_level_neighborhood">Mon quartier</string>
+    <string name="brand_rooms_level_city">Ma ville</string>
+    <string name="brand_rooms_level_province">Ma région</string>
+    <string name="brand_rooms_level_region">Mon pays</string>
+    <string name="brand_rooms_preview">%1$s : %2$s</string>
+    <string name="brand_rooms_no_message">Pas encore de message</string>
+    <string name="brand_rooms_bluetooth">Bluetooth · %1$d</string>
+    <string name="brand_rooms_internet">Internet · %1$d</string>
+    <string name="brand_rooms_enable_location">Voir les salons près de moi</string>
+    <string name="brand_rooms_enable_location_hint">Utilise ta position approximative, par Internet</string>
+    <string name="brand_rooms_other_place">+ Un autre lieu (région, pays, carte)</string>
 </resources>

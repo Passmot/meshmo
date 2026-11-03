@@ -1,0 +1,12 @@
+diff --git a/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt b/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt
+index 225d566..9ea52c2 100644
+--- a/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt
++++ b/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt
+@@ -476,6 +476,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
+             com.bitchat.android.brand.BrandHome(
+                 viewModel = viewModel,
+                 onOpenRoom = { showHome = false },
++                onOpenChannels = { showHome = false; showLocationChannelsSheet = true },
+                 onOpenPrivateChat = { conversationID -> viewModel.showPrivateChatSheet(conversationID) },
+                 onWrite = { viewModel.showMeshPeerList() },
+                 onOpenSettings = { viewModel.showAppInfo() },

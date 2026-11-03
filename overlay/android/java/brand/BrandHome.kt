@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -26,10 +25,24 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import com.bitchat.android.model.BitchatMessage
+import com.bitchat.android.geohash.LocationChannelManager
+import com.bitchat.android.geohash.GeohashChannelLevel
+import com.bitchat.android.geohash.GeohashChannel
+import com.bitchat.android.geohash.GeohashBookmarksStore
+import com.bitchat.android.geohash.ChannelID
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.LocationCity
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.LaunchedEffect
@@ -70,7 +83,6 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -103,12 +115,12 @@ private val InkOnPaper = Color(0xFF102C23)
 fun BrandHome(
     viewModel: ChatViewModel,
     onOpenRoom: () -> Unit,
+    onOpenChannels: () -> Unit,
     onOpenPrivateChat: (String) -> Unit,
     onWrite: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val connectedPeers by viewModel.connectedPeers.collectAsStateWithLifecycle()
-    val peerNicknames by viewModel.peerNicknames.collectAsStateWithLifecycle()
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val scope = rememberCoroutineScope()
@@ -142,9 +154,7 @@ fun BrandHome(
         ) {
             item {
                 HomeBand(
-                    inRange = connectedPeers.map { peerNicknames[it] ?: "?" },
                     dark = dark,
-                    onOpenRoom = onOpenRoom,
                     onTripleTapLogo = { viewModel.panicClearAllData() },
                     settingsMenu = {
                         IconButton(onClick = onOpenSettings) {
@@ -225,6 +235,14 @@ fun BrandHome(
                     }
                 }
             }
+            item {
+                Rooms(
+                    viewModel = viewModel,
+                    meshCount = connectedPeers.count { it != viewModel.myPeerID },
+                    onOpenRoom = onOpenRoom,
+                    onOpenChannels = onOpenChannels,
+                )
+            }
         }
 
         ExtendedFloatingActionButton(
@@ -263,9 +281,7 @@ fun BrandHome(
 
 @Composable
 private fun HomeBand(
-    inRange: List<String>,
     dark: Boolean,
-    onOpenRoom: () -> Unit,
     onTripleTapLogo: () -> Unit,
     settingsMenu: @Composable () -> Unit,
 ) {
@@ -278,8 +294,7 @@ private fun HomeBand(
                 .fillMaxWidth()
                 .background(Forest)
                 .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -313,7 +328,6 @@ private fun HomeBand(
                 )
                 settingsMenu()
             }
-            InRangeCard(names = inRange, onClick = onOpenRoom)
         }
         // Torn paper edge under the band, repeated across the width.
         Box(
@@ -337,43 +351,183 @@ private fun HomeBand(
     }
 }
 
+/**
+ * Public rooms listed like conversations: Bluetooth around me, then the Internet rooms by
+ * area and the saved places. Opening one selects it through bitchat's own channel manager.
+ */
 @Composable
-private fun InRangeCard(names: List<String>, onClick: () -> Unit) {
-    // A compact apricot pill (mockup 4): the band's torn edge is paper enough.
-    val count = names.size
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier
-            .background(Apricot, RoundedCornerShape(24.dp))
-            .clip(RoundedCornerShape(24.dp))
-            .clickable(onClickLabel = stringResource(R.string.brand_home_open_room), onClick = onClick)
-            .heightIn(min = 44.dp)
-            .padding(start = if (count > 0) 8.dp else 16.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
-    ) {
-        if (count > 0) {
-            Box(Modifier.size(width = (28 + 16 * (minOf(count, 3) - 1)).dp, height = 30.dp)) {
-                names.take(3).forEachIndexed { index, name ->
-                    Billet(
-                        name = name,
-                        variant = index + 1,
-                        size = 28.dp,
-                        dark = false,
-                        modifier = Modifier.offset(x = (16 * index).dp),
-                    )
+private fun Rooms(
+    viewModel: ChatViewModel,
+    meshCount: Int,
+    onOpenRoom: () -> Unit,
+    onOpenChannels: () -> Unit,
+) {
+    val context = LocalContext.current
+    val locationManager = remember(context) { LocationChannelManager.getInstance(context) }
+    val bookmarksStore = remember(context) { GeohashBookmarksStore.getInstance(context) }
+    val availableChannels by locationManager.availableChannels.collectAsStateWithLifecycle()
+    val bookmarks by bookmarksStore.bookmarks.collectAsStateWithLifecycle()
+    val bookmarkNames by bookmarksStore.bookmarkNames.collectAsStateWithLifecycle()
+    val counts by viewModel.geohashParticipantCounts.collectAsStateWithLifecycle()
+    val meshMessages by viewModel.messages.collectAsStateWithLifecycle()
+    val channelMessages by viewModel.channelMessages.collectAsStateWithLifecycle()
+
+    fun lastMessage(messages: List<BitchatMessage>?) = messages?.lastOrNull { it.sender != "system" }
+
+    Column {
+        Text(
+            text = stringResource(R.string.brand_rooms_section),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier
+                .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp)
+                .semantics { heading() },
+        )
+        RoomRow(
+            icon = Icons.Filled.Bluetooth,
+            iconBackground = Forest,
+            iconTint = Apricot,
+            title = stringResource(R.string.brand_room_title),
+            last = lastMessage(meshMessages),
+            network = stringResource(R.string.brand_rooms_bluetooth, meshCount),
+            networkColor = Forest,
+            onClick = { viewModel.selectLocationChannel(ChannelID.Mesh); onOpenRoom() },
+        )
+        val listed = mutableSetOf<String>()
+        availableChannels.filter { it.level != GeohashChannelLevel.BUILDING }.forEach { channel ->
+            listed += channel.geohash
+            RoomRow(
+                icon = levelIcon(channel.level),
+                iconBackground = Apricot,
+                iconTint = InkOnPaper,
+                title = stringResource(levelTitle(channel.level)),
+                last = lastMessage(channelMessages["geo:${channel.geohash}"]),
+                network = stringResource(R.string.brand_rooms_internet, counts[channel.geohash] ?: 0),
+                networkColor = Color(0xFF9C4F1D),
+                onClick = { viewModel.selectLocationChannel(ChannelID.Location(channel)); onOpenRoom() },
+            )
+        }
+        bookmarks.filterNot { it in listed }.forEach { geohash ->
+            val level = GeohashChannelLevel.values().firstOrNull { it.precision == geohash.length } ?: GeohashChannelLevel.CITY
+            RoomRow(
+                icon = Icons.Filled.Star,
+                iconBackground = Color(0xFFEDE8DC),
+                iconTint = Color(0xFF9C4F1D),
+                title = bookmarkNames[geohash] ?: "#$geohash",
+                last = lastMessage(channelMessages["geo:$geohash"]),
+                network = stringResource(R.string.brand_rooms_internet, counts[geohash] ?: 0),
+                networkColor = Color(0xFF9C4F1D),
+                onClick = { locationManager.selectManual(GeohashChannel(level, geohash)); onOpenRoom() },
+            )
+        }
+        if (availableChannels.isEmpty()) {
+            // Internet rooms need the approximate position once.
+            RoomRow(
+                icon = Icons.Outlined.LocationOn,
+                iconBackground = Apricot,
+                iconTint = InkOnPaper,
+                title = stringResource(R.string.brand_rooms_enable_location),
+                subtitle = stringResource(R.string.brand_rooms_enable_location_hint),
+                onClick = { locationManager.enableLocationServices() },
+            )
+        }
+        // The upstream sheet keeps the region, the map and the custom places.
+        TextButton(onClick = onOpenChannels, modifier = Modifier.padding(horizontal = 8.dp)) {
+            Text(stringResource(R.string.brand_rooms_other_place), color = Color(0xFF9C4F1D), fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+private fun levelIcon(level: GeohashChannelLevel): ImageVector = when (level) {
+    GeohashChannelLevel.BUILDING, GeohashChannelLevel.BLOCK -> Icons.Outlined.Place
+    GeohashChannelLevel.NEIGHBORHOOD -> Icons.Outlined.Home
+    GeohashChannelLevel.CITY -> Icons.Outlined.LocationCity
+    GeohashChannelLevel.PROVINCE -> Icons.Outlined.Map
+    GeohashChannelLevel.REGION -> Icons.Outlined.Public
+}
+
+private fun levelTitle(level: GeohashChannelLevel): Int = when (level) {
+    GeohashChannelLevel.BUILDING, GeohashChannelLevel.BLOCK -> R.string.brand_rooms_level_block
+    GeohashChannelLevel.NEIGHBORHOOD -> R.string.brand_rooms_level_neighborhood
+    GeohashChannelLevel.CITY -> R.string.brand_rooms_level_city
+    GeohashChannelLevel.PROVINCE -> R.string.brand_rooms_level_province
+    GeohashChannelLevel.REGION -> R.string.brand_rooms_level_region
+}
+
+@Composable
+private fun RoomRow(
+    icon: ImageVector,
+    iconBackground: Color,
+    iconTint: Color,
+    title: String,
+    last: BitchatMessage? = null,
+    subtitle: String? = null,
+    network: String? = null,
+    networkColor: Color = Forest,
+    onClick: () -> Unit,
+) {
+    Column {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .heightIn(min = 72.dp)
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(44.dp).background(iconBackground, CircleShape)) {
+                Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(22.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = subtitle
+                        ?: last?.let { stringResource(R.string.brand_rooms_preview, it.sender, previewText(it)) }
+                        ?: stringResource(R.string.brand_rooms_no_message),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (last != null) {
+                    Text(text = shortTime(last.timestamp.time), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                }
+                if (network != null) {
+                    Text(text = network, color = networkColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
-        Text(
-            text = if (count == 0) stringResource(R.string.brand_home_nobody)
-            else pluralStringResource(R.plurals.brand_home_in_range, count, count),
-            color = InkOnPaper,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = Forest.copy(alpha = 0.12f),
+            modifier = Modifier.padding(start = 82.dp, end = 20.dp),
         )
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = InkOnPaper, modifier = Modifier.size(18.dp))
     }
 }
+
+/** Media messages carry a file reference as content; name the kind of message instead. */
+@Composable
+private fun previewText(message: BitchatMessage): String = when (message.type) {
+    BitchatMessageType.Audio -> stringResource(R.string.brand_preview_voice)
+    BitchatMessageType.Image -> stringResource(R.string.brand_preview_photo)
+    BitchatMessageType.File -> stringResource(R.string.brand_preview_file)
+    else -> message.content
+}
+
+private fun shortTime(time: Long): String =
+    if (android.text.format.DateUtils.isToday(time)) DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(time))
+    else DateFormat.getDateInstance(DateFormat.SHORT).format(Date(time))
 
 /** One conversation on plain paper; a thin line separates it from the next. */
 @Composable
@@ -429,8 +583,7 @@ private fun ConversationRow(
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (time > 0) {
                     Text(
-                        text = if (android.text.format.DateUtils.isToday(time)) DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(time))
-                        else DateFormat.getDateInstance(DateFormat.SHORT).format(Date(time)),
+                        text = shortTime(time),
                         color = if (unread > 0) Color(0xFF9C4F1D) else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp,
                         fontWeight = if (unread > 0) FontWeight.SemiBold else FontWeight.Normal,

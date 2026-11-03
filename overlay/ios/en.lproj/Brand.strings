@@ -53,3 +53,16 @@
 "brand.swipe.delete" = "Delete";
 "brand.swipe.read" = "Read";
 "brand.swipe.unread" = "Unread";
+"brand.rooms.section" = "Rooms";
+"brand.rooms.level.block" = "My street";
+"brand.rooms.level.neighborhood" = "My neighborhood";
+"brand.rooms.level.city" = "My city";
+"brand.rooms.level.province" = "My region";
+"brand.rooms.level.region" = "My country";
+"brand.rooms.preview" = "%@: %@";
+"brand.rooms.no_message" = "No message yet";
+"brand.rooms.bluetooth" = "Bluetooth · %lld";
+"brand.rooms.internet" = "Internet · %lld";
+"brand.rooms.enable_location" = "See the rooms near me";
+"brand.rooms.enable_location_hint" = "Uses your approximate position, over the Internet";
+"brand.rooms.other_place" = "+ Another place (region, country, map)";

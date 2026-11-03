@@ -53,3 +53,16 @@
 "brand.swipe.delete" = "Supprimer";
 "brand.swipe.read" = "Lu";
 "brand.swipe.unread" = "Non lu";
+"brand.rooms.section" = "Salons";
+"brand.rooms.level.block" = "Ma rue";
+"brand.rooms.level.neighborhood" = "Mon quartier";
+"brand.rooms.level.city" = "Ma ville";
+"brand.rooms.level.province" = "Ma région";
+"brand.rooms.level.region" = "Mon pays";
+"brand.rooms.preview" = "%@ : %@";
+"brand.rooms.no_message" = "Pas encore de message";
+"brand.rooms.bluetooth" = "Bluetooth · %lld";
+"brand.rooms.internet" = "Internet · %lld";
+"brand.rooms.enable_location" = "Voir les salons près de moi";
+"brand.rooms.enable_location_hint" = "Utilise ta position approximative, par Internet";
+"brand.rooms.other_place" = "+ Un autre lieu (région, pays, carte)";

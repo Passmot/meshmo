@@ -111,4 +111,17 @@
     <string name="brand_swipe_delete">Delete</string>
     <string name="brand_swipe_read">Read</string>
     <string name="brand_swipe_unread">Unread</string>
+    <string name="brand_rooms_section">Rooms</string>
+    <string name="brand_rooms_level_block">My street</string>
+    <string name="brand_rooms_level_neighborhood">My neighborhood</string>
+    <string name="brand_rooms_level_city">My city</string>
+    <string name="brand_rooms_level_province">My region</string>
+    <string name="brand_rooms_level_region">My country</string>
+    <string name="brand_rooms_preview">%1$s: %2$s</string>
+    <string name="brand_rooms_no_message">No message yet</string>
+    <string name="brand_rooms_bluetooth">Bluetooth · %1$d</string>
+    <string name="brand_rooms_internet">Internet · %1$d</string>
+    <string name="brand_rooms_enable_location">See the rooms near me</string>
+    <string name="brand_rooms_enable_location_hint">Uses your approximate position, over the Internet</string>
+    <string name="brand_rooms_other_place">+ Another place (region, country, map)</string>
 </resources>
