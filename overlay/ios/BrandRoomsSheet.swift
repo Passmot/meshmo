@@ -19,9 +19,9 @@ struct BrandRoomsSheet: View {
     private let apricot = Color(red: 243/255, green: 164/255, blue: 107/255)
     private let ivory = Color(red: 246/255, green: 243/255, blue: 236/255)
     private let ink = Color(red: 16/255, green: 44/255, blue: 35/255)
-    private let rust = Color(red: 156/255, green: 79/255, blue: 29/255)
-    private let muted = Color(red: 83/255, green: 99/255, blue: 87/255)
-    private let selectedFill = Color(red: 238/255, green: 243/255, blue: 239/255)
+    private let rust = BrandColor.rust
+    private let muted = BrandColor.muted
+    private let selectedFill = BrandColor.pale
 
     private static let levels: [GeohashChannelLevel] = [.neighborhood, .city, .province, .region]
 
@@ -63,7 +63,7 @@ struct BrandRoomsSheet: View {
                     // Without Tor, relays see the IP address: say it where people join.
                     Text("brand.rooms.sheet.tor_off", tableName: "Brand")
                         .font(.brand(size: 12))
-                        .foregroundColor(Color(red: 179/255, green: 38/255, blue: 30/255))
+                        .foregroundColor(BrandColor.danger)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.bottom, 4)
                 }
@@ -106,7 +106,7 @@ struct BrandRoomsSheet: View {
             .padding(.top, 24)
             .padding(.bottom, 32)
         }
-        .background((colorScheme == .dark ? ink : ivory).ignoresSafeArea())
+        .background(BrandColor.page.ignoresSafeArea())
         .presentationDetents([.medium, .large])
         .onAppear {
             if locationChannelsModel.permissionState == .authorized {
@@ -120,7 +120,7 @@ struct BrandRoomsSheet: View {
         }
     }
 
-    private var textColor: Color { colorScheme == .dark ? ivory : ink }
+    private var textColor: Color { BrandColor.text }
 
     // MARK: - Rows
 
@@ -298,7 +298,7 @@ struct BrandRoomsSheet: View {
             if let customError {
                 Text(verbatim: customError)
                     .font(.brand(size: 12))
-                    .foregroundColor(Color(red: 179/255, green: 38/255, blue: 30/255))
+                    .foregroundColor(BrandColor.danger)
             }
         }
         .padding(.vertical, 4)
@@ -368,7 +368,7 @@ struct BrandRoomsSheet: View {
     private var checkmark: some View {
         Image(systemName: "checkmark")
             .font(.brand(size: 15, weight: .bold))
-            .foregroundColor(forest)
+            .foregroundColor(BrandColor.accent)
     }
 
     /// Approximate width of a geohash cell, the same table bitchat shows in its own sheet.

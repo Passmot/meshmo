@@ -41,9 +41,9 @@ struct BrandBitchatNoticeCard: View {
     @Environment(\.scenePhase) private var scenePhase
 
     private let forest = Color(red: 23/255, green: 75/255, blue: 60/255)
-    private let ink = Color(red: 16/255, green: 44/255, blue: 35/255)
-    private let rust = Color(red: 156/255, green: 79/255, blue: 29/255)
-    private let muted = Color(red: 83/255, green: 99/255, blue: 87/255)
+    private let ink = BrandColor.text
+    private let rust = BrandColor.rust
+    private let muted = BrandColor.muted
     private let ivory = Color(red: 246/255, green: 243/255, blue: 236/255)
 
     var body: some View {
@@ -72,7 +72,7 @@ struct BrandBitchatNoticeCard: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(14)
-                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+                .background(RoundedRectangle(cornerRadius: 16).fill(BrandColor.card))
                 .overlay(RoundedRectangle(cornerRadius: 16).stroke(rust.opacity(0.35), lineWidth: 1))
                 .padding(.horizontal, 16)
                 .padding(.top, 8)

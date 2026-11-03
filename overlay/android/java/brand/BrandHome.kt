@@ -160,7 +160,7 @@ fun BrandHome(
                     text = stringResource(R.string.brand_home_conversations),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = if (dark) Apricot else MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier
                         .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 8.dp)
                         .semantics { heading() },
@@ -254,10 +254,10 @@ fun BrandHome(
 
         ExtendedFloatingActionButton(
             onClick = onWrite,
-            containerColor = Forest,
-            contentColor = Ivory,
+            containerColor = if (dark) Apricot else Forest,
+            contentColor = if (dark) InkOnPaper else Ivory,
             shape = RoundedCornerShape(28.dp),
-            icon = { Icon(Icons.Filled.Edit, contentDescription = null, tint = Apricot, modifier = Modifier.size(18.dp)) },
+            icon = { Icon(Icons.Filled.Edit, contentDescription = null, tint = if (dark) InkOnPaper else Apricot, modifier = Modifier.size(18.dp)) },
             text = { Text(stringResource(R.string.brand_home_write), fontSize = 17.sp, fontWeight = FontWeight.Bold) },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -395,7 +395,7 @@ private fun PublicRoom(
             text = stringResource(R.string.brand_rooms_section),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.ExtraBold,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = if (brandIsDark()) Apricot else MaterialTheme.colorScheme.onBackground,
             modifier = Modifier
                 .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp)
                 .semantics { heading() },
@@ -407,7 +407,7 @@ private fun PublicRoom(
             title = stringResource(R.string.brand_room_title),
             last = meshMessages.lastOrNull { it.sender != "system" },
             network = stringResource(R.string.brand_rooms_bluetooth, meshCount),
-            networkColor = Forest,
+            networkColor = if (brandIsDark()) MaterialTheme.colorScheme.primary else Forest,
             onClick = { viewModel.selectLocationChannel(ChannelID.Mesh); onOpenRoom() },
         )
         if (current != null && current.geohash !in bookmarks) {
@@ -418,7 +418,7 @@ private fun PublicRoom(
                 title = "#${current.geohash}",
                 last = lastOf(current.geohash),
                 network = stringResource(R.string.brand_rooms_internet, counts[current.geohash] ?: 0),
-                networkColor = Rust,
+                networkColor = if (brandIsDark()) Apricot else Rust,
                 onClick = onOpenRoom,
             )
         }
@@ -426,12 +426,12 @@ private fun PublicRoom(
             val level = GeohashChannelLevel.values().firstOrNull { it.precision == bookmark.length } ?: GeohashChannelLevel.CITY
             RoomRow(
                 icon = Icons.Filled.Star,
-                iconBackground = Color(0xFFEDE8DC),
+                iconBackground = if (brandIsDark()) MaterialTheme.colorScheme.surfaceVariant else Color(0xFFEDE8DC),
                 iconTint = Rust,
                 title = bookmarkNames[bookmark] ?: "#$bookmark",
                 last = lastOf(bookmark),
                 network = stringResource(R.string.brand_rooms_internet, counts[bookmark] ?: 0),
-                networkColor = Rust,
+                networkColor = if (brandIsDark()) Apricot else Rust,
                 onClick = { locationManager.selectManual(GeohashChannel(level, bookmark)); onOpenRoom() },
             )
         }
@@ -489,7 +489,7 @@ private fun RoomRow(
         }
         HorizontalDivider(
             thickness = 1.dp,
-            color = Forest.copy(alpha = 0.12f),
+            color = if (brandIsDark()) Color.White.copy(alpha = 0.1f) else Forest.copy(alpha = 0.12f),
             modifier = Modifier.padding(start = 82.dp, end = 20.dp),
         )
     }
@@ -586,7 +586,7 @@ private fun ConversationRow(
             // Starts under the name, past the note, as in the approved mockup A.
             HorizontalDivider(
                 thickness = 1.dp,
-                color = Forest.copy(alpha = 0.12f),
+                color = if (brandIsDark()) Color.White.copy(alpha = 0.1f) else Forest.copy(alpha = 0.12f),
                 modifier = Modifier.padding(start = 82.dp, end = 20.dp),
             )
         }

@@ -113,14 +113,14 @@ struct BrandHomeView: View {
 
     private var homeContent: some View {
         ZStack(alignment: .bottomTrailing) {
-            (colorScheme == .dark ? Color(red: 16/255, green: 44/255, blue: 35/255) : ivory)
+            BrandColor.page
                 .ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     BrandBitchatNoticeCard()
                     Text("brand.home.conversations", tableName: "Brand")
                         .font(.title2.weight(.heavy))
-                        .foregroundColor(colorScheme == .dark ? ivory : forest)
+                        .foregroundColor(BrandColor.title)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 8)
                         .accessibilityAddTraits(.isHeader)
@@ -144,12 +144,12 @@ struct BrandHomeView: View {
                 } icon: {
                     Image(systemName: "pencil")
                         .font(.brand(size: 18, weight: .semibold))
-                        .foregroundColor(apricot)
+                        .foregroundColor(Color.brandAdaptive(light: apricot, dark: ink))
                 }
                 .padding(.horizontal, 22)
                 .frame(minHeight: 56)
-                .foregroundColor(ivory)
-                .background(Capsule().fill(forest))
+                .foregroundColor(Color.brandAdaptive(light: ivory, dark: ink))
+                .background(Capsule().fill(Color.brandAdaptive(light: forest, dark: apricot)))
                 .shadow(color: ink.opacity(0.22), radius: 8, y: 4)
             }
             .padding(20)
@@ -239,7 +239,7 @@ struct BrandHomeView: View {
                     action: { pendingDelete = row.peerID }
                 ),
             ],
-            background: colorScheme == .dark ? Color(red: 16/255, green: 44/255, blue: 35/255) : ivory,
+            background: BrandColor.page,
             onTap: { onOpenChat(row.peerID) }
         ) {
             HStack(spacing: 14) {
@@ -248,25 +248,25 @@ struct BrandHomeView: View {
                     HStack(spacing: 4) {
                         Text(verbatim: row.name)
                             .font(.brand(size: 16, weight: row.unread ? .heavy : .semibold))
-                            .foregroundColor(colorScheme == .dark ? ivory : ink)
+                            .foregroundColor(BrandColor.text)
                             .lineLimit(1)
                         if row.isPinned {
                             Image(systemName: "pin.fill")
                                 .font(.brand(size: 11))
-                                .foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
+                                .foregroundColor(BrandColor.rust)
                                 .accessibilityLabel(Text("brand.info.symbol.pinned", tableName: "Brand"))
                         }
                     }
                     Text(verbatim: row.preview)
                         .font(.brand(size: 15))
-                        .foregroundColor(Color(red: 83/255, green: 99/255, blue: 87/255))
+                        .foregroundColor(BrandColor.muted)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 4)
                 VStack(alignment: .trailing, spacing: 6) {
                     Text(row.date, style: Calendar.current.isDateInToday(row.date) ? .time : .date)
                         .font(.brand(size: 12, weight: row.unread ? .semibold : .regular))
-                        .foregroundColor(row.unread ? Color(red: 156/255, green: 79/255, blue: 29/255) : Color(red: 111/255, green: 125/255, blue: 111/255))
+                        .foregroundColor(row.unread ? BrandColor.rust : BrandColor.faint)
                     if row.unread {
                         Circle().fill(apricot).frame(width: 12, height: 12)
                     }
@@ -281,7 +281,7 @@ struct BrandHomeView: View {
         .overlay(alignment: .bottom) {
             if showDivider {
                 // Starts under the name, past the note, as in the approved mockup A.
-                forest.opacity(0.12)
+                BrandColor.line
                     .frame(height: 1)
                     .padding(.leading, 82)
                     .padding(.trailing, 20)
@@ -303,7 +303,7 @@ struct BrandHomeView: View {
         return VStack(alignment: .leading, spacing: 0) {
             Text("brand.rooms.section", tableName: "Brand")
                 .font(.title2.weight(.heavy))
-                .foregroundColor(colorScheme == .dark ? ivory : forest)
+                .foregroundColor(BrandColor.title)
                 .padding(.horizontal, 20)
                 .padding(.top, 18)
                 .padding(.bottom, 8)
@@ -313,7 +313,7 @@ struct BrandHomeView: View {
                 title: String(localized: "brand.room.title", table: "Brand"),
                 channel: .mesh,
                 network: String.localizedStringWithFormat(String(localized: "brand.rooms.bluetooth", table: "Brand"), peerListModel.reachableMeshPeerCount),
-                networkColor: forest,
+                networkColor: BrandColor.accent,
                 open: { locationChannelsModel.select(.mesh) }
             )
             if let current, !favorites.contains(current.geohash) {
@@ -331,7 +331,7 @@ struct BrandHomeView: View {
                 divider
                 let level = GeohashChannelLevel.allCases.first { $0.precision == geohash.count } ?? .city
                 publicRoomRow(
-                    icon: roomIcon(systemName: "star.fill", background: Color(red: 237/255, green: 232/255, blue: 220/255), tint: rust),
+                    icon: roomIcon(systemName: "star.fill", background: BrandColor.field, tint: rust),
                     title: locationChannelsModel.bookmarkNames[geohash] ?? "#\(geohash)",
                     channel: .location(GeohashChannel(level: level, geohash: geohash)),
                     network: String.localizedStringWithFormat(String(localized: "brand.rooms.internet", table: "Brand"), peerListModel.participantCount(for: geohash)),
@@ -342,10 +342,10 @@ struct BrandHomeView: View {
         }
     }
 
-    private var rust: Color { Color(red: 156/255, green: 79/255, blue: 29/255) }
+    private var rust: Color { BrandColor.rust }
 
     private var divider: some View {
-        forest.opacity(0.12)
+        BrandColor.line
             .frame(height: 1)
             .padding(.leading, 82)
             .padding(.trailing, 20)
@@ -366,11 +366,11 @@ struct BrandHomeView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: title)
                         .font(.brand(size: 16, weight: .bold))
-                        .foregroundColor(colorScheme == .dark ? ivory : ink)
+                        .foregroundColor(BrandColor.text)
                         .lineLimit(1)
                     Text(verbatim: preview)
                         .font(.brand(size: 14))
-                        .foregroundColor(Color(red: 83/255, green: 99/255, blue: 87/255))
+                        .foregroundColor(BrandColor.muted)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 4)
@@ -378,7 +378,7 @@ struct BrandHomeView: View {
                     if let last {
                         Text(last.timestamp, style: Calendar.current.isDateInToday(last.timestamp) ? .time : .date)
                             .font(.brand(size: 12))
-                            .foregroundColor(Color(red: 111/255, green: 125/255, blue: 111/255))
+                            .foregroundColor(BrandColor.faint)
                     }
                     Text(verbatim: network)
                         .font(.brand(size: 11, weight: .bold))
@@ -410,7 +410,7 @@ struct BrandHomeView: View {
                 .accessibilityHidden(true)
             Text("brand.home.empty", tableName: "Brand")
                 .font(.body)
-                .foregroundColor(Color(red: 83/255, green: 99/255, blue: 87/255))
+                .foregroundColor(BrandColor.muted)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

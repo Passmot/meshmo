@@ -66,7 +66,7 @@ struct BrandInfosView: View {
                             HStack(spacing: 10) {
                                 Image(systemName: symbols[index].icon)
                                     .font(.brand(size: 14))
-                                    .foregroundColor(BrandSettingsStyle.forest)
+                                    .foregroundColor(BrandColor.accent)
                                     .frame(width: 24)
                                     .accessibilityHidden(true)
                                 Text(symbols[index].text, tableName: "Brand")
@@ -128,7 +128,7 @@ struct BrandInfosView: View {
         HStack(spacing: 6) {
             ForEach(cards.indices, id: \.self) { index in
                 Capsule()
-                    .fill(index == card ? BrandSettingsStyle.forest : Color(red: 212/255, green: 209/255, blue: 198/255))
+                    .fill(index == card ? BrandColor.accent : BrandColor.field)
                     .frame(width: index == card ? 22 : 8, height: 8)
             }
         }
@@ -182,7 +182,7 @@ struct BrandInfosView: View {
 
     /// A rubber stamp, as on a letter: OUI in forest, NON in brick.
     private func stamp(_ yes: Bool) -> some View {
-        let color = yes ? BrandSettingsStyle.forest : Color(red: 185/255, green: 69/255, blue: 47/255)
+        let color = yes ? BrandColor.accent : Color.brandAdaptive(light: Color(red: 185/255, green: 69/255, blue: 47/255), dark: Color(red: 255/255, green: 138/255, blue: 128/255))
         return Text(yes ? "brand.info.yes" : "brand.info.no", tableName: "Brand")
             .font(.brand(size: 17, weight: .black))
             .kerning(1)

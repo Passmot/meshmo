@@ -27,7 +27,10 @@ struct BrandSettingsView: View {
                             .padding(.vertical, 12)
                     }
 
-                    BrandSettingsSection("brand.settings.language.section") {
+                    BrandSettingsSection("brand.settings.appearance") {
+                        BrandAppearancePicker()
+                            .padding(14)
+                        BrandSettingsDivider()
                         languageRow
                     }
 
@@ -108,7 +111,7 @@ struct BrandSettingsView: View {
             .background(BrandSettingsStyle.page(colorScheme).ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
         }
-        .tint(BrandSettingsStyle.forest)
+        .tint(BrandColor.accent)
     }
 
     // MARK: - Rows
@@ -366,19 +369,19 @@ struct BrandAdvancedSettingsView: View {
 // MARK: - Building blocks
 
 enum BrandSettingsStyle {
-    static let forest = Color(red: 23/255, green: 75/255, blue: 60/255)
-    static let ivory = Color(red: 246/255, green: 243/255, blue: 236/255)
-    static let ink = Color(red: 16/255, green: 44/255, blue: 35/255)
-    static let rust = Color(red: 156/255, green: 79/255, blue: 29/255)
-    static let muted = Color(red: 83/255, green: 99/255, blue: 87/255)
-    static let faint = Color(red: 138/255, green: 143/255, blue: 134/255)
-    static let danger = Color(red: 179/255, green: 38/255, blue: 30/255)
+    static let forest = BrandColor.band
+    static let ivory = BrandColor.ivory
+    static let ink = BrandColor.ink
+    static let rust = BrandColor.rust
+    static let muted = BrandColor.muted
+    static let faint = BrandColor.faint
+    static let danger = BrandColor.danger
 
-    static func page(_ scheme: ColorScheme) -> Color { scheme == .dark ? ink : ivory }
-    static func card(_ scheme: ColorScheme) -> Color { scheme == .dark ? Color.white.opacity(0.06) : .white }
-    static func field(_ scheme: ColorScheme) -> Color { scheme == .dark ? Color.white.opacity(0.08) : Color(red: 237/255, green: 232/255, blue: 220/255) }
-    static func text(_ scheme: ColorScheme) -> Color { scheme == .dark ? ivory : ink }
-    static let line = forest.opacity(0.1)
+    static func page(_ scheme: ColorScheme) -> Color { scheme == .dark ? BrandColor.graphite : ivory }
+    static func card(_ scheme: ColorScheme) -> Color { scheme == .dark ? BrandColor.graphiteCard : .white }
+    static func field(_ scheme: ColorScheme) -> Color { BrandColor.field }
+    static func text(_ scheme: ColorScheme) -> Color { BrandColor.text }
+    static let line = BrandColor.line
 }
 
 /// The forest band with its torn edge, as on the home screen. It stays put; pages scroll under it.
@@ -512,7 +515,7 @@ struct BrandSettingsToggle<Extra: View>: View {
                     BrandSettingsNote(hint)
                 }
             }
-            .tint(BrandSettingsStyle.forest)
+            .tint(BrandColor.accent)
             extra
         }
         .padding(.horizontal, 14)
@@ -547,5 +550,43 @@ struct BrandSettingsLink: View {
 extension BrandSettingsToggle where Extra == EmptyView {
     init(title: LocalizedStringKey, hint: LocalizedStringKey, isOn: Binding<Bool>) {
         self.init(title: title, hint: hint, isOn: isOn) { EmptyView() }
+    }
+}
+
+/// System, light or dark, as on Android. Stored for `BrandAppearanceModifier` at the app root.
+struct BrandAppearancePicker: View {
+    @AppStorage(BrandAppearance.storageKey) private var appearance = BrandAppearance.system.rawValue
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("brand.settings.theme", tableName: "Brand")
+                .font(.brand(size: 16, weight: .bold))
+                .foregroundColor(BrandColor.text)
+            HStack(spacing: 4) {
+                ForEach(BrandAppearance.allCases, id: \.self) { option in
+                    let selected = appearance == option.rawValue
+                    Button { appearance = option.rawValue } label: {
+                        Text(label(for: option), tableName: "Brand")
+                            .font(.brand(size: 14, weight: selected ? .bold : .semibold))
+                            .foregroundColor(selected ? BrandColor.page : BrandColor.text)
+                            .frame(maxWidth: .infinity, minHeight: 36)
+                            .background(RoundedRectangle(cornerRadius: 10).fill(selected ? BrandColor.accent : Color.clear))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            .padding(4)
+            .background(RoundedRectangle(cornerRadius: 13).fill(BrandColor.field))
+        }
+    }
+
+    private func label(for option: BrandAppearance) -> LocalizedStringKey {
+        switch option {
+        case .system: return "brand.settings.theme.system"
+        case .light: return "brand.settings.theme.light"
+        case .dark: return "brand.settings.theme.dark"
+        }
     }
 }

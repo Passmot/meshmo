@@ -22,7 +22,7 @@ struct BrandGlass<S: Shape>: ViewModifier {
     private func fallback(_ content: Content) -> some View {
         content
             .background(shape.fill(.ultraThinMaterial))
-            .overlay(shape.stroke(Color.white.opacity(0.7), lineWidth: 1))
+            .overlay(shape.stroke(Color.brandAdaptive(light: Color.white.opacity(0.7), dark: Color.white.opacity(0.12)), lineWidth: 1))
             .shadow(color: Color(red: 16/255, green: 44/255, blue: 35/255).opacity(0.14), radius: 7, y: 4)
     }
 }

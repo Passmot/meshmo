@@ -85,7 +85,7 @@ struct BrandPeopleList: View {
                         .foregroundColor(palette.primary)
                         .lineLimit(1)
                     if isPinned {
-                        Image(systemName: "pin.fill").font(.brand(size: 11)).foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
+                        Image(systemName: "pin.fill").font(.brand(size: 11)).foregroundColor(BrandColor.rust)
                     }
                 }
                 HStack(spacing: 6) {
@@ -115,7 +115,7 @@ struct BrandPeopleList: View {
     private func status(_ peer: MeshPeerRow) -> (String, Color) {
         if peer.isConnected { return (String(localized: "brand.people.direct", table: "Brand"), Color(red: 46/255, green: 139/255, blue: 87/255)) }
         if peer.isReachable { return (String(localized: "brand.people.relayed", table: "Brand"), Color(red: 184/255, green: 180/255, blue: 159/255)) }
-        if peer.isMutualFavorite { return (String(localized: "brand.dm.status_internet", table: "Brand"), Color(red: 126/255, green: 63/255, blue: 209/255)) }
+        if peer.isMutualFavorite { return (String(localized: "brand.dm.status_internet", table: "Brand"), BrandColor.muted) }
         return (String(localized: "brand.dm.status_out_of_range", table: "Brand"), Color(red: 184/255, green: 180/255, blue: 159/255))
     }
 
@@ -130,7 +130,7 @@ struct BrandPeopleList: View {
                         .foregroundColor(palette.primary)
                         .lineLimit(1)
                     if peer.isFavorite {
-                        Image(systemName: "star.fill").font(.brand(size: 11)).foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
+                        Image(systemName: "star.fill").font(.brand(size: 11)).foregroundColor(BrandColor.rust)
                     }
                     if peer.isBlocked {
                         Image(systemName: "nosign").font(.brand(size: 11)).foregroundColor(.red)
@@ -148,10 +148,10 @@ struct BrandPeopleList: View {
             Button { onWrite(peer.peerID) } label: {
                 Text("brand.home.write", tableName: "Brand")
                     .font(.brand(size: 14, weight: .semibold))
-                    .foregroundColor(forest)
+                    .foregroundColor(BrandColor.accent)
                     .padding(.horizontal, 14)
                     .frame(minHeight: 36)
-                    .overlay(Capsule().stroke(forest, lineWidth: 1.5))
+                    .overlay(Capsule().stroke(BrandColor.accent, lineWidth: 1.5))
             }
             .buttonStyle(.plain)
         }

@@ -113,7 +113,7 @@ struct BrandConversationTitle: View {
                     HStack(spacing: 4) {
                         Image(systemName: "lock.fill")
                             .font(.brand(size: 10))
-                            .foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
+                            .foregroundColor(BrandColor.rust)
                         Text(status)
                             .font(.brand(size: 12))
                             .foregroundColor(palette.secondary)

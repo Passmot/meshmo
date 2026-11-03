@@ -25,27 +25,29 @@ object BrandColors {
     val Danger: Color @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.error
 }
 
+// Graphite: a neutral dark grey under the forest band, apricot for titles and own messages,
+// mint for controls (approved mockup G, 2026-11-03).
 internal val BrandDarkColorScheme = darkColorScheme(
     primary = Color(0xFF8AC6A7),
-    onPrimary = Color(0xFF102C23),
-    primaryContainer = Color(0xFF245D4B),
+    onPrimary = Color(0xFF1C1E1D),
+    primaryContainer = Color(0xFF2F4A3E),
     onPrimaryContainer = Color(0xFFD7F0E2),
     secondary = Coral,
-    onSecondary = Color(0xFF2A0A00),
-    secondaryContainer = Color(0xFF5A1F10),
+    onSecondary = Color(0xFF1C1E1D),
+    secondaryContainer = Color(0xFF4A3324),
     onSecondaryContainer = Color(0xFFFFDAD0),
     tertiary = Coral,
-    onTertiary = Color.Black,
-    background = Color(0xFF102C23),
-    onBackground = Color(0xFFF6F3EC),
-    surface = Color(0xFF17382D),
-    onSurface = Color(0xFFF6F3EC),
-    surfaceVariant = Color(0xFF214739),
-    onSurfaceVariant = Color(0xFFB3C5BA),
-    outline = Color(0xFF406351),
-    outlineVariant = Color(0xFF31513F),
-    error = Color(0xFFFF5A5F),
-    onError = Color.Black
+    onTertiary = Color(0xFF1C1E1D),
+    background = Color(0xFF1C1E1D),
+    onBackground = Color(0xFFF2F2EF),
+    surface = Color(0xFF242725),
+    onSurface = Color(0xFFF2F2EF),
+    surfaceVariant = Color(0xFF2A2D2B),
+    onSurfaceVariant = Color(0xFFA9AEAB),
+    outline = Color(0xFF4A4F4C),
+    outlineVariant = Color(0xFF3A3E3C),
+    error = Color(0xFFFF8A80),
+    onError = Color(0xFF1C1E1D)
 )
 
 internal val BrandLightColorScheme = lightColorScheme(
@@ -72,14 +74,14 @@ internal val BrandLightColorScheme = lightColorScheme(
 )
 
 internal val BrandDarkPalette = BitchatPalette(
-    inputOutline = Color(0xFF406351),
-    inputOutlineFocused = Color(0xFF6A9278),
-    inputSurface = Color(0xFF133126),
-    inputSurfaceFocused = Color(0xFF1D4032),
-    inputButton = Color(0xFF254C3B),
-    textTertiary = Color(0xFF8AA591),
+    inputOutline = Color(0xFF3A3E3C),
+    inputOutlineFocused = Color(0xFF5E6461),
+    inputSurface = Color(0xFF242725),
+    inputSurfaceFocused = Color(0xFF2A2D2B),
+    inputButton = Color(0xFF333735),
+    textTertiary = Color(0xFF7F8582),
     accentOrange = Coral,
-    accentPurple = Color(0xFFB3C5BA),
+    accentPurple = Color(0xFFA9AEAB),
     peerColors = PeerColorStyle.Dark,
 )
 
@@ -108,7 +110,12 @@ internal fun brandBubbleColors(isSelf: Boolean, scheme: ColorScheme): BrandBubbl
     val dark = scheme.background.luminance() < 0.5f
     return when {
         isSelf -> BrandBubbleColors(Coral, Coral, Color(0xFF102C23), Color(0xFF102C23), Color(0xB3102C23))
-        dark -> BrandBubbleColors(Color(0xFF1D4032), Color(0xFF31513F), scheme.onSurface, scheme.secondary, scheme.onSurfaceVariant)
+        dark -> BrandBubbleColors(Color(0xFF2A2D2B), Color(0xFF3A3E3C), scheme.onSurface, scheme.secondary, scheme.onSurfaceVariant)
         else -> BrandBubbleColors(Color.White, Color(0xFFE4E6DA), scheme.onSurface, scheme.secondary, scheme.onSurfaceVariant)
     }
 }
+
+/** True under the graphite theme. */
+@Composable
+@ReadOnlyComposable
+internal fun brandIsDark(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f

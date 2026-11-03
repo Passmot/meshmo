@@ -9,11 +9,11 @@ struct BrandMessageBubble<Content: View>: View {
 
     private var fill: Color {
         if isSelf { return Color(red: 243/255, green: 164/255, blue: 107/255) }
-        return colorScheme == .dark ? Color(red: 29/255, green: 64/255, blue: 50/255) : .white
+        return colorScheme == .dark ? BrandColor.graphiteCard : .white
     }
 
     private var border: Color {
-        colorScheme == .dark ? Color(red: 49/255, green: 81/255, blue: 63/255) : Color(red: 228/255, green: 230/255, blue: 218/255)
+        colorScheme == .dark ? Color(red: 58/255, green: 62/255, blue: 60/255) : Color(red: 228/255, green: 230/255, blue: 218/255)
     }
 
     var body: some View {

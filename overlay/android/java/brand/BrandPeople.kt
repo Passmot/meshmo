@@ -34,7 +34,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bitchat.android.R
 import com.bitchat.android.ui.ChatViewModel
 
-private val Forest = Color(0xFF174B3C)
 
 /**
  * People in range, in the Passmot style: note, name, how they are reached and a write button.
@@ -109,16 +108,16 @@ fun BrandPeopleSection(
                     Icon(
                         imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarOutline,
                         contentDescription = stringResource(if (isFavorite) R.string.cd_remove_favorite else R.string.cd_add_favorite),
-                        tint = if (isFavorite) Color(0xFF9C4F1D) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Text(
                     text = stringResource(R.string.brand_home_write),
-                    color = Forest,
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
-                        .border(1.5.dp, Forest, RoundedCornerShape(50))
+                        .border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(50))
                         .clickable { onWrite(peerID) }
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                 )

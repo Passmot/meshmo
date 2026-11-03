@@ -3,24 +3,84 @@ import SwiftUI
 import UIKit
 #endif
 
+extension Color {
+    /// One color for light mode, another for dark; SwiftUI picks per view, sheets included.
+    static func brandAdaptive(light: Color, dark: Color) -> Color {
+        #if os(iOS)
+        return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light) })
+        #else
+        return light
+        #endif
+    }
+}
+
+/// Passmot's colors by role. Dark mode is graphite (approved mockup G, 2026-11-03): a neutral
+/// dark grey under the forest band, apricot for titles and own messages, mint for controls.
+enum BrandColor {
+    static let forest = Color(red: 23/255, green: 75/255, blue: 60/255)
+    static let ivory = Color(red: 246/255, green: 243/255, blue: 236/255)
+    static let apricot = Color(red: 243/255, green: 164/255, blue: 107/255)
+    static let ink = Color(red: 16/255, green: 44/255, blue: 35/255)
+    static let mint = Color(red: 138/255, green: 198/255, blue: 167/255)
+    static let graphite = Color(red: 28/255, green: 30/255, blue: 29/255)
+    static let graphiteCard = Color(red: 42/255, green: 45/255, blue: 43/255)
+
+    /// The forest band keeps its color in both modes; everything else adapts.
+    static let band = forest
+    static let page = Color.brandAdaptive(light: ivory, dark: graphite)
+    static let card = Color.brandAdaptive(light: .white, dark: graphiteCard)
+    static let text = Color.brandAdaptive(light: ink, dark: Color(red: 242/255, green: 242/255, blue: 239/255))
+    static let title = Color.brandAdaptive(light: forest, dark: apricot)
+    static let accent = Color.brandAdaptive(light: forest, dark: mint)
+    static let rust = Color.brandAdaptive(light: Color(red: 156/255, green: 79/255, blue: 29/255), dark: apricot)
+    static let muted = Color.brandAdaptive(light: Color(red: 83/255, green: 99/255, blue: 87/255), dark: Color(red: 169/255, green: 174/255, blue: 171/255))
+    static let faint = Color.brandAdaptive(light: Color(red: 138/255, green: 143/255, blue: 134/255), dark: Color(red: 127/255, green: 133/255, blue: 130/255))
+    static let danger = Color.brandAdaptive(light: Color(red: 179/255, green: 38/255, blue: 30/255), dark: Color(red: 255/255, green: 138/255, blue: 128/255))
+    static let line = Color.brandAdaptive(light: forest.opacity(0.1), dark: Color.white.opacity(0.1))
+    static let field = Color.brandAdaptive(light: Color(red: 237/255, green: 232/255, blue: 220/255), dark: Color(red: 51/255, green: 55/255, blue: 53/255))
+    static let pale = Color.brandAdaptive(light: Color(red: 238/255, green: 243/255, blue: 239/255), dark: graphiteCard)
+}
+
+/// The appearance chosen in Passmot's settings: follow the phone, or force light or dark.
+enum BrandAppearance: String, CaseIterable {
+    case system, light, dark
+    static let storageKey = "passmot.appearance"
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
+struct BrandAppearanceModifier: ViewModifier {
+    @AppStorage(BrandAppearance.storageKey) private var appearance = BrandAppearance.system.rawValue
+
+    func body(content: Content) -> some View {
+        content.preferredColorScheme((BrandAppearance(rawValue: appearance) ?? .system).colorScheme)
+    }
+}
+
 /// Forest and apricot palette, matching the Android overlay.
 enum BrandTheme {
     // Stand-ins for the system colors upstream views use directly.
-    static let forest = Color(red: 23/255, green: 75/255, blue: 60/255)
-    static let rust = Color(red: 156/255, green: 79/255, blue: 29/255)
-    static let apricot = Color(red: 243/255, green: 164/255, blue: 107/255)
-    static let muted = Color(red: 83/255, green: 99/255, blue: 87/255)
-    static let danger = Color(red: 179/255, green: 38/255, blue: 30/255)
+    static let forest = BrandColor.accent
+    static let rust = BrandColor.rust
+    static let apricot = BrandColor.apricot
+    static let muted = BrandColor.muted
+    static let danger = BrandColor.danger
 
     static func palette(_ scheme: ColorScheme) -> ThemePalette {
         let dark = scheme == .dark
-        let accent = dark ? Color(red: 138/255, green: 198/255, blue: 167/255) : Color(red: 23/255, green: 75/255, blue: 60/255)
+        let accent = dark ? BrandColor.mint : BrandColor.forest
         return ThemePalette(
-            background: dark ? Color(red: 16/255, green: 44/255, blue: 35/255) : Color(red: 246/255, green: 243/255, blue: 236/255),
-            primary: dark ? Color(red: 246/255, green: 243/255, blue: 236/255) : Color(red: 23/255, green: 56/255, blue: 45/255),
-            secondary: dark ? Color(red: 179/255, green: 197/255, blue: 186/255) : Color(red: 83/255, green: 99/255, blue: 87/255),
+            background: dark ? BrandColor.graphite : BrandColor.ivory,
+            primary: dark ? Color(red: 242/255, green: 242/255, blue: 239/255) : Color(red: 23/255, green: 56/255, blue: 45/255),
+            secondary: dark ? Color(red: 169/255, green: 174/255, blue: 171/255) : Color(red: 83/255, green: 99/255, blue: 87/255),
             accent: accent,
-            locationAccent: dark ? Color(red: 243/255, green: 164/255, blue: 107/255) : Color(red: 156/255, green: 79/255, blue: 29/255),
+            locationAccent: dark ? BrandColor.apricot : Color(red: 156/255, green: 79/255, blue: 29/255),
             accentBlue: accent,
             alertRed: danger,
             divider: dark ? Color.white.opacity(0.12) : Color.black.opacity(0.08)

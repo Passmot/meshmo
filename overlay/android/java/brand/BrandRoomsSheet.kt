@@ -47,6 +47,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -84,8 +85,8 @@ import com.bitchat.android.net.TorPreferenceManager
 private val SheetForest = Color(0xFF174B3C)
 private val SheetApricot = Color(0xFFF3A46B)
 private val SheetInk = Color(0xFF102C23)
-private val SheetRust = Color(0xFF9C4F1D)
-private val SheetSelected = Color(0xFFEEF3EF)
+private val SheetRust: Color @Composable @ReadOnlyComposable get() = if (brandIsDark()) Color(0xFFF3A46B) else Color(0xFF9C4F1D)
+private val SheetSelected: Color @Composable @ReadOnlyComposable get() = if (brandIsDark()) Color(0xFF2A2D2B) else Color(0xFFEEF3EF)
 private val SheetStarOff = Color(0xFFB8B49F)
 
 private val NearbyLevels = listOf(
@@ -383,7 +384,7 @@ private fun TorRow() {
                 torMode = if (enabled) TorMode.ON else TorMode.OFF
                 TorPreferenceManager.set(context, torMode)
             },
-            colors = SwitchDefaults.colors(checkedTrackColor = SheetForest),
+            colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
         )
     }
 }
@@ -408,7 +409,7 @@ private fun MeshRoomRow(count: Int, isSelected: Boolean, onClick: () -> Unit) {
             Text(stringResource(R.string.brand_room_title), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
             Text(stringResource(R.string.brand_rooms_sheet_mesh_subtitle, count), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (isSelected) Icon(Icons.Filled.Check, contentDescription = null, tint = SheetForest)
+        if (isSelected) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -431,7 +432,7 @@ private fun AreaRoomRow(
                 Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(R.string.brand_rooms_sheet_people, coverage, count), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (isSelected) Icon(Icons.Filled.Check, contentDescription = null, tint = SheetForest)
+            if (isSelected) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
         IconButton(onClick = onToggleFavorite) {
             Icon(
@@ -454,7 +455,7 @@ private fun EnableInternetRooms(
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(end = 8.dp, top = 4.dp, bottom = 6.dp)) {
         Text(stringResource(R.string.brand_rooms_sheet_location_explainer), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         when {
-            waiting -> CircularProgressIndicator(color = SheetForest, modifier = Modifier.size(24.dp))
+            waiting -> CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             else -> Button(
                 onClick = if (needsSettings) onOpenSettings else onEnable,
                 colors = ButtonDefaults.buttonColors(containerColor = SheetApricot, contentColor = SheetInk),

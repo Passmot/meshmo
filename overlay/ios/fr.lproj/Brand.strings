@@ -182,3 +182,9 @@
 "brand.bitchat_notice.body" = "Les deux apps se partagent le Bluetooth. Tant que bitchat l'utilise, des messages privés pour toi peuvent arriver dans bitchat au lieu de Passmot.";
 "brand.bitchat_notice.fix_ios" = "Pour l'éviter, ouvre Réglages, puis bitchat, et coupe Bluetooth. Ou supprime l'une des deux apps.";
 "brand.bitchat_notice.ok" = "Compris";
+
+"brand.settings.appearance" = "Apparence";
+"brand.settings.theme" = "Thème";
+"brand.settings.theme.system" = "Système";
+"brand.settings.theme.light" = "Clair";
+"brand.settings.theme.dark" = "Sombre";

@@ -53,6 +53,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -98,14 +99,18 @@ import com.bitchat.android.ui.LanguagePreferenceManager
 import com.bitchat.android.ui.theme.ThemePreference
 import com.bitchat.android.ui.theme.ThemePreferenceManager
 
-private val SettingsForest = Color(0xFF174B3C)
+private val SettingsBand = Color(0xFF174B3C)
+// Accents switch to their graphite counterparts in dark mode (mockup G).
+private val SettingsForest: Color @Composable @ReadOnlyComposable get() = if (brandIsDark()) Color(0xFF8AC6A7) else SettingsBand
+private val SettingsNight = Color(0xFF1C1E1D)
+private val SettingsNightCard = Color(0xFF2A2D2B)
 private val SettingsIvory = Color(0xFFF6F3EC)
 private val SettingsInk = Color(0xFF102C23)
-private val SettingsRust = Color(0xFF9C4F1D)
-private val SettingsMuted = Color(0xFF536357)
-private val SettingsFaint = Color(0xFF8A8F86)
-private val SettingsDanger = Color(0xFFB3261E)
-private val SettingsLine = SettingsForest.copy(alpha = 0.1f)
+private val SettingsRust: Color @Composable @ReadOnlyComposable get() = if (brandIsDark()) Color(0xFFF3A46B) else Color(0xFF9C4F1D)
+private val SettingsMuted: Color @Composable @ReadOnlyComposable get() = if (brandIsDark()) Color(0xFFA9AEAB) else Color(0xFF536357)
+private val SettingsFaint: Color @Composable @ReadOnlyComposable get() = if (brandIsDark()) Color(0xFF7F8582) else Color(0xFF8A8F86)
+private val SettingsDanger: Color @Composable @ReadOnlyComposable get() = if (brandIsDark()) Color(0xFFFF8A80) else Color(0xFFB3261E)
+private val SettingsLine: Color @Composable @ReadOnlyComposable get() = if (brandIsDark()) Color.White.copy(alpha = 0.1f) else SettingsBand.copy(alpha = 0.1f)
 
 private enum class SettingsPage { Main, Advanced }
 
@@ -128,7 +133,7 @@ fun BrandSettingsSheet(
 
     BitchatBottomSheet(onDismissRequest = onDismiss) {
         BackHandler(enabled = page != SettingsPage.Main) { page = SettingsPage.Main }
-        Box(Modifier.fillMaxWidth().background(if (dark) SettingsInk else SettingsIvory)) {
+        Box(Modifier.fillMaxWidth().background(if (dark) SettingsNight else SettingsIvory)) {
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -489,12 +494,12 @@ fun BrandInfosSheet(onDismiss: () -> Unit) {
     val density = LocalDensity.current
     var bandHeight by remember { mutableStateOf(0.dp) }
     val text = if (dark) SettingsIvory else SettingsInk
-    val cardColor = if (dark) Color.White.copy(alpha = 0.06f) else Color.White
+    val cardColor = if (dark) SettingsNightCard else Color.White
     val pager = rememberPagerState(pageCount = { InfoCards.size })
     var openQuestion by remember { mutableStateOf<Int?>(null) }
 
     BitchatBottomSheet(onDismissRequest = onDismiss) {
-        Box(Modifier.fillMaxWidth().background(if (dark) SettingsInk else SettingsIvory)) {
+        Box(Modifier.fillMaxWidth().background(if (dark) SettingsNight else SettingsIvory)) {
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -684,7 +689,7 @@ private fun SettingsBand(title: String, dark: Boolean, onClose: (() -> Unit)? = 
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(SettingsForest)
+                .background(SettingsBand)
                 .padding(start = if (onBack != null) 8.dp else 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
         ) {
             if (onBack != null) {
@@ -728,7 +733,7 @@ private fun SettingsSection(title: String, dark: Boolean, content: @Composable C
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(if (dark) Color.White.copy(alpha = 0.06f) else Color.White)
+            .background(if (dark) SettingsNightCard else Color.White)
             .border(BorderStroke(1.dp, SettingsLine), RoundedCornerShape(16.dp)),
         content = content,
     )
@@ -826,7 +831,7 @@ private fun Segmented(options: List<Pair<String, Boolean>>, dark: Boolean, onSel
                 text = label,
                 fontSize = 14.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                color = if (selected) SettingsIvory else if (dark) SettingsIvory else SettingsInk,
+                color = if (selected && dark) SettingsNight else if (selected || dark) SettingsIvory else SettingsInk,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .weight(1f)
