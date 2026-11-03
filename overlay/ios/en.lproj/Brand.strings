@@ -177,3 +177,8 @@
 "brand.attach" = "Attach";
 "brand.attach.photo" = "Photo";
 "brand.attach.camera" = "Camera";
+
+"brand.bitchat_notice.title" = "bitchat is also on this phone";
+"brand.bitchat_notice.body" = "Both apps share Bluetooth. While bitchat uses it, private messages meant for you may reach bitchat instead of Passmot.";
+"brand.bitchat_notice.fix_ios" = "To avoid this, open Settings, then bitchat, and turn off Bluetooth. Or remove one of the two apps.";
+"brand.bitchat_notice.ok" = "Got it";

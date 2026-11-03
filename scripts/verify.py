@@ -89,6 +89,7 @@ def verify(platform,dest,cfg):
             assert data['AppGroupID']=='$(APP_GROUP_ID)'
             if 'CFBundleURLTypes' in data:
                 assert data['CFBundleURLTypes'][0]['CFBundleURLSchemes']==[cfg['IOS_URL_SCHEME']]
+                assert data.get('LSApplicationQueriesSchemes')==['bitchat']
         release=(dest/'Configs/Release.xcconfig').read_text()
         assert 'DEVELOPMENT_TEAM =\n' in release and 'L3N5LHJD5Y' not in release
         assert cfg['IOS_BUNDLE_ID'] in release and cfg['IOS_APP_GROUP'] in release

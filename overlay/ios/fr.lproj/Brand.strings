@@ -177,3 +177,8 @@
 "brand.attach" = "Joindre";
 "brand.attach.photo" = "Photo";
 "brand.attach.camera" = "Appareil photo";
+
+"brand.bitchat_notice.title" = "bitchat est aussi sur ce téléphone";
+"brand.bitchat_notice.body" = "Les deux apps se partagent le Bluetooth. Tant que bitchat l'utilise, des messages privés pour toi peuvent arriver dans bitchat au lieu de Passmot.";
+"brand.bitchat_notice.fix_ios" = "Pour l'éviter, ouvre Réglages, puis bitchat, et coupe Bluetooth. Ou supprime l'une des deux apps.";
+"brand.bitchat_notice.ok" = "Compris";

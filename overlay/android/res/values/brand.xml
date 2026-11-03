@@ -237,4 +237,9 @@
     <string name="brand_attach_photo">Photo</string>
     <string name="brand_attach_camera">Camera</string>
     <string name="brand_attach_file">File</string>
+    <string name="brand_bitchat_notice_title">bitchat is also on this phone</string>
+    <string name="brand_bitchat_notice_body">Both apps share Bluetooth. While bitchat uses it, private messages meant for you may reach bitchat instead of Passmot.</string>
+    <string name="brand_bitchat_notice_fix">To avoid this, turn off bitchat\'s nearby devices access in its settings, or remove one of the two apps.</string>
+    <string name="brand_bitchat_notice_open">Open bitchat settings</string>
+    <string name="brand_bitchat_notice_later">Later</string>
 </resources>

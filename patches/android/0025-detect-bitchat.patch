@@ -1,0 +1,16 @@
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 55c488d..f48ce12 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -74,6 +74,11 @@
+         android:name="${applicationId}.permission.FORCE_FINISH"
+         android:protectionLevel="signature" />
+ 
++    <!-- Passmot: lets the home warn when bitchat shares this phone's Bluetooth (brand/BrandBitchatNotice.kt). -->
++    <queries>
++        <package android:name="com.bitchat.droid" />
++    </queries>
++
+     <application
+         android:name=".BitchatApplication"
+         android:allowBackup="false"

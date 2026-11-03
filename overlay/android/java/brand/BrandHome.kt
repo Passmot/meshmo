@@ -154,6 +154,7 @@ fun BrandHome(
             contentPadding = PaddingValues(top = bandHeight, bottom = 120.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
+            item { BrandBitchatNoticeCard() }
             item {
                 Text(
                     text = stringResource(R.string.brand_home_conversations),

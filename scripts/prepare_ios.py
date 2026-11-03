@@ -43,6 +43,8 @@ def configure(root, dest, cfg, replace):
                 info[key]=brand(value,cfg['BRAND_NAME'],None)
         if 'CFBundleURLTypes' in info:
             info['CFBundleURLTypes'][0]['CFBundleURLSchemes']=[cfg['IOS_URL_SCHEME']]
+            # Lets Passmot tell that bitchat is installed on the same phone (Brand/BrandBitchatNotice.swift).
+            info['LSApplicationQueriesSchemes']=['bitchat']
         path.write_bytes(plistlib.dumps(info,sort_keys=False))
     # Catalog values only: never replace localization keys, source code, or network formats.
     for path in [dest/'bitchat/Localizable.xcstrings',dest/'bitchatShareExtension/Localization/Localizable.xcstrings']:
