@@ -233,4 +233,8 @@
     <string name="brand_info_yes">YES</string>
     <string name="brand_info_no">NO</string>
     <string name="brand_info_draw_wipe">3 quick taps on the logo</string>
+    <string name="brand_attach">Attach</string>
+    <string name="brand_attach_photo">Photo</string>
+    <string name="brand_attach_camera">Camera</string>
+    <string name="brand_attach_file">File</string>
 </resources>

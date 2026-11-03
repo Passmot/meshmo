@@ -173,3 +173,7 @@
 "brand.info.yes" = "OUI";
 "brand.info.no" = "NON";
 "brand.info.draw.wipe" = "3 appuis rapides sur le logo";
+
+"brand.attach" = "Joindre";
+"brand.attach.photo" = "Photo";
+"brand.attach.camera" = "Appareil photo";

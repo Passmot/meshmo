@@ -239,7 +239,9 @@ Phase 3 (conversations), 2026-10-31 :
 - Couleurs codées en dur ramenées à la palette (2026-11-03) : rouge vers `#B3261E`, orange vers rouille, vert vers forêt, jaune et cyan vers rouille ou gris vert, violet et bleu vers forêt ou gris vert (iOS patch `0025`, Android patch `0023`). Sur Android elles suivent le clair et le sombre (`BrandColors`). Les écrans de diagnostic, la carte des lieux et les fichiers protégés (`Services/` sur iOS) gardent les leurs.
 - Accessibilité (2026-11-03) : sur iOS, les textes de nos écrans suivent la taille de texte du téléphone (`Font.brand`), les titres du bandeau grandissent moins pour tenir sur une ligne, et les cartes Infos s'allongent avec leur texte. Sur Android, les tailles en `sp` le faisaient déjà. Les lecteurs d'écran annoncent le salon sélectionné, la langue choisie et les conversations épinglées ou masquées.
 
-Reste : zone de saisie Android avec « + », boutons pour créer un salon ou un groupe, mode sombre Android pensé pour la marque.
+- Bouton « + » (2026-11-03) : sur iPhone, il ouvre un menu Photo et Appareil photo au lieu de cacher l'appareil derrière un appui long (patch `0026`). bitchat iPhone n'envoie pas de fichiers. Sur Android, un « + » rond à gauche du champ ouvre une feuille Photo, Appareil photo, Fichier (`BrandAttach.kt`, patch `0024`) ; l'icône appareil photo quitte le champ. Créer un groupe n'a pas de bouton : bitchat Android ne gère pas encore les groupes (demande ouverte bitchat-android #751), et un groupe créé sur iPhone y serait invisible.
+
+Reste : mode sombre pensé pour la marque, sur Android et sur iPhone.
 
 ## 6. Décisions à prendre
 

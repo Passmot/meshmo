@@ -173,3 +173,7 @@
 "brand.info.yes" = "YES";
 "brand.info.no" = "NO";
 "brand.info.draw.wipe" = "3 quick taps on the logo";
+
+"brand.attach" = "Attach";
+"brand.attach.photo" = "Photo";
+"brand.attach.camera" = "Camera";

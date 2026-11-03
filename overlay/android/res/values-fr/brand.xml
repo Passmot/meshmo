@@ -233,4 +233,8 @@
     <string name="brand_info_yes">OUI</string>
     <string name="brand_info_no">NON</string>
     <string name="brand_info_draw_wipe">3 appuis rapides sur le logo</string>
+    <string name="brand_attach">Joindre</string>
+    <string name="brand_attach_photo">Photo</string>
+    <string name="brand_attach_camera">Appareil photo</string>
+    <string name="brand_attach_file">Fichier</string>
 </resources>

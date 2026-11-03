@@ -1,0 +1,58 @@
+diff --git a/app/src/main/java/com/bitchat/android/ui/InputComponents.kt b/app/src/main/java/com/bitchat/android/ui/InputComponents.kt
+index ba29d89..1e3f9ad 100644
+--- a/app/src/main/java/com/bitchat/android/ui/InputComponents.kt
++++ b/app/src/main/java/com/bitchat/android/ui/InputComponents.kt
+@@ -83,7 +83,6 @@ import com.bitchat.android.ui.theme.LocalBitchatPalette
+ import com.bitchat.android.features.voice.normalizeAmplitudeSample
+ import com.bitchat.android.features.voice.AudioWaveformExtractor
+ import com.bitchat.android.ui.media.RealtimeScrollingWaveform
+-import com.bitchat.android.ui.media.ImagePickerButton
+ import com.bitchat.android.ui.media.FilePickerButton
+ 
+ /**
+@@ -405,6 +404,14 @@ fun MessageInput(
+         modifier = modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+         verticalAlignment = Alignment.Bottom
+     ) {
++        // Passmot: photo, camera and file sit behind one "+" left of the pill (Brand/BrandAttach.kt).
++        if (showMediaButtons && !isRecording) {
++            com.bitchat.android.brand.BrandAttachButton(
++                onImageReady = { path -> onSendImageNote(selectedPrivatePeer, currentChannel, path) },
++                onFileReady = { path -> onSendFileNote(selectedPrivatePeer, currentChannel, path) },
++                modifier = Modifier.padding(end = 8.dp)
++            )
++        }
+         // MARK: - The pill. Field and action buttons are one visual object.
+         Row(
+             modifier = Modifier
+@@ -584,30 +591,6 @@ fun MessageInput(
+                 } else {
+                     Row(verticalAlignment = Alignment.CenterVertically) {
+                         if (showMediaButtons) {
+-                            // The camera steps aside while recording so the microphone is the
+-                            // only thing that can be released.
+-                            AnimatedVisibility(
+-                                visible = !isRecording,
+-                                enter = fadeIn(tween(BitchatMotion.STANDARD_MS)) +
+-                                    expandHorizontally(
+-                                        tween(BitchatMotion.STANDARD_MS, easing = FastOutSlowInEasing)
+-                                    ),
+-                                exit = fadeOut(tween(BitchatMotion.QUICK_MS)) +
+-                                    shrinkHorizontally(
+-                                        tween(BitchatMotion.QUICK_MS, easing = FastOutSlowInEasing)
+-                                    )
+-                            ) {
+-                                ImagePickerButton(
+-                                    onImageReady = { outPath ->
+-                                        onSendImageNote(
+-                                            latestSelectedPeer.value,
+-                                            latestChannel.value,
+-                                            outPath
+-                                        )
+-                                    }
+-                                )
+-                            }
+-
+                             // The slide-to-cancel target sits well clear of the record
+                             // button (camera's slot plus a gap), rests as a cancel disc,
+                             // leans toward an approaching finger and snaps red on hover.
