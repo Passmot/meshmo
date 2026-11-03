@@ -88,6 +88,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bitchat.android.R
 import com.bitchat.android.model.BitchatMessageType
@@ -133,6 +136,8 @@ fun BrandHome(
         }
     }
     var pendingDelete by remember { mutableStateOf<ConversationSummary?>(null) }
+    val density = LocalDensity.current
+    var bandHeight by remember { mutableStateOf(0.dp) }
 
     Box(
         Modifier
@@ -144,20 +149,9 @@ fun BrandHome(
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
     ) {
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 120.dp),
+            contentPadding = PaddingValues(top = bandHeight, bottom = 120.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
-            item {
-                HomeBand(
-                    dark = dark,
-                    onTripleTapLogo = { viewModel.panicClearAllData() },
-                    settingsMenu = {
-                        IconButton(onClick = onOpenSettings) {
-                            Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.brand_home_settings), tint = Ivory)
-                        }
-                    },
-                )
-            }
             item {
                 Text(
                     text = stringResource(R.string.brand_home_conversations),
@@ -237,6 +231,19 @@ fun BrandHome(
                     onOpenRoom = onOpenRoom,
                 )
             }
+        }
+
+        // The band stays put; the list scrolls under its torn edge.
+        Box(Modifier.onSizeChanged { bandHeight = with(density) { it.height.toDp() } }) {
+            HomeBand(
+                dark = dark,
+                onTripleTapLogo = { viewModel.panicClearAllData() },
+                settingsMenu = {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.brand_home_settings), tint = Ivory)
+                    }
+                },
+            )
         }
 
         ExtendedFloatingActionButton(
@@ -334,6 +341,8 @@ internal fun PaperEdge(dark: Boolean) {
         Modifier
             .fillMaxWidth()
             .height(20.dp)
+            // Overlap the band by 1 dp so no hairline shows between them.
+            .offset(y = (-1).dp)
             .drawBehind {
                 // Scale the tile to the strip height, then repeat it across the width.
                 val tileWidth = edge.width * (size.height / edge.height)

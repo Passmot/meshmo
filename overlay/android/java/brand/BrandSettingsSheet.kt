@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -52,7 +52,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -109,27 +111,30 @@ fun BrandSettingsSheet(
     var page by remember { mutableStateOf(SettingsPage.Main) }
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
+    val density = LocalDensity.current
+    var bandHeight by remember { mutableStateOf(0.dp) }
+
     BitchatBottomSheet(onDismissRequest = onDismiss) {
         BackHandler(enabled = page != SettingsPage.Main) { page = SettingsPage.Main }
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .background(if (dark) SettingsInk else SettingsIvory)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 32.dp),
-        ) {
-            when (page) {
-                SettingsPage.Main -> {
-                    SettingsBand(stringResource(R.string.brand_settings_title), dark, onClose = onDismiss)
-                    MainSettings(viewModel, dark, onDismiss, onOpen = { page = it })
+        Box(Modifier.fillMaxWidth().background(if (dark) SettingsInk else SettingsIvory)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(remember(page) { ScrollState(0) })
+                    .padding(top = bandHeight, bottom = 32.dp),
+            ) {
+                when (page) {
+                    SettingsPage.Main -> MainSettings(viewModel, dark, onDismiss, onOpen = { page = it })
+                    SettingsPage.Advanced -> AdvancedSettings(dark, onShowDebug)
+                    SettingsPage.How -> HowItWorks(dark)
                 }
-                SettingsPage.Advanced -> {
-                    SettingsBand(stringResource(R.string.brand_settings_advanced), dark, onBack = { page = SettingsPage.Main })
-                    AdvancedSettings(dark, onShowDebug)
-                }
-                SettingsPage.How -> {
-                    SettingsBand(stringResource(R.string.brand_settings_how), dark, onBack = { page = SettingsPage.Main })
-                    HowItWorks(dark)
+            }
+            // The band stays put; pages scroll under its torn edge.
+            Box(Modifier.onSizeChanged { bandHeight = with(density) { it.height.toDp() } }) {
+                when (page) {
+                    SettingsPage.Main -> SettingsBand(stringResource(R.string.brand_settings_title), dark, onClose = onDismiss)
+                    SettingsPage.Advanced -> SettingsBand(stringResource(R.string.brand_settings_advanced), dark, onBack = { page = SettingsPage.Main })
+                    SettingsPage.How -> SettingsBand(stringResource(R.string.brand_settings_how), dark, onBack = { page = SettingsPage.Main })
                 }
             }
         }

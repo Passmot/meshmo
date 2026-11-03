@@ -20,8 +20,6 @@ struct BrandSettingsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    BrandSettingsBand(title: "brand.settings.title", onClose: { dismiss() })
-
                     BrandSettingsSection("brand.settings.me") {
                         BrandNameSetting()
                             .tint(BrandSettingsStyle.rust)
@@ -113,7 +111,9 @@ struct BrandSettingsView: View {
                         .padding(.vertical, 20)
                 }
             }
-            .ignoresSafeArea(edges: .top)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                BrandSettingsBand(title: "brand.settings.title", onClose: { dismiss() })
+            }
             .background(BrandSettingsStyle.page(colorScheme).ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -225,8 +225,6 @@ struct BrandAdvancedSettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                BrandSettingsBand(title: "brand.settings.advanced", onBack: { dismiss() })
-
                 BrandSettingsSection("brand.settings.relays") {
                     relays
                 }
@@ -259,7 +257,9 @@ struct BrandAdvancedSettingsView: View {
             }
             .padding(.bottom, 32)
         }
-        .ignoresSafeArea(edges: .top)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            BrandSettingsBand(title: "brand.settings.advanced", onBack: { dismiss() })
+        }
         .background(BrandSettingsStyle.page(colorScheme).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showTopology) {
@@ -386,7 +386,6 @@ struct BrandHowItWorksView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                BrandSettingsBand(title: "brand.settings.how", onBack: { dismiss() })
                 BrandInfoContent()
                     .foregroundColor(BrandSettingsStyle.text(colorScheme))
                     .padding(.horizontal, 20)
@@ -404,7 +403,9 @@ struct BrandHowItWorksView: View {
             }
             .padding(.bottom, 32)
         }
-        .ignoresSafeArea(edges: .top)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            BrandSettingsBand(title: "brand.settings.how", onBack: { dismiss() })
+        }
         .background(BrandSettingsStyle.page(colorScheme).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
     }
@@ -428,7 +429,7 @@ enum BrandSettingsStyle {
     static let line = forest.opacity(0.1)
 }
 
-/// The forest band with its torn edge, as on the home screen.
+/// The forest band with its torn edge, as on the home screen. It stays put; pages scroll under it.
 struct BrandSettingsBand: View {
     let title: LocalizedStringKey
     var onClose: (() -> Void)?
@@ -455,11 +456,13 @@ struct BrandSettingsBand: View {
             .padding(.horizontal, 20)
             .padding(.top, 24)
             .padding(.bottom, 16)
-            .background(BrandSettingsStyle.forest)
+            .background(BrandSettingsStyle.forest.ignoresSafeArea(edges: .top))
 
             Image(colorScheme == .dark ? "passmot_bandeau_bord_dark" : "passmot_bandeau_bord")
                 .resizable(resizingMode: .tile)
                 .frame(height: 20)
+                // Overlap the band by a point so no hairline shows between them.
+                .padding(.top, -1)
                 .accessibilityHidden(true)
         }
     }

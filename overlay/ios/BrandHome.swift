@@ -98,7 +98,6 @@ struct BrandHomeView: View {
                 .ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    band
                     Text("brand.home.conversations", tableName: "Brand")
                         .font(.title2.weight(.heavy))
                         .foregroundColor(colorScheme == .dark ? ivory : forest)
@@ -116,7 +115,8 @@ struct BrandHomeView: View {
                 }
                 .padding(.bottom, 110)
             }
-            .ignoresSafeArea(edges: .top)
+            // The band stays put; the list scrolls under its torn edge.
+            .safeAreaInset(edge: .top, spacing: 0) { band }
 
             Button(action: onWrite) {
                 Label {
@@ -165,13 +165,14 @@ struct BrandHomeView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 60)
             .padding(.bottom, 14)
-            .background(forest)
+            .background(forest.ignoresSafeArea(edges: .top))
 
             Image(colorScheme == .dark ? "passmot_bandeau_bord_dark" : "passmot_bandeau_bord")
                 .resizable(resizingMode: .tile)
                 .frame(height: 20)
+                // Overlap the band by a point so no hairline shows between them.
+                .padding(.top, -1)
                 .accessibilityHidden(true)
         }
     }
