@@ -10,6 +10,8 @@ struct BrandRoomTitle: View {
     let geohash: String?
     let inRange: Int
     let onBack: () -> Void
+    /// Opens bitchat's room selector (mesh, areas, saved places), as the bitchat/ logo row does.
+    var onSelectRoom: (() -> Void)? = nil
     @ThemedPalette private var palette
 
     private var subtitle: String {
@@ -42,17 +44,30 @@ struct BrandRoomTitle: View {
             .frame(width: 36, height: 36)
             .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text(geohash.map { "#\($0)" } ?? String(localized: "brand.room.title", table: "Brand"))
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(palette.primary)
-                    .lineLimit(1)
-                    .accessibilityAddTraits(.isHeader)
-                Text(subtitle)
-                    .font(.system(size: 12))
-                    .foregroundColor(palette.secondary)
-                    .lineLimit(1)
+            Button(action: { onSelectRoom?() }) {
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 4) {
+                        Text(geohash.map { "#\($0)" } ?? String(localized: "brand.room.title", table: "Brand"))
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundColor(palette.primary)
+                            .lineLimit(1)
+                            .accessibilityAddTraits(.isHeader)
+                        if onSelectRoom != nil {
+                            Image(systemName: "chevron.down")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundColor(palette.accent)
+                        }
+                    }
+                    Text(subtitle)
+                        .font(.system(size: 12))
+                        .foregroundColor(palette.secondary)
+                        .lineLimit(1)
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .disabled(onSelectRoom == nil)
+            .accessibilityHint(Text("brand.room.select", tableName: "Brand"))
             .layoutPriority(1)
         }
     }

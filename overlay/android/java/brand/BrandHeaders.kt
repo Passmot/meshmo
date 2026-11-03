@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,6 +48,8 @@ fun BrandRoomHeader(
     viewModel: ChatViewModel,
     height: Dp,
     onBack: () -> Unit,
+    /** Opens bitchat's room selector (mesh, areas, saved places). */
+    onSelectRoom: () -> Unit,
     actions: @Composable RowScope.() -> Unit,
 ) {
     val connectedPeers by viewModel.connectedPeers.collectAsStateWithLifecycle()
@@ -70,6 +73,8 @@ fun BrandRoomHeader(
                 count == 0 -> stringResource(R.string.brand_room_subtitle_none)
                 else -> pluralStringResource(R.plurals.brand_room_subtitle, count, count)
             },
+            onClick = onSelectRoom,
+            onClickLabel = stringResource(R.string.brand_room_select),
         )
     }
 }
@@ -165,17 +170,26 @@ private fun HeaderRow(
 }
 
 @Composable
-private fun RowScope.TitleBlock(title: String, subtitle: String) {
-    Column(Modifier.weight(1f)) {
-        Text(
-            text = title,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.semantics { heading() },
-        )
+private fun RowScope.TitleBlock(title: String, subtitle: String, onClick: () -> Unit, onClickLabel: String) {
+    Column(
+        Modifier
+            .weight(1f)
+            .clickable(onClickLabel = onClickLabel, onClick = onClick),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = title,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .semantics { heading() },
+            )
+            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+        }
         Text(
             text = subtitle,
             fontSize = 12.sp,

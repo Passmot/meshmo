@@ -1,0 +1,62 @@
+diff --git a/bitchat/Views/ContentHeaderView.swift b/bitchat/Views/ContentHeaderView.swift
+index 527e343..8f5fbcd 100644
+--- a/bitchat/Views/ContentHeaderView.swift
++++ b/bitchat/Views/ContentHeaderView.swift
+@@ -182,43 +182,7 @@ struct ContentHeaderView: View {
+                     )
+                 }
+ 
+-                Button(action: { appChromeModel.isLocationChannelsSheetPresented = true }) {
+-                    let badgeText: String = {
+-                        switch locationChannelsModel.selectedChannel {
+-                        case .mesh: return "#mesh"
+-                        case .location(let channel): return "#\(channel.geohash)"
+-                        }
+-                    }()
+-                    let badgeColor: Color = {
+-                        switch locationChannelsModel.selectedChannel {
+-                        case .mesh:
+-                            return palette.secondary
+-                        case .location:
+-                            return palette.locationAccent
+-                        }
+-                    }()
+-
+-                    Group {
+-                        // Passmot: the local room shows a plain globe instead of "#mesh".
+-                        if case .mesh = locationChannelsModel.selectedChannel {
+-                            Image(systemName: "globe")
+-                        } else {
+-                            Text(badgeText)
+-                        }
+-                    }
+-                        .bitchatFont(size: 14)
+-                        .foregroundColor(badgeColor)
+-                        .lineLimit(headerLineLimit)
+-                        .fixedSize(horizontal: true, vertical: false)
+-                        .layoutPriority(2)
+-                        .padding(.horizontal, 6)
+-                        .frame(maxHeight: .infinity)
+-                        .contentShape(Rectangle())
+-                        .accessibilityLabel(
+-                            String(localized: "content.accessibility.location_channels", comment: "Accessibility label for the location channels button")
+-                        )
+-                }
+-                .buttonStyle(.plain)
++                // Passmot: the room title opens the selector, so the channel badge is gone.
+ 
+                 Button(action: {
+                     withAnimation(.easeInOut(duration: TransportConfig.uiAnimationMediumSeconds)) {
+diff --git a/bitchat/Views/MessageListView.swift b/bitchat/Views/MessageListView.swift
+index 2a4f48c..a0eff7d 100644
+--- a/bitchat/Views/MessageListView.swift
++++ b/bitchat/Views/MessageListView.swift
+@@ -253,6 +253,8 @@ struct MessageListView: View {
+                     jumpToLatestPill(proxy: proxy)
+                 }
+             }
++            // Passmot: dragging the messages down closes the keyboard.
++            .scrollDismissesKeyboard(.interactively)
+             .onOpenURL(perform: handleOpenURL)
+             .onTapGesture(count: 3) {
+                 showClearConfirmation = true

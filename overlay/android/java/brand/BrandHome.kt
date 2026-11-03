@@ -28,20 +28,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
-import com.bitchat.android.model.BitchatMessage
 import com.bitchat.android.geohash.LocationChannelManager
 import com.bitchat.android.geohash.GeohashChannelLevel
 import com.bitchat.android.geohash.GeohashChannel
 import com.bitchat.android.geohash.GeohashBookmarksStore
+import androidx.compose.material.icons.filled.Star
+import com.bitchat.android.model.BitchatMessage
 import com.bitchat.android.geohash.ChannelID
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.LocationCity
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.toArgb
@@ -115,7 +110,6 @@ private val InkOnPaper = Color(0xFF102C23)
 fun BrandHome(
     viewModel: ChatViewModel,
     onOpenRoom: () -> Unit,
-    onOpenChannels: () -> Unit,
     onOpenPrivateChat: (String) -> Unit,
     onWrite: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -236,11 +230,10 @@ fun BrandHome(
                 }
             }
             item {
-                Rooms(
+                PublicRoom(
                     viewModel = viewModel,
                     meshCount = connectedPeers.count { it != viewModel.myPeerID },
                     onOpenRoom = onOpenRoom,
-                    onOpenChannels = onOpenChannels,
                 )
             }
         }
@@ -352,27 +345,27 @@ private fun HomeBand(
 }
 
 /**
- * Public rooms listed like conversations: Bluetooth around me, then the Internet rooms by
- * area and the saved places. Opening one selects it through bitchat's own channel manager.
+ * The public room, listed like a conversation: around me over Bluetooth, or the Internet
+ * area chosen in the room's own selector (bitchat's location sheet). bitchat's bookmarks
+ * follow as favorites.
  */
 @Composable
-private fun Rooms(
+private fun PublicRoom(
     viewModel: ChatViewModel,
     meshCount: Int,
     onOpenRoom: () -> Unit,
-    onOpenChannels: () -> Unit,
 ) {
     val context = LocalContext.current
     val locationManager = remember(context) { LocationChannelManager.getInstance(context) }
     val bookmarksStore = remember(context) { GeohashBookmarksStore.getInstance(context) }
-    val availableChannels by locationManager.availableChannels.collectAsStateWithLifecycle()
     val bookmarks by bookmarksStore.bookmarks.collectAsStateWithLifecycle()
     val bookmarkNames by bookmarksStore.bookmarkNames.collectAsStateWithLifecycle()
+    val selected by viewModel.selectedLocationChannel.collectAsStateWithLifecycle()
     val counts by viewModel.geohashParticipantCounts.collectAsStateWithLifecycle()
     val meshMessages by viewModel.messages.collectAsStateWithLifecycle()
     val channelMessages by viewModel.channelMessages.collectAsStateWithLifecycle()
-
-    fun lastMessage(messages: List<BitchatMessage>?) = messages?.lastOrNull { it.sender != "system" }
+    val geohash = (selected as? ChannelID.Location)?.channel?.geohash
+    val messages = if (geohash == null) meshMessages else channelMessages["geo:$geohash"]
 
     Column {
         Text(
@@ -384,76 +377,43 @@ private fun Rooms(
                 .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp)
                 .semantics { heading() },
         )
-        RoomRow(
-            icon = Icons.Filled.Bluetooth,
-            iconBackground = Forest,
-            iconTint = Apricot,
-            title = stringResource(R.string.brand_room_title),
-            last = lastMessage(meshMessages),
-            network = stringResource(R.string.brand_rooms_bluetooth, meshCount),
-            networkColor = Forest,
-            onClick = { viewModel.selectLocationChannel(ChannelID.Mesh); onOpenRoom() },
-        )
-        val listed = mutableSetOf<String>()
-        // Neighborhood and city only: street, region and country stay behind "another place".
-        availableChannels.filter { it.level == GeohashChannelLevel.NEIGHBORHOOD || it.level == GeohashChannelLevel.CITY }.forEach { channel ->
-            listed += channel.geohash
+        if (geohash == null) {
             RoomRow(
-                icon = levelIcon(channel.level),
+                icon = Icons.Filled.Bluetooth,
+                iconBackground = Forest,
+                iconTint = Apricot,
+                title = stringResource(R.string.brand_room_title),
+                last = messages?.lastOrNull { it.sender != "system" },
+                network = stringResource(R.string.brand_rooms_bluetooth, meshCount),
+                networkColor = Forest,
+                onClick = onOpenRoom,
+            )
+        } else {
+            RoomRow(
+                icon = Icons.Outlined.Public,
                 iconBackground = Apricot,
                 iconTint = InkOnPaper,
-                title = stringResource(levelTitle(channel.level)),
-                last = lastMessage(channelMessages["geo:${channel.geohash}"]),
-                network = stringResource(R.string.brand_rooms_internet, counts[channel.geohash] ?: 0),
+                title = "#$geohash",
+                last = messages?.lastOrNull { it.sender != "system" },
+                network = stringResource(R.string.brand_rooms_internet, counts[geohash] ?: 0),
                 networkColor = Color(0xFF9C4F1D),
-                onClick = { viewModel.selectLocationChannel(ChannelID.Location(channel)); onOpenRoom() },
+                onClick = onOpenRoom,
             )
         }
-        bookmarks.filterNot { it in listed }.forEach { geohash ->
-            val level = GeohashChannelLevel.values().firstOrNull { it.precision == geohash.length } ?: GeohashChannelLevel.CITY
+        bookmarks.filter { it != geohash }.forEach { bookmark ->
+            val level = GeohashChannelLevel.values().firstOrNull { it.precision == bookmark.length } ?: GeohashChannelLevel.CITY
             RoomRow(
                 icon = Icons.Filled.Star,
                 iconBackground = Color(0xFFEDE8DC),
                 iconTint = Color(0xFF9C4F1D),
-                title = bookmarkNames[geohash] ?: "#$geohash",
-                last = lastMessage(channelMessages["geo:$geohash"]),
-                network = stringResource(R.string.brand_rooms_internet, counts[geohash] ?: 0),
+                title = bookmarkNames[bookmark] ?: "#$bookmark",
+                last = channelMessages["geo:$bookmark"]?.lastOrNull { it.sender != "system" },
+                network = stringResource(R.string.brand_rooms_internet, counts[bookmark] ?: 0),
                 networkColor = Color(0xFF9C4F1D),
-                onClick = { locationManager.selectManual(GeohashChannel(level, geohash)); onOpenRoom() },
+                onClick = { locationManager.selectManual(GeohashChannel(level, bookmark)); onOpenRoom() },
             )
-        }
-        if (availableChannels.isEmpty()) {
-            // Internet rooms need the approximate position once.
-            RoomRow(
-                icon = Icons.Outlined.LocationOn,
-                iconBackground = Apricot,
-                iconTint = InkOnPaper,
-                title = stringResource(R.string.brand_rooms_enable_location),
-                subtitle = stringResource(R.string.brand_rooms_enable_location_hint),
-                onClick = { locationManager.enableLocationServices() },
-            )
-        }
-        // The upstream sheet keeps the region, the map and the custom places.
-        TextButton(onClick = onOpenChannels, modifier = Modifier.padding(horizontal = 8.dp)) {
-            Text(stringResource(R.string.brand_rooms_other_place), color = Color(0xFF9C4F1D), fontWeight = FontWeight.Bold)
         }
     }
-}
-
-private fun levelIcon(level: GeohashChannelLevel): ImageVector = when (level) {
-    GeohashChannelLevel.BUILDING, GeohashChannelLevel.BLOCK -> Icons.Outlined.Place
-    GeohashChannelLevel.NEIGHBORHOOD -> Icons.Outlined.Home
-    GeohashChannelLevel.CITY -> Icons.Outlined.LocationCity
-    GeohashChannelLevel.PROVINCE -> Icons.Outlined.Map
-    GeohashChannelLevel.REGION -> Icons.Outlined.Public
-}
-
-private fun levelTitle(level: GeohashChannelLevel): Int = when (level) {
-    GeohashChannelLevel.BUILDING, GeohashChannelLevel.BLOCK -> R.string.brand_rooms_level_block
-    GeohashChannelLevel.NEIGHBORHOOD -> R.string.brand_rooms_level_neighborhood
-    GeohashChannelLevel.CITY -> R.string.brand_rooms_level_city
-    GeohashChannelLevel.PROVINCE -> R.string.brand_rooms_level_province
-    GeohashChannelLevel.REGION -> R.string.brand_rooms_level_region
 }
 
 @Composable
@@ -462,9 +422,8 @@ private fun RoomRow(
     iconBackground: Color,
     iconTint: Color,
     title: String,
-    last: BitchatMessage? = null,
-    subtitle: String? = null,
-    network: String? = null,
+    last: BitchatMessage?,
+    network: String,
     networkColor: Color = Forest,
     onClick: () -> Unit,
 ) {
@@ -491,8 +450,7 @@ private fun RoomRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = subtitle
-                        ?: last?.let { stringResource(R.string.brand_rooms_preview, it.sender, previewText(it)) }
+                    text = last?.let { stringResource(R.string.brand_rooms_preview, it.sender, previewText(it)) }
                         ?: stringResource(R.string.brand_rooms_no_message),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp,
@@ -504,9 +462,7 @@ private fun RoomRow(
                 if (last != null) {
                     Text(text = shortTime(last.timestamp.time), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
-                if (network != null) {
-                    Text(text = network, color = networkColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                }
+                Text(text = network, color = networkColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
         }
         HorizontalDivider(

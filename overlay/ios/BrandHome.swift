@@ -259,61 +259,24 @@ struct BrandHomeView: View {
         }
     }
 
-    // MARK: - Rooms
+    // MARK: - Public room
 
-    /// A public room listed like a conversation: Bluetooth around me, then the Internet
-    /// rooms by area and the saved places (Brand mockup "Salons sous les conversations").
-    private struct RoomRow: Identifiable {
-        enum Kind {
-            case mesh, nearby(GeohashChannelLevel), bookmark
-            var isMesh: Bool {
-                if case .mesh = self { return true }
-                return false
-            }
-        }
-        let id: String
-        let kind: Kind
-        let channel: ChannelID
-        let title: String
-        let count: Int
-        let open: () -> Void
-    }
-
-    private var roomRows: [RoomRow] {
-        var rows = [
-            RoomRow(id: "mesh", kind: .mesh, channel: .mesh, title: String(localized: "brand.room.title", table: "Brand"),
-                    count: peerListModel.reachableMeshPeerCount, open: { locationChannelsModel.select(.mesh) }),
-        ]
-        var listed = Set<String>()
-        // Neighborhood and city only: street, region and country stay behind "another place".
-        for channel in locationChannelsModel.availableChannels where channel.level == .neighborhood || channel.level == .city {
-            listed.insert(channel.geohash)
-            rows.append(RoomRow(id: "nearby-\(channel.geohash)", kind: .nearby(channel.level), channel: .location(channel),
-                                title: Self.levelTitle(channel.level), count: peerListModel.participantCount(for: channel.geohash),
-                                open: { locationChannelsModel.select(.location(channel)) }))
-        }
-        for geohash in locationChannelsModel.bookmarks where !listed.contains(geohash) {
-            let level = GeohashChannelLevel.allCases.first { $0.precision == geohash.count } ?? .city
-            let title = locationChannelsModel.bookmarkNames[geohash] ?? "#\(geohash)"
-            rows.append(RoomRow(id: "bookmark-\(geohash)", kind: .bookmark, channel: .location(GeohashChannel(level: level, geohash: geohash)),
-                                title: title, count: peerListModel.participantCount(for: geohash),
-                                open: { locationChannelsModel.openLocationChannel(for: geohash) }))
-        }
-        return rows
-    }
-
-    private static func levelTitle(_ level: GeohashChannelLevel) -> String {
-        switch level {
-        case .building, .block: return String(localized: "brand.rooms.level.block", table: "Brand")
-        case .neighborhood: return String(localized: "brand.rooms.level.neighborhood", table: "Brand")
-        case .city: return String(localized: "brand.rooms.level.city", table: "Brand")
-        case .province: return String(localized: "brand.rooms.level.province", table: "Brand")
-        case .region: return String(localized: "brand.rooms.level.region", table: "Brand")
-        }
-    }
-
+    /// The public room, listed like a conversation: around me over Bluetooth, or the Internet
+    /// area chosen in the room's own selector (bitchat's location sheet). bitchat's bookmarks
+    /// follow as favorites.
     private var rooms: some View {
-        let rows = roomRows
+        let channel = locationChannelsModel.selectedChannel
+        let geohash: String? = {
+            if case .location(let area) = channel { return area.geohash }
+            return nil
+        }()
+        let last = peerListModel.brandPublicMessages(for: channel).last { $0.sender != "system" }
+        let preview = last.map { String.localizedStringWithFormat(String(localized: "brand.rooms.preview", table: "Brand"), $0.sender, self.preview(of: $0)) }
+            ?? String(localized: "brand.rooms.no_message", table: "Brand")
+        let count = geohash.map { peerListModel.participantCount(for: $0) } ?? peerListModel.reachableMeshPeerCount
+        let network = geohash == nil
+            ? String.localizedStringWithFormat(String(localized: "brand.rooms.bluetooth", table: "Brand"), count)
+            : String.localizedStringWithFormat(String(localized: "brand.rooms.internet", table: "Brand"), count)
         return VStack(alignment: .leading, spacing: 0) {
             Text("brand.rooms.section", tableName: "Brand")
                 .font(.title2.weight(.heavy))
@@ -322,47 +285,45 @@ struct BrandHomeView: View {
                 .padding(.top, 18)
                 .padding(.bottom, 8)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(rows) { room in
-                roomRow(room)
-                divider
-            }
-            if locationChannelsModel.availableChannels.isEmpty {
-                // Internet rooms need the approximate position once.
-                Button {
-                    locationChannelsModel.enableAndRefresh()
-                } label: {
-                    HStack(spacing: 12) {
-                        roomIcon(systemName: "location", background: apricot, tint: ink)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("brand.rooms.enable_location", tableName: "Brand")
-                                .font(.system(size: 16, weight: .bold))
-                                .foregroundColor(colorScheme == .dark ? ivory : ink)
-                            Text("brand.rooms.enable_location_hint", tableName: "Brand")
-                                .font(.system(size: 14))
-                                .foregroundColor(Color(red: 83/255, green: 99/255, blue: 87/255))
-                        }
-                        Spacer(minLength: 4)
+            Button(action: onOpenRoom) {
+                HStack(spacing: 12) {
+                    if geohash == nil {
+                        roomIcon(systemName: "dot.radiowaves.left.and.right", background: forest, tint: apricot)
+                    } else {
+                        roomIcon(systemName: "globe", background: apricot, tint: ink)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 12)
-                    .frame(minHeight: 72)
-                    .contentShape(Rectangle())
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: geohash.map { "#\($0)" } ?? String(localized: "brand.room.title", table: "Brand"))
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundColor(colorScheme == .dark ? ivory : ink)
+                            .lineLimit(1)
+                        Text(verbatim: preview)
+                            .font(.system(size: 14))
+                            .foregroundColor(Color(red: 83/255, green: 99/255, blue: 87/255))
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 4)
+                    VStack(alignment: .trailing, spacing: 4) {
+                        if let last {
+                            Text(last.timestamp, style: Calendar.current.isDateInToday(last.timestamp) ? .time : .date)
+                                .font(.system(size: 12))
+                                .foregroundColor(Color(red: 111/255, green: 125/255, blue: 111/255))
+                        }
+                        Text(verbatim: network)
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(geohash == nil ? forest : Color(red: 156/255, green: 79/255, blue: 29/255))
+                    }
                 }
-                .buttonStyle(.plain)
-                divider
-            }
-            Button {
-                // The upstream sheet keeps the region, the map and the custom places.
-                onOpenRoom()
-                appChromeModel.isLocationChannelsSheetPresented = true
-            } label: {
-                Text("brand.rooms.other_place", tableName: "Brand")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
-                    .padding(.horizontal, 20)
-                    .frame(minHeight: 44)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .frame(minHeight: 72)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            ForEach(locationChannelsModel.bookmarks.filter { $0 != geohash }, id: \.self) { bookmark in
+                divider
+                favoriteRow(bookmark)
+            }
         }
     }
 
@@ -373,27 +334,21 @@ struct BrandHomeView: View {
             .padding(.trailing, 20)
     }
 
-    private func roomRow(_ room: RoomRow) -> some View {
-        let last = peerListModel.brandPublicMessages(for: room.channel).last { $0.sender != "system" }
+    /// A bookmarked Internet area; opening it goes through bitchat's own selection.
+    private func favoriteRow(_ geohash: String) -> some View {
+        let level = GeohashChannelLevel.allCases.first { $0.precision == geohash.count } ?? .city
+        let last = peerListModel.brandPublicMessages(for: .location(GeohashChannel(level: level, geohash: geohash))).last { $0.sender != "system" }
         let preview = last.map { String.localizedStringWithFormat(String(localized: "brand.rooms.preview", table: "Brand"), $0.sender, self.preview(of: $0)) }
             ?? String(localized: "brand.rooms.no_message", table: "Brand")
-        let network: String
-        switch room.kind {
-        case .mesh: network = String.localizedStringWithFormat(String(localized: "brand.rooms.bluetooth", table: "Brand"), room.count)
-        default: network = String.localizedStringWithFormat(String(localized: "brand.rooms.internet", table: "Brand"), room.count)
-        }
+        let network = String.localizedStringWithFormat(String(localized: "brand.rooms.internet", table: "Brand"), peerListModel.participantCount(for: geohash))
         return Button {
-            room.open()
+            locationChannelsModel.openLocationChannel(for: geohash)
             onOpenRoom()
         } label: {
             HStack(spacing: 12) {
-                switch room.kind {
-                case .mesh: roomIcon(systemName: "dot.radiowaves.left.and.right", background: forest, tint: apricot)
-                case .nearby(let level): roomIcon(systemName: Self.levelSymbol(level), background: apricot, tint: ink)
-                case .bookmark: roomIcon(systemName: "star.fill", background: Color(red: 237/255, green: 232/255, blue: 220/255), tint: Color(red: 156/255, green: 79/255, blue: 29/255))
-                }
+                roomIcon(systemName: "star.fill", background: Color(red: 237/255, green: 232/255, blue: 220/255), tint: Color(red: 156/255, green: 79/255, blue: 29/255))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: room.title)
+                    Text(verbatim: locationChannelsModel.bookmarkNames[geohash] ?? "#\(geohash)")
                         .font(.system(size: 16, weight: .bold))
                         .foregroundColor(colorScheme == .dark ? ivory : ink)
                         .lineLimit(1)
@@ -411,7 +366,7 @@ struct BrandHomeView: View {
                     }
                     Text(verbatim: network)
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(room.kind.isMesh ? forest : Color(red: 156/255, green: 79/255, blue: 29/255))
+                        .foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
                 }
             }
             .padding(.horizontal, 20)
@@ -428,16 +383,6 @@ struct BrandHomeView: View {
             .foregroundColor(tint)
             .frame(width: 44, height: 44)
             .background(Circle().fill(background))
-    }
-
-    private static func levelSymbol(_ level: GeohashChannelLevel) -> String {
-        switch level {
-        case .building, .block: return "mappin.and.ellipse"
-        case .neighborhood: return "house"
-        case .city: return "building.2"
-        case .province: return "map"
-        case .region: return "globe.europe.africa"
-        }
     }
 
     private var empty: some View {
