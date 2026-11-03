@@ -6,6 +6,24 @@ import SwiftUI
 final class BrandHomeState: ObservableObject {
     static let shared = BrandHomeState()
     @Published var isPresented = true
+    /// How far the room sits to the right while home slides away, from 1 (shifted) to 0.
+    @Published var roomShift: CGFloat = 0
+
+    /// Home slides away to the left while the room comes in from the right, as a page turns.
+    func openRoom() {
+        roomShift = 1
+        DispatchQueue.main.async {
+            withAnimation(.easeInOut(duration: 0.3)) {
+                self.isPresented = false
+                self.roomShift = 0
+            }
+        }
+    }
+
+    /// Home slides back in from the left, over the room.
+    func returnHome() {
+        withAnimation(.easeInOut(duration: 0.3)) { isPresented = true }
+    }
 }
 
 /// Passmot home: who is in range and the private conversations, drawn over the public room.
