@@ -1,0 +1,159 @@
+package com.bitchat.android.brand
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
+import com.bitchat.android.R
+
+internal enum class InfoDrawing { Bluetooth, Relays, Sealed, Zones, Favorites, Wipe }
+
+private val DrawForest = Color(0xFF174B3C)
+private val DrawApricot = Color(0xFFF3A46B)
+private val DrawIvory = Color(0xFFF6F3EC)
+private val DrawRust = Color(0xFF9C4F1D)
+private val DrawBrick = Color(0xFFB9452F)
+private val DrawPale = Color(0xFFEEF3EF)
+private val DrawSand = Color(0xFFB8B49F)
+private val DrawInk = Color(0xFF102C23)
+
+/** The small drawings of the info page, drawn in a 250 × 120 space and scaled to fit. */
+@Composable
+internal fun BrandInfoDrawing(kind: InfoDrawing) {
+    val measurer = rememberTextMeasurer()
+    val labels = mapOf(
+        "you" to stringResource(R.string.brand_info_draw_you),
+        "range" to stringResource(R.string.brand_info_draw_range),
+        "relay" to stringResource(R.string.brand_info_draw_relay),
+        "region" to stringResource(R.string.brand_info_draw_region),
+        "city" to stringResource(R.string.brand_info_draw_city),
+        "neighborhood" to stringResource(R.string.brand_info_draw_neighborhood),
+    )
+    Canvas(Modifier.fillMaxWidth().aspectRatio(250f / 120f)) {
+        val unit = size.width / 250f
+        val painter = InfoPainter(this, unit, measurer)
+        painter.box(0f, 0f, 250f, 120f, 12f, DrawPale)
+        when (kind) {
+            InfoDrawing.Bluetooth -> painter.bluetooth()
+            InfoDrawing.Relays -> painter.relays(labels)
+            InfoDrawing.Sealed -> painter.sealed()
+            InfoDrawing.Zones -> painter.zones(labels)
+            InfoDrawing.Favorites -> painter.favorites()
+            InfoDrawing.Wipe -> painter.wipe()
+        }
+    }
+}
+
+/** Draws in drawing units, so the shapes read like the mockup's coordinates. */
+private class InfoPainter(val scope: DrawScope, val u: Float, val measurer: TextMeasurer) {
+    fun p(x: Float, y: Float) = Offset(x * u, y * u)
+
+    fun box(x: Float, y: Float, w: Float, h: Float, r: Float, color: Color) =
+        scope.drawRoundRect(color, p(x, y), Size(w * u, h * u), CornerRadius(r * u))
+
+    fun phone(x: Float, y: Float, w: Float = 26f, h: Float = 44f) = box(x, y, w, h, w * 0.23f, DrawForest)
+
+    fun stroke(path: Path, color: Color, width: Float, dash: FloatArray? = null) = scope.drawPath(
+        path,
+        color,
+        style = Stroke(width * u, cap = StrokeCap.Round, pathEffect = dash?.let { PathEffect.dashPathEffect(FloatArray(it.size) { i -> it[i] * u }) }),
+    )
+
+    fun path(build: Path.() -> Unit) = Path().apply(build)
+    fun Path.m(x: Float, y: Float) = moveTo(x * u, y * u)
+    fun Path.l(x: Float, y: Float) = lineTo(x * u, y * u)
+    fun Path.q(cx: Float, cy: Float, x: Float, y: Float) = quadraticTo(cx * u, cy * u, x * u, y * u)
+    fun Path.c(c1x: Float, c1y: Float, c2x: Float, c2y: Float, x: Float, y: Float) = cubicTo(c1x * u, c1y * u, c2x * u, c2y * u, x * u, y * u)
+
+    fun label(text: String, x: Float, y: Float, color: Color, size: Float = 10f, bold: Boolean = false, centered: Boolean = true) {
+        val layout = measurer.measure(text, TextStyle(color = color, fontSize = (size * u / scope.density / scope.fontScale).sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal))
+        val left = if (centered) x * u - layout.size.width / 2f else x * u
+        scope.drawText(layout, topLeft = Offset(left, y * u - layout.size.height / 2f))
+    }
+
+    fun bluetooth() {
+        phone(50f, 36f)
+        phone(174f, 36f)
+        stroke(path {
+            m(84f, 52f); q(92f, 58f, 84f, 64f)
+            m(92f, 46f); q(106f, 58f, 92f, 70f)
+            m(166f, 52f); q(158f, 58f, 166f, 64f)
+            m(158f, 46f); q(144f, 58f, 158f, 70f)
+        }, DrawApricot, 3f)
+        scope.rotate(-6f, pivot = p(125f, 55f)) { box(108f, 44f, 34f, 22f, 3f, DrawApricot) }
+    }
+
+    fun relays(labels: Map<String, String>) {
+        scope.drawCircle(DrawSand, 50f * u, p(110f, 64f), style = Stroke(1.2f * u, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f * u, 6f * u))))
+        scope.drawCircle(DrawIvory, 28f * u, p(110f, 64f))
+        scope.drawCircle(DrawForest, 28f * u, p(110f, 64f), style = Stroke(1.2f * u))
+        scope.drawCircle(DrawForest, 13f * u, p(110f, 64f))
+        label(labels.getValue("you"), 110f, 64f, DrawIvory, bold = true)
+        phone(140f, 44f, 10f, 16f)
+        phone(204f, 82f, 10f, 16f)
+        phone(46f, 20f, 10f, 16f)
+        stroke(path {
+            m(150f, 54f); q(194f, 58f, 206f, 80f)
+            m(98f, 52f); q(72f, 32f, 58f, 30f)
+        }, DrawApricot, 2f, floatArrayOf(4f, 4f))
+        label(labels.getValue("range"), 110f, 103f, DrawForest)
+        label(labels.getValue("relay"), 209f, 108f, DrawRust, bold = true)
+    }
+
+    fun sealed() {
+        phone(30f, 36f)
+        phone(194f, 36f)
+        stroke(path { m(62f, 58f); l(188f, 58f) }, DrawApricot, 3f, floatArrayOf(6f, 6f))
+        stroke(path { m(115f, 46f); l(115f, 38f); c(115f, 25f, 135f, 25f, 135f, 38f); l(135f, 46f) }, DrawRust, 4f)
+        box(105f, 44f, 40f, 30f, 6f, DrawRust)
+    }
+
+    fun zones(labels: Map<String, String>) {
+        scope.drawRoundRect(DrawSand, p(20f, 14f), Size(210f * u, 92f * u), CornerRadius(10f * u), style = Stroke(1.2f * u, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f * u, 5f * u))))
+        scope.drawRoundRect(DrawRust, p(60f, 30f), Size(130f * u, 60f * u), CornerRadius(8f * u), style = Stroke(1.2f * u, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f * u, 5f * u))))
+        box(98f, 46f, 54f, 28f, 6f, DrawApricot)
+        scope.drawCircle(DrawForest, 6f * u, p(125f, 60f))
+        label(labels.getValue("region"), 28f, 22f, DrawSand, centered = false)
+        label(labels.getValue("city"), 67f, 38f, DrawRust, centered = false)
+        label(labels.getValue("neighborhood"), 125f, 82f, DrawInk)
+    }
+
+    fun favorites() {
+        phone(40f, 44f)
+        phone(184f, 44f)
+        label("★", 53f, 32f, DrawRust, size = 14f)
+        label("★", 197f, 32f, DrawRust, size = 14f)
+        scope.drawOval(DrawApricot, p(91f, 27f), Size(68f * u, 34f * u))
+        stroke(path {
+            m(70f, 66f); q(96f, 72f, 108f, 56f)
+            m(180f, 66f); q(154f, 72f, 142f, 56f)
+        }, DrawApricot, 2.5f, floatArrayOf(4f, 4f))
+    }
+
+    fun wipe() {
+        box(20f, 26f, 210f, 44f, 8f, DrawForest)
+        box(34f, 36f, 34f, 24f, 5f, DrawIvory)
+        listOf(20f to 1f, 28f to 0.6f, 36f to 0.3f).forEach { (radius, alpha) ->
+            scope.drawCircle(DrawApricot.copy(alpha = alpha), radius * u, p(51f, 48f), style = Stroke(2f * u))
+        }
+        label("× 3", 150f, 96f, DrawBrick, size = 18f, bold = true)
+    }
+}

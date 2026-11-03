@@ -4,6 +4,12 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.ui.draw.rotate
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,10 +34,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.filled.AlternateEmail
-import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.ChevronRight
@@ -64,7 +67,6 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -474,7 +476,10 @@ private fun AdvancedSettings(dark: Boolean, onShowDebug: () -> Unit) {
     }
 }
 
-/** The info page behind the "i" on home: what bitchat's Info tab explains, in plain words. */
+/**
+ * The info page behind the "i" on home: the journey of a message in six cards, the questions
+ * people ask, then the symbols Passmot's screens show.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BrandInfosSheet(onDismiss: () -> Unit) {
@@ -482,6 +487,9 @@ fun BrandInfosSheet(onDismiss: () -> Unit) {
     val density = LocalDensity.current
     var bandHeight by remember { mutableStateOf(0.dp) }
     val text = if (dark) SettingsIvory else SettingsInk
+    val cardColor = if (dark) Color.White.copy(alpha = 0.06f) else Color.White
+    val pager = rememberPagerState(pageCount = { InfoCards.size })
+    var openQuestion by remember { mutableStateOf<Int?>(null) }
 
     BitchatBottomSheet(onDismissRequest = onDismiss) {
         Box(Modifier.fillMaxWidth().background(if (dark) SettingsInk else SettingsIvory)) {
@@ -491,56 +499,90 @@ fun BrandInfosSheet(onDismiss: () -> Unit) {
                     .verticalScroll(remember { ScrollState(0) })
                     .padding(top = bandHeight, bottom = 32.dp),
             ) {
-                Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    androidx.compose.foundation.Image(
-                        painter = painterResource(R.drawable.passmot_illustration_mains_transmission),
-                        contentDescription = null,
-                        modifier = Modifier.size(width = 240.dp, height = 160.dp),
-                    )
-                    Text(text = stringResource(R.string.brand_welcome_body), fontSize = 16.sp, color = text)
+                InfoLabel(stringResource(R.string.brand_info_journey))
+                HorizontalPager(
+                    state = pager,
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    pageSpacing = 10.dp,
+                ) { index ->
+                    val card = InfoCards[index]
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(350.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(cardColor)
+                            .border(BorderStroke(1.dp, SettingsLine), RoundedCornerShape(20.dp))
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        BrandInfoDrawing(card.drawing)
+                        Text(
+                            text = stringResource(R.string.brand_info_step, index + 1, InfoCards.size).uppercase(),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.6.sp,
+                            color = SettingsRust,
+                        )
+                        Text(stringResource(card.title), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 23.sp, color = text)
+                        Text(stringResource(card.body), fontSize = 14.sp, lineHeight = 19.sp, color = SettingsMuted)
+                    }
                 }
-
-                val features = listOf(
-                    Triple(Icons.Filled.Bluetooth, R.string.brand_info_offline, R.string.brand_info_offline_body),
-                    Triple(Icons.Filled.Lock, R.string.brand_info_encrypted, R.string.brand_info_encrypted_body),
-                    Triple(Icons.Filled.Hub, R.string.brand_info_relay, R.string.brand_info_relay_body),
-                    Triple(Icons.Filled.Star, R.string.brand_info_favorites, R.string.brand_info_favorites_body),
-                    Triple(Icons.Filled.Public, R.string.brand_info_rooms, R.string.brand_info_rooms_body),
-                    Triple(Icons.Filled.AlternateEmail, R.string.brand_info_mentions, R.string.brand_info_mentions_body),
-                )
-                SettingsSection(stringResource(R.string.brand_info_features), dark) {
-                    features.forEachIndexed { index, (icon, title, body) ->
-                        Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp)) {
-                            Box(
-                                Modifier.size(30.dp).clip(CircleShape).background(SettingsForest),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(icon, contentDescription = null, tint = Color(0xFFF3A46B), modifier = Modifier.size(16.dp))
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(stringResource(title), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = text)
-                                SettingsNote(stringResource(body))
-                            }
-                        }
-                        if (index < features.lastIndex) {
-                            Box(Modifier.padding(start = 56.dp).fillMaxWidth().height(1.dp).background(SettingsLine))
-                        }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                ) {
+                    repeat(InfoCards.size) { index ->
+                        val selected = index == pager.currentPage
+                        Box(
+                            Modifier
+                                .size(width = if (selected) 22.dp else 8.dp, height = 8.dp)
+                                .clip(CircleShape)
+                                .background(if (selected) SettingsForest else Color(0xFFD4D1C6)),
+                        )
                     }
                 }
 
-                val privacy = listOf(
-                    R.string.brand_info_no_account to R.string.brand_info_no_account_body,
-                    R.string.brand_info_no_tracking to R.string.brand_info_no_tracking_body,
-                    R.string.brand_info_wipe to R.string.brand_info_wipe_body,
-                )
-                SettingsSection(stringResource(R.string.brand_info_privacy), dark) {
-                    privacy.forEachIndexed { index, (title, body) ->
-                        Column(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(stringResource(title), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = text)
-                            SettingsNote(stringResource(body))
+                InfoLabel(stringResource(R.string.brand_info_questions), top = 18.dp)
+                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    InfoQuestions.forEachIndexed { index, item ->
+                        val isOpen = openQuestion == index
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(cardColor)
+                                .border(BorderStroke(1.dp, SettingsLine), RoundedCornerShape(18.dp))
+                                .clickable { openQuestion = if (isOpen) null else index }
+                                .animateContentSize()
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text(
+                                    stringResource(item.question),
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = text,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                val stamp = item.stamp
+                                if (isOpen && stamp != null) {
+                                    Stamp(stamp)
+                                } else {
+                                    Icon(
+                                        Icons.Filled.KeyboardArrowDown,
+                                        contentDescription = null,
+                                        tint = SettingsRust,
+                                        modifier = Modifier.rotate(if (isOpen) 180f else 0f),
+                                    )
+                                }
+                            }
+                            if (isOpen) {
+                                item.drawing?.let { BrandInfoDrawing(it) }
+                                Text(stringResource(item.answer), fontSize = 14.sp, lineHeight = 19.sp, color = SettingsMuted)
+                            }
                         }
-                        if (index < privacy.lastIndex) SettingsDivider()
                     }
                 }
 
@@ -554,15 +596,19 @@ fun BrandInfosSheet(onDismiss: () -> Unit) {
                     Icons.Outlined.NotificationsOff to R.string.brand_info_symbol_muted,
                 )
                 SettingsSection(stringResource(R.string.brand_info_symbols), dark) {
-                    Column(Modifier.padding(vertical = 6.dp)) {
-                        symbols.forEach { (icon, label) ->
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                            ) {
-                                Icon(icon, contentDescription = null, tint = SettingsForest, modifier = Modifier.width(30.dp).height(18.dp))
-                                Spacer(Modifier.width(12.dp))
-                                Text(stringResource(label), fontSize = 14.sp, color = text)
+                    Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+                        symbols.chunked(2).forEach { pair ->
+                            Row {
+                                pair.forEach { (icon, label) ->
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.weight(1f).padding(vertical = 5.dp),
+                                    ) {
+                                        Icon(icon, contentDescription = null, tint = SettingsForest, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(10.dp))
+                                        Text(stringResource(label), fontSize = 13.sp, color = text)
+                                    }
+                                }
                             }
                         }
                     }
@@ -573,6 +619,58 @@ fun BrandInfosSheet(onDismiss: () -> Unit) {
             }
         }
     }
+}
+
+private class InfoCard(val drawing: InfoDrawing, val title: Int, val body: Int)
+
+private val InfoCards = listOf(
+    InfoCard(InfoDrawing.Bluetooth, R.string.brand_info_card1, R.string.brand_info_card1_body),
+    InfoCard(InfoDrawing.Relays, R.string.brand_info_card2, R.string.brand_info_card2_body),
+    InfoCard(InfoDrawing.Sealed, R.string.brand_info_card3, R.string.brand_info_card3_body),
+    InfoCard(InfoDrawing.Zones, R.string.brand_info_card4, R.string.brand_info_card4_body),
+    InfoCard(InfoDrawing.Favorites, R.string.brand_info_card5, R.string.brand_info_card5_body),
+    InfoCard(InfoDrawing.Wipe, R.string.brand_info_card6, R.string.brand_info_card6_body),
+)
+
+/** Each answer may carry a yes/no stamp and one of the card drawings. */
+private class InfoQuestion(val question: Int, val answer: Int, val stamp: Boolean?, val drawing: InfoDrawing?)
+
+private val InfoQuestions = listOf(
+    InfoQuestion(R.string.brand_info_q1, R.string.brand_info_a1, false, InfoDrawing.Bluetooth),
+    InfoQuestion(R.string.brand_info_q2, R.string.brand_info_a2, false, InfoDrawing.Sealed),
+    InfoQuestion(R.string.brand_info_q3, R.string.brand_info_a3, false, null),
+    InfoQuestion(R.string.brand_info_q4, R.string.brand_info_a4, null, InfoDrawing.Relays),
+    InfoQuestion(R.string.brand_info_q5, R.string.brand_info_a5, null, InfoDrawing.Wipe),
+    InfoQuestion(R.string.brand_info_q6, R.string.brand_info_a6, true, null),
+)
+
+@Composable
+private fun InfoLabel(text: String, top: androidx.compose.ui.unit.Dp = 4.dp) {
+    Text(
+        text = text.uppercase(),
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 0.5.sp,
+        color = SettingsMuted,
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = top, bottom = 8.dp).semantics { heading() },
+    )
+}
+
+/** A rubber stamp, as on a letter: OUI in forest, NON in brick. */
+@Composable
+private fun Stamp(yes: Boolean) {
+    val color = if (yes) SettingsForest else Color(0xFFB9452F)
+    Text(
+        text = stringResource(if (yes) R.string.brand_info_yes else R.string.brand_info_no),
+        fontSize = 17.sp,
+        fontWeight = FontWeight.Black,
+        letterSpacing = 1.sp,
+        color = color,
+        modifier = Modifier
+            .rotate(-10f)
+            .border(BorderStroke(3.dp, color), RoundedCornerShape(6.dp))
+            .padding(horizontal = 8.dp, vertical = 1.dp),
+    )
 }
 
 // Building blocks
