@@ -285,7 +285,8 @@ struct BrandHomeView: View {
                     count: peerListModel.reachableMeshPeerCount, open: { locationChannelsModel.select(.mesh) }),
         ]
         var listed = Set<String>()
-        for channel in locationChannelsModel.availableChannels where channel.level != .building {
+        // Neighborhood and city only: street, region and country stay behind "another place".
+        for channel in locationChannelsModel.availableChannels where channel.level == .neighborhood || channel.level == .city {
             listed.insert(channel.geohash)
             rows.append(RoomRow(id: "nearby-\(channel.geohash)", kind: .nearby(channel.level), channel: .location(channel),
                                 title: Self.levelTitle(channel.level), count: peerListModel.participantCount(for: channel.geohash),

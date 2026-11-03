@@ -123,5 +123,5 @@
     <string name="brand_rooms_internet">Internet · %1$d</string>
     <string name="brand_rooms_enable_location">Voir les salons près de moi</string>
     <string name="brand_rooms_enable_location_hint">Utilise ta position approximative, par Internet</string>
-    <string name="brand_rooms_other_place">+ Un autre lieu (région, pays, carte)</string>
+    <string name="brand_rooms_other_place">+ Un autre lieu (rue, région, pays, carte)</string>
 </resources>

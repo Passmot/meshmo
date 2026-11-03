@@ -65,4 +65,4 @@
 "brand.rooms.internet" = "Internet · %lld";
 "brand.rooms.enable_location" = "See the rooms near me";
 "brand.rooms.enable_location_hint" = "Uses your approximate position, over the Internet";
-"brand.rooms.other_place" = "+ Another place (region, country, map)";
+"brand.rooms.other_place" = "+ Another place (street, region, country, map)";

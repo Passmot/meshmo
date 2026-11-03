@@ -395,7 +395,8 @@ private fun Rooms(
             onClick = { viewModel.selectLocationChannel(ChannelID.Mesh); onOpenRoom() },
         )
         val listed = mutableSetOf<String>()
-        availableChannels.filter { it.level != GeohashChannelLevel.BUILDING }.forEach { channel ->
+        // Neighborhood and city only: street, region and country stay behind "another place".
+        availableChannels.filter { it.level == GeohashChannelLevel.NEIGHBORHOOD || it.level == GeohashChannelLevel.CITY }.forEach { channel ->
             listed += channel.geohash
             RoomRow(
                 icon = levelIcon(channel.level),
