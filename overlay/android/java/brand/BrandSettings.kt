@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,7 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bitchat.android.R
 import com.bitchat.android.ui.ChatViewModel
 
-/** The user's name at the top of the settings tab; it used to live in the home menu. */
+/** The user's name at the top of the settings; it used to live in the home menu. */
 @Composable
 fun BrandNameSetting(viewModel: ChatViewModel) {
     val nickname by viewModel.nickname.collectAsStateWithLifecycle()
@@ -39,7 +40,7 @@ fun BrandNameSetting(viewModel: ChatViewModel) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(
@@ -55,7 +56,7 @@ fun BrandNameSetting(viewModel: ChatViewModel) {
             )
         }
         TextButton(onClick = { editing = true }) {
-            Text(stringResource(R.string.brand_settings_change), fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.brand_settings_change), fontWeight = FontWeight.Bold, color = Color(0xFF9C4F1D))
         }
     }
 
@@ -85,7 +86,7 @@ fun BrandNameSetting(viewModel: ChatViewModel) {
     }
 }
 
-/** Wipe everything, at the bottom of the settings tab as on iOS; it keeps its confirmation. */
+/** Wipe everything, at the bottom of the settings as on iOS; it keeps its confirmation. */
 @Composable
 fun BrandWipeSetting(viewModel: ChatViewModel, onWiped: () -> Unit) {
     var confirming by remember { mutableStateOf(false) }
@@ -95,7 +96,7 @@ fun BrandWipeSetting(viewModel: ChatViewModel, onWiped: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
         OutlinedButton(
             onClick = { confirming = true },

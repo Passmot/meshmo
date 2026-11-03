@@ -281,7 +281,6 @@ private fun HomeBand(
 ) {
     var logoTaps by remember { mutableIntStateOf(0) }
     var lastLogoTap by remember { mutableLongStateOf(0L) }
-    val edge = ImageBitmap.imageResource(if (dark) R.drawable.passmot_bandeau_bord_dark else R.drawable.passmot_bandeau_bord)
     Column {
         Column(
             Modifier
@@ -297,7 +296,7 @@ private fun HomeBand(
                     tint = Color.Unspecified,
                     modifier = Modifier
                         .size(width = 42.dp, height = 33.dp)
-                        // Three quick taps on the logo wipe everything, after confirmation.
+                        // Three quick taps on the logo wipe everything at once.
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                             val now = android.os.SystemClock.uptimeMillis()
                             logoTaps = if (now - lastLogoTap < 500) logoTaps + 1 else 1
@@ -323,26 +322,32 @@ private fun HomeBand(
                 settingsMenu()
             }
         }
-        // Torn paper edge under the band, repeated across the width.
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(20.dp)
-                .drawBehind {
-                    // Scale the tile to the strip height, then repeat it across the width.
-                    val tileWidth = edge.width * (size.height / edge.height)
-                    var x = 0f
-                    while (x < size.width) {
-                        drawImage(
-                            image = edge,
-                            dstOffset = IntOffset(x.roundToInt(), 0),
-                            dstSize = IntSize(tileWidth.roundToInt() + 1, size.height.roundToInt()),
-                        )
-                        x += tileWidth
-                    }
-                }
-        )
+        PaperEdge(dark)
     }
+}
+
+/** Torn paper edge under a forest band, repeated across the width. */
+@Composable
+internal fun PaperEdge(dark: Boolean) {
+    val edge = ImageBitmap.imageResource(if (dark) R.drawable.passmot_bandeau_bord_dark else R.drawable.passmot_bandeau_bord)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(20.dp)
+            .drawBehind {
+                // Scale the tile to the strip height, then repeat it across the width.
+                val tileWidth = edge.width * (size.height / edge.height)
+                var x = 0f
+                while (x < size.width) {
+                    drawImage(
+                        image = edge,
+                        dstOffset = IntOffset(x.roundToInt(), 0),
+                        dstSize = IntSize(tileWidth.roundToInt() + 1, size.height.roundToInt()),
+                    )
+                    x += tileWidth
+                }
+            }
+    )
 }
 
 /**

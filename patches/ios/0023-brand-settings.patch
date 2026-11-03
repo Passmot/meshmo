@@ -1,0 +1,14 @@
+diff --git a/bitchat/Views/ContentView.swift b/bitchat/Views/ContentView.swift
+index cebed41..540e2c8 100644
+--- a/bitchat/Views/ContentView.swift
++++ b/bitchat/Views/ContentView.swift
+@@ -390,7 +390,8 @@ struct ContentView: View {
+             #endif
+         }
+         .sheet(isPresented: $appChromeModel.isAppInfoPresented) {
+-            AppInfoView(
++            // Passmot: our settings screen over bitchat's preferences (Brand/BrandSettingsView.swift).
++            BrandSettingsView(
+                 topologyProvider: { appChromeModel.meshTopologyDisplayModel() },
+                 onPanicWipe: { appChromeModel.panicClearAllData() }
+             )
