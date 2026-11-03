@@ -117,4 +117,20 @@
     <string name="brand_rooms_bluetooth">Bluetooth · %1$d</string>
     <string name="brand_rooms_internet">Internet · %1$d</string>
     <string name="brand_room_select">Changer de salon</string>
+    <string name="brand_rooms_sheet_nearby">Près de moi, par Internet</string>
+    <string name="brand_rooms_sheet_favorites">Mes favoris</string>
+    <string name="brand_rooms_sheet_more">Plus d’options (carte, rue, notes, lieu précis)</string>
+    <string name="brand_rooms_sheet_mesh_subtitle">Réseau mesh, par Bluetooth · %1$d personnes</string>
+    <string name="brand_rooms_sheet_people">%1$d personnes</string>
+    <string name="brand_rooms_sheet_area_title">%1$s · %2$s</string>
+    <string name="brand_rooms_sheet_location_explainer">Pour parler avec ton quartier ou ta ville, Passmot a besoin de ta position approximative, jamais exacte. Les messages passent alors par Internet.</string>
+    <string name="brand_rooms_sheet_enable">Activer les salons par Internet</string>
+    <string name="brand_rooms_sheet_open_settings">Autoriser la position dans les Réglages</string>
+    <string name="brand_rooms_sheet_favorite">Ajouter aux favoris</string>
+    <string name="brand_rooms_sheet_unfavorite">Retirer des favoris</string>
+    <string name="brand_rooms_level_block">Rue</string>
+    <string name="brand_rooms_level_neighborhood">Quartier</string>
+    <string name="brand_rooms_level_city">Ville</string>
+    <string name="brand_rooms_level_province">Région</string>
+    <string name="brand_rooms_level_region">Pays</string>
 </resources>

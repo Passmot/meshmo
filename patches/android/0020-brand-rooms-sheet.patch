@@ -1,0 +1,19 @@
+diff --git a/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt b/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt
+index 225d566..48fb12d 100644
+--- a/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt
++++ b/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt
+@@ -913,11 +913,11 @@ private fun ChatDialogs(
+     
+     // Location channels sheet
+     if (showLocationChannelsSheet) {
+-        LocationChannelsSheet(
+-            isPresented = showLocationChannelsSheet,
++        // Passmot: room selector in the Passmot style; bitchat's sheet stays behind "more options".
++        com.bitchat.android.brand.BrandRoomsSheet(
++            viewModel = viewModel,
+             onDismiss = onLocationChannelsSheetDismiss,
+             onLocationNotesClick = onLocationNotesFromChannelsClick,
+-            viewModel = viewModel
+         )
+     }
+     

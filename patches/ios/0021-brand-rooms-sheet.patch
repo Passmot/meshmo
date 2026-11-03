@@ -1,0 +1,14 @@
+diff --git a/bitchat/Views/ContentHeaderView.swift b/bitchat/Views/ContentHeaderView.swift
+index 8f5fbcd..89b3357 100644
+--- a/bitchat/Views/ContentHeaderView.swift
++++ b/bitchat/Views/ContentHeaderView.swift
+@@ -248,7 +248,8 @@ struct ContentHeaderView: View {
+             boardPosts = posts
+         }
+         .sheet(isPresented: $appChromeModel.isLocationChannelsSheetPresented) {
+-            LocationChannelsSheet(isPresented: $appChromeModel.isLocationChannelsSheetPresented)
++            // Passmot: room selector in the Passmot style; bitchat's sheet stays behind "more options".
++            BrandRoomsSheet(isPresented: $appChromeModel.isLocationChannelsSheetPresented)
+                 .environmentObject(locationChannelsModel)
+                 .environmentObject(peerListModel)
+         }

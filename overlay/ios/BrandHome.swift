@@ -259,24 +259,17 @@ struct BrandHomeView: View {
         }
     }
 
-    // MARK: - Public room
+    // MARK: - Public rooms
 
-    /// The public room, listed like a conversation: around me over Bluetooth, or the Internet
-    /// area chosen in the room's own selector (bitchat's location sheet). bitchat's bookmarks
-    /// follow as favorites.
+    /// Public rooms listed like conversations. "Around me" (Bluetooth mesh) always comes first;
+    /// then the Internet area open in the room selector, if it is not a favorite, then
+    /// bitchat's bookmarks as favorites.
     private var rooms: some View {
-        let channel = locationChannelsModel.selectedChannel
-        let geohash: String? = {
-            if case .location(let area) = channel { return area.geohash }
+        let current: GeohashChannel? = {
+            if case .location(let area) = locationChannelsModel.selectedChannel { return area }
             return nil
         }()
-        let last = peerListModel.brandPublicMessages(for: channel).last { $0.sender != "system" }
-        let preview = last.map { String.localizedStringWithFormat(String(localized: "brand.rooms.preview", table: "Brand"), $0.sender, self.preview(of: $0)) }
-            ?? String(localized: "brand.rooms.no_message", table: "Brand")
-        let count = geohash.map { peerListModel.participantCount(for: $0) } ?? peerListModel.reachableMeshPeerCount
-        let network = geohash == nil
-            ? String.localizedStringWithFormat(String(localized: "brand.rooms.bluetooth", table: "Brand"), count)
-            : String.localizedStringWithFormat(String(localized: "brand.rooms.internet", table: "Brand"), count)
+        let favorites = locationChannelsModel.bookmarks
         return VStack(alignment: .leading, spacing: 0) {
             Text("brand.rooms.section", tableName: "Brand")
                 .font(.title2.weight(.heavy))
@@ -285,47 +278,41 @@ struct BrandHomeView: View {
                 .padding(.top, 18)
                 .padding(.bottom, 8)
                 .accessibilityAddTraits(.isHeader)
-            Button(action: onOpenRoom) {
-                HStack(spacing: 12) {
-                    if geohash == nil {
-                        roomIcon(systemName: "dot.radiowaves.left.and.right", background: forest, tint: apricot)
-                    } else {
-                        roomIcon(systemName: "globe", background: apricot, tint: ink)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: geohash.map { "#\($0)" } ?? String(localized: "brand.room.title", table: "Brand"))
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundColor(colorScheme == .dark ? ivory : ink)
-                            .lineLimit(1)
-                        Text(verbatim: preview)
-                            .font(.system(size: 14))
-                            .foregroundColor(Color(red: 83/255, green: 99/255, blue: 87/255))
-                            .lineLimit(1)
-                    }
-                    Spacer(minLength: 4)
-                    VStack(alignment: .trailing, spacing: 4) {
-                        if let last {
-                            Text(last.timestamp, style: Calendar.current.isDateInToday(last.timestamp) ? .time : .date)
-                                .font(.system(size: 12))
-                                .foregroundColor(Color(red: 111/255, green: 125/255, blue: 111/255))
-                        }
-                        Text(verbatim: network)
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(geohash == nil ? forest : Color(red: 156/255, green: 79/255, blue: 29/255))
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
-                .frame(minHeight: 72)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            ForEach(locationChannelsModel.bookmarks.filter { $0 != geohash }, id: \.self) { bookmark in
+            publicRoomRow(
+                icon: roomIcon(systemName: "dot.radiowaves.left.and.right", background: forest, tint: apricot),
+                title: String(localized: "brand.room.title", table: "Brand"),
+                channel: .mesh,
+                network: String.localizedStringWithFormat(String(localized: "brand.rooms.bluetooth", table: "Brand"), peerListModel.reachableMeshPeerCount),
+                networkColor: forest,
+                open: { locationChannelsModel.select(.mesh) }
+            )
+            if let current, !favorites.contains(current.geohash) {
                 divider
-                favoriteRow(bookmark)
+                publicRoomRow(
+                    icon: roomIcon(systemName: "globe", background: apricot, tint: ink),
+                    title: "#\(current.geohash)",
+                    channel: .location(current),
+                    network: String.localizedStringWithFormat(String(localized: "brand.rooms.internet", table: "Brand"), peerListModel.participantCount(for: current.geohash)),
+                    networkColor: rust,
+                    open: {}
+                )
+            }
+            ForEach(favorites, id: \.self) { geohash in
+                divider
+                let level = GeohashChannelLevel.allCases.first { $0.precision == geohash.count } ?? .city
+                publicRoomRow(
+                    icon: roomIcon(systemName: "star.fill", background: Color(red: 237/255, green: 232/255, blue: 220/255), tint: rust),
+                    title: locationChannelsModel.bookmarkNames[geohash] ?? "#\(geohash)",
+                    channel: .location(GeohashChannel(level: level, geohash: geohash)),
+                    network: String.localizedStringWithFormat(String(localized: "brand.rooms.internet", table: "Brand"), peerListModel.participantCount(for: geohash)),
+                    networkColor: rust,
+                    open: { locationChannelsModel.openLocationChannel(for: geohash) }
+                )
             }
         }
     }
+
+    private var rust: Color { Color(red: 156/255, green: 79/255, blue: 29/255) }
 
     private var divider: some View {
         forest.opacity(0.12)
@@ -334,21 +321,20 @@ struct BrandHomeView: View {
             .padding(.trailing, 20)
     }
 
-    /// A bookmarked Internet area; opening it goes through bitchat's own selection.
-    private func favoriteRow(_ geohash: String) -> some View {
-        let level = GeohashChannelLevel.allCases.first { $0.precision == geohash.count } ?? .city
-        let last = peerListModel.brandPublicMessages(for: .location(GeohashChannel(level: level, geohash: geohash))).last { $0.sender != "system" }
+    /// One public room: last message, time, network and people count; tapping selects it
+    /// through bitchat's own channel model, then shows the room.
+    private func publicRoomRow(icon: some View, title: String, channel: ChannelID, network: String, networkColor: Color, open: @escaping () -> Void) -> some View {
+        let last = peerListModel.brandPublicMessages(for: channel).last { $0.sender != "system" }
         let preview = last.map { String.localizedStringWithFormat(String(localized: "brand.rooms.preview", table: "Brand"), $0.sender, self.preview(of: $0)) }
             ?? String(localized: "brand.rooms.no_message", table: "Brand")
-        let network = String.localizedStringWithFormat(String(localized: "brand.rooms.internet", table: "Brand"), peerListModel.participantCount(for: geohash))
         return Button {
-            locationChannelsModel.openLocationChannel(for: geohash)
+            open()
             onOpenRoom()
         } label: {
             HStack(spacing: 12) {
-                roomIcon(systemName: "star.fill", background: Color(red: 237/255, green: 232/255, blue: 220/255), tint: Color(red: 156/255, green: 79/255, blue: 29/255))
+                icon
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: locationChannelsModel.bookmarkNames[geohash] ?? "#\(geohash)")
+                    Text(verbatim: title)
                         .font(.system(size: 16, weight: .bold))
                         .foregroundColor(colorScheme == .dark ? ivory : ink)
                         .lineLimit(1)
@@ -366,7 +352,7 @@ struct BrandHomeView: View {
                     }
                     Text(verbatim: network)
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(Color(red: 156/255, green: 79/255, blue: 29/255))
+                        .foregroundColor(networkColor)
                 }
             }
             .padding(.horizontal, 20)

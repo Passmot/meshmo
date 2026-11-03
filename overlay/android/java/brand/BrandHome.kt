@@ -101,6 +101,7 @@ private val Forest = Color(0xFF174B3C)
 private val Apricot = Color(0xFFF3A46B)
 private val Ivory = Color(0xFFF6F3EC)
 private val InkOnPaper = Color(0xFF102C23)
+private val Rust = Color(0xFF9C4F1D)
 
 /**
  * Passmot home: who is in range and the private conversations, drawn over the public room.
@@ -345,9 +346,9 @@ private fun HomeBand(
 }
 
 /**
- * The public room, listed like a conversation: around me over Bluetooth, or the Internet
- * area chosen in the room's own selector (bitchat's location sheet). bitchat's bookmarks
- * follow as favorites.
+ * Public rooms listed like conversations. "Around me" (Bluetooth mesh) always comes first;
+ * then the Internet area open in the room selector, if it is not a favorite, then
+ * bitchat's bookmarks as favorites.
  */
 @Composable
 private fun PublicRoom(
@@ -364,8 +365,8 @@ private fun PublicRoom(
     val counts by viewModel.geohashParticipantCounts.collectAsStateWithLifecycle()
     val meshMessages by viewModel.messages.collectAsStateWithLifecycle()
     val channelMessages by viewModel.channelMessages.collectAsStateWithLifecycle()
-    val geohash = (selected as? ChannelID.Location)?.channel?.geohash
-    val messages = if (geohash == null) meshMessages else channelMessages["geo:$geohash"]
+    val current = (selected as? ChannelID.Location)?.channel
+    fun lastOf(geohash: String) = channelMessages["geo:$geohash"]?.lastOrNull { it.sender != "system" }
 
     Column {
         Text(
@@ -377,39 +378,38 @@ private fun PublicRoom(
                 .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp)
                 .semantics { heading() },
         )
-        if (geohash == null) {
-            RoomRow(
-                icon = Icons.Filled.Bluetooth,
-                iconBackground = Forest,
-                iconTint = Apricot,
-                title = stringResource(R.string.brand_room_title),
-                last = messages?.lastOrNull { it.sender != "system" },
-                network = stringResource(R.string.brand_rooms_bluetooth, meshCount),
-                networkColor = Forest,
-                onClick = onOpenRoom,
-            )
-        } else {
+        RoomRow(
+            icon = Icons.Filled.Bluetooth,
+            iconBackground = Forest,
+            iconTint = Apricot,
+            title = stringResource(R.string.brand_room_title),
+            last = meshMessages.lastOrNull { it.sender != "system" },
+            network = stringResource(R.string.brand_rooms_bluetooth, meshCount),
+            networkColor = Forest,
+            onClick = { viewModel.selectLocationChannel(ChannelID.Mesh); onOpenRoom() },
+        )
+        if (current != null && current.geohash !in bookmarks) {
             RoomRow(
                 icon = Icons.Outlined.Public,
                 iconBackground = Apricot,
                 iconTint = InkOnPaper,
-                title = "#$geohash",
-                last = messages?.lastOrNull { it.sender != "system" },
-                network = stringResource(R.string.brand_rooms_internet, counts[geohash] ?: 0),
-                networkColor = Color(0xFF9C4F1D),
+                title = "#${current.geohash}",
+                last = lastOf(current.geohash),
+                network = stringResource(R.string.brand_rooms_internet, counts[current.geohash] ?: 0),
+                networkColor = Rust,
                 onClick = onOpenRoom,
             )
         }
-        bookmarks.filter { it != geohash }.forEach { bookmark ->
+        bookmarks.forEach { bookmark ->
             val level = GeohashChannelLevel.values().firstOrNull { it.precision == bookmark.length } ?: GeohashChannelLevel.CITY
             RoomRow(
                 icon = Icons.Filled.Star,
                 iconBackground = Color(0xFFEDE8DC),
-                iconTint = Color(0xFF9C4F1D),
+                iconTint = Rust,
                 title = bookmarkNames[bookmark] ?: "#$bookmark",
-                last = channelMessages["geo:$bookmark"]?.lastOrNull { it.sender != "system" },
+                last = lastOf(bookmark),
                 network = stringResource(R.string.brand_rooms_internet, counts[bookmark] ?: 0),
-                networkColor = Color(0xFF9C4F1D),
+                networkColor = Rust,
                 onClick = { locationManager.selectManual(GeohashChannel(level, bookmark)); onOpenRoom() },
             )
         }
