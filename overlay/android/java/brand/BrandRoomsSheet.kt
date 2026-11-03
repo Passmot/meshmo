@@ -34,6 +34,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import android.app.Activity
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -61,7 +73,12 @@ import com.bitchat.android.geohash.GeohashChannel
 import com.bitchat.android.geohash.GeohashChannelLevel
 import com.bitchat.android.geohash.LocationChannelManager
 import com.bitchat.android.ui.ChatViewModel
-import com.bitchat.android.ui.LocationChannelsSheet
+import com.bitchat.android.ui.GeohashPickerActivity
+import com.bitchat.android.ui.channelForManualGeohash
+import com.bitchat.android.nostr.NearbyNotesController
+import com.bitchat.android.net.ArtiTorManager
+import com.bitchat.android.net.TorMode
+import com.bitchat.android.net.TorPreferenceManager
 
 private val SheetForest = Color(0xFF174B3C)
 private val SheetApricot = Color(0xFFF3A46B)
@@ -78,10 +95,10 @@ private val NearbyLevels = listOf(
 )
 
 /**
- * Passmot's room selector, in place of bitchat's location sheet: around me over Bluetooth,
- * the areas near me over the Internet with a favorite star each, then the favorites.
- * Everything goes through bitchat's LocationChannelManager and bookmarks store; bitchat's own
- * sheet stays one tap away for the map, the street level, notes and a precise place.
+ * Passmot's room selector, replacing bitchat's location sheet: around me over Bluetooth,
+ * the areas near me over the Internet with a favorite star each (bitchat's bookmarks), the
+ * favorites, a place code or the map to go elsewhere, location notes, Tor routing and the
+ * location switch. Everything goes through bitchat's managers, as its own sheet does.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,17 +120,24 @@ fun BrandRoomsSheet(
     val bookmarkNames by bookmarksStore.bookmarkNames.collectAsStateWithLifecycle()
     val counts by viewModel.geohashParticipantCounts.collectAsStateWithLifecycle()
     val connectedPeers by viewModel.connectedPeers.collectAsStateWithLifecycle()
-    var showMoreOptions by remember { mutableStateOf(false) }
     var permissionRefused by remember { mutableStateOf(false) }
+    var customGeohash by remember { mutableStateOf("") }
+    var customError by remember { mutableStateOf<String?>(null) }
+    val invalidCode = stringResource(R.string.brand_rooms_sheet_invalid_code)
 
-    if (showMoreOptions) {
-        LocationChannelsSheet(
-            isPresented = true,
-            onDismiss = { showMoreOptions = false; onDismiss() },
-            onLocationNotesClick = onLocationNotesClick,
-            viewModel = viewModel,
-        )
-        return
+    val goTo: (String) -> Unit = { value ->
+        val channel = channelForManualGeohash(value)
+        if (channel != null) {
+            locationManager.selectManual(channel)
+            onDismiss()
+        } else {
+            customError = invalidCode
+        }
+    }
+    val mapLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.getStringExtra(GeohashPickerActivity.EXTRA_RESULT_GEOHASH)?.takeIf { it.isNotBlank() }?.let(goTo)
+        }
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -148,6 +172,9 @@ fun BrandRoomsSheet(
     val nearby = NearbyLevels.mapNotNull { level -> availableChannels.firstOrNull { it.level == level } }
     val favorites = bookmarks.filterNot { gh -> nearby.any { it.geohash == gh } }
     val selectedGeohash = (selected as? ChannelID.Location)?.channel?.geohash
+    // A place opened from a code, the map or a link, neither nearby nor a favorite.
+    val chosenPlace = (selected as? ChannelID.Location)?.channel
+        ?.takeIf { place -> nearby.none { it.geohash == place.geohash } && place.geohash !in bookmarks }
 
     BitchatBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -209,6 +236,19 @@ fun BrandRoomsSheet(
                 }
             }
 
+            chosenPlace?.let { place ->
+                SectionLabel(stringResource(R.string.brand_rooms_sheet_chosen))
+                AreaRoomRow(
+                    title = "#${place.geohash}",
+                    coverage = coverage(place.geohash.length),
+                    count = counts[place.geohash] ?: 0,
+                    isSelected = true,
+                    isFavorite = false,
+                    onClick = onDismiss,
+                    onToggleFavorite = { bookmarksStore.toggle(place.geohash) },
+                )
+            }
+
             if (favorites.isNotEmpty()) {
                 SectionLabel(stringResource(R.string.brand_rooms_sheet_favorites))
                 favorites.forEach { geohash ->
@@ -226,10 +266,124 @@ fun BrandRoomsSheet(
                 }
             }
 
-            TextButton(onClick = { showMoreOptions = true }, modifier = Modifier.padding(top = 10.dp)) {
-                Text(stringResource(R.string.brand_rooms_sheet_more), color = SheetRust, fontWeight = FontWeight.Bold)
+            SectionLabel(stringResource(R.string.brand_rooms_sheet_elsewhere))
+            PlaceCodeField(
+                value = customGeohash,
+                error = customError,
+                onValueChange = { value ->
+                    val allowed = "0123456789bcdefghjkmnpqrstuvwxyz".toSet()
+                    customGeohash = value.lowercase().replace("#", "").filter { it in allowed }.take(12)
+                    customError = null
+                },
+                onGo = { goTo(customGeohash) },
+                onOpenMap = {
+                    val initial = customGeohash.ifBlank { selectedGeohash.orEmpty() }
+                    mapLauncher.launch(
+                        Intent(context, GeohashPickerActivity::class.java)
+                            .putExtra(GeohashPickerActivity.EXTRA_INITIAL_GEOHASH, initial)
+                    )
+                },
+            )
+
+            SectionLabel(stringResource(R.string.brand_rooms_sheet_more_section))
+            LinkRow(
+                title = stringResource(R.string.brand_rooms_sheet_notes),
+                subtitle = stringResource(R.string.brand_rooms_sheet_notes_hint),
+                onClick = {
+                    locationManager.refreshChannels()
+                    NearbyNotesController.shared.reveal()
+                    onDismiss()
+                    onLocationNotesClick()
+                },
+            )
+            TorRow()
+            if (appLocationEnabled) {
+                TextButton(onClick = { locationManager.disableLocationServices() }, modifier = Modifier.padding(top = 6.dp)) {
+                    Text(stringResource(R.string.brand_rooms_sheet_disable_location), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                }
             }
         }
+    }
+}
+
+/** Go to any place by its geohash code or on the map, as bitchat's teleport does. */
+@Composable
+private fun PlaceCodeField(
+    value: String,
+    error: String?,
+    onValueChange: (String) -> Unit,
+    onGo: () -> Unit,
+    onOpenMap: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(end = 8.dp, top = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                prefix = { Text("#") },
+                placeholder = { Text(stringResource(R.string.brand_rooms_sheet_place_code)) },
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = { onGo() }),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.weight(1f),
+            )
+            Button(
+                onClick = onGo,
+                enabled = value.isNotBlank(),
+                colors = ButtonDefaults.buttonColors(containerColor = SheetForest),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.brand_rooms_sheet_go), fontWeight = FontWeight.Bold) }
+        }
+        if (error != null) {
+            Text(error, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+        }
+        TextButton(onClick = onOpenMap, contentPadding = PaddingValues(0.dp)) {
+            Icon(Icons.Outlined.Map, contentDescription = null, tint = SheetRust, modifier = Modifier.size(18.dp))
+            Text(stringResource(R.string.brand_rooms_sheet_map), color = SheetRust, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
+        }
+    }
+}
+
+@Composable
+private fun LinkRow(title: String, subtitle: String, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(end = 8.dp, top = 8.dp, bottom = 8.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+            Text(subtitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Tor routing for the Internet rooms, the same preference as bitchat's sheet. */
+@Composable
+private fun TorRow() {
+    val context = LocalContext.current
+    val torAvailable = remember { ArtiTorManager.getInstance().isTorAvailable() }
+    var torMode by remember { mutableStateOf(TorPreferenceManager.get(context)) }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(end = 8.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.brand_rooms_sheet_tor), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+            Text(
+                stringResource(if (torAvailable) R.string.brand_rooms_sheet_tor_hint else R.string.brand_rooms_sheet_tor_unavailable),
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(
+            checked = torMode == TorMode.ON,
+            enabled = torAvailable,
+            onCheckedChange = { enabled ->
+                torMode = if (enabled) TorMode.ON else TorMode.OFF
+                TorPreferenceManager.set(context, torMode)
+            },
+            colors = SwitchDefaults.colors(checkedTrackColor = SheetForest),
+        )
     }
 }
 

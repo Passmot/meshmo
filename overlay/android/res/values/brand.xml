@@ -119,7 +119,6 @@
     <string name="brand_room_select">Change room</string>
     <string name="brand_rooms_sheet_nearby">Near me, over the Internet</string>
     <string name="brand_rooms_sheet_favorites">My favorites</string>
-    <string name="brand_rooms_sheet_more">More options (map, street, notes, precise place)</string>
     <string name="brand_rooms_sheet_mesh_subtitle">Mesh network, over Bluetooth · ~10–50 m · %1$d people</string>
     <string name="brand_rooms_sheet_people">%1$s · %2$d people</string>
     <string name="brand_rooms_sheet_area_title">%1$s · %2$s</string>
@@ -133,4 +132,17 @@
     <string name="brand_rooms_level_city">City</string>
     <string name="brand_rooms_level_province">Region</string>
     <string name="brand_rooms_level_region">Country</string>
+    <string name="brand_rooms_sheet_chosen">Chosen place</string>
+    <string name="brand_rooms_sheet_elsewhere">Go elsewhere</string>
+    <string name="brand_rooms_sheet_place_code">place code (geohash)</string>
+    <string name="brand_rooms_sheet_go">Go</string>
+    <string name="brand_rooms_sheet_invalid_code">This place code isn’t valid.</string>
+    <string name="brand_rooms_sheet_map">Choose on the map</string>
+    <string name="brand_rooms_sheet_more_section">More</string>
+    <string name="brand_rooms_sheet_notes">Location notes</string>
+    <string name="brand_rooms_sheet_notes_hint">Words left at this exact spot, to read on site</string>
+    <string name="brand_rooms_sheet_tor">Go through Tor</string>
+    <string name="brand_rooms_sheet_tor_hint">Hides your IP address from Internet relays. Recommended.</string>
+    <string name="brand_rooms_sheet_tor_unavailable">Tor isn’t available in this version.</string>
+    <string name="brand_rooms_sheet_disable_location">Turn off location</string>
 </resources>

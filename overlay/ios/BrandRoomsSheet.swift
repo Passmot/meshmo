@@ -3,16 +3,17 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Passmot's room selector, in place of bitchat's location sheet: around me over Bluetooth,
-/// the areas near me over the Internet with a favorite star each, then the favorites.
-/// Everything goes through `LocationChannelsModel`; bitchat's own sheet stays one tap away
-/// for the map, the street level and a precise place.
+/// Passmot's room selector, replacing bitchat's location sheet: around me over Bluetooth,
+/// the areas near me over the Internet with a favorite star each (bitchat's bookmarks), the
+/// favorites, a place code to go elsewhere and the quick join of the region's room.
+/// Everything goes through `LocationChannelsModel`, as bitchat's sheet does.
 struct BrandRoomsSheet: View {
     @Binding var isPresented: Bool
     @EnvironmentObject private var locationChannelsModel: LocationChannelsModel
     @EnvironmentObject private var peerListModel: PeerListModel
     @Environment(\.colorScheme) private var colorScheme
-    @State private var showMoreOptions = false
+    @State private var customGeohash = ""
+    @State private var customError: String?
 
     private let forest = Color(red: 23/255, green: 75/255, blue: 60/255)
     private let apricot = Color(red: 243/255, green: 164/255, blue: 107/255)
@@ -33,6 +34,14 @@ struct BrandRoomsSheet: View {
         return locationChannelsModel.bookmarks.filter { !listed.contains($0) }
     }
 
+    /// A place opened from a code, the map or a link, neither nearby nor a favorite.
+    private var chosenPlace: GeohashChannel? {
+        guard case .location(let channel) = locationChannelsModel.selectedChannel,
+              !nearby.contains(where: { $0.geohash == channel.geohash }),
+              !locationChannelsModel.bookmarks.contains(channel.geohash) else { return nil }
+        return channel
+    }
+
     private var isMeshSelected: Bool {
         if case .mesh = locationChannelsModel.selectedChannel { return true }
         return false
@@ -50,12 +59,32 @@ struct BrandRoomsSheet: View {
                 meshRow
 
                 sectionLabel("brand.rooms.sheet.nearby")
+                if !locationChannelsModel.userTorEnabled {
+                    // Without Tor, relays see the IP address: say it where people join.
+                    Text("brand.rooms.sheet.tor_off", tableName: "Brand")
+                        .font(.system(size: 12))
+                        .foregroundColor(Color(red: 179/255, green: 38/255, blue: 30/255))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 4)
+                }
                 if nearby.isEmpty {
                     enableInternetRooms
                 } else {
                     ForEach(nearby, id: \.geohash) { channel in
                         areaRow(channel)
                     }
+                }
+
+                if let chosenPlace {
+                    sectionLabel("brand.rooms.sheet.chosen")
+                    roomRow(
+                        title: "#\(chosenPlace.geohash)",
+                        coverage: Self.coverage(forPrecision: chosenPlace.geohash.count),
+                        count: peerListModel.participantCount(for: chosenPlace.geohash),
+                        isSelected: true,
+                        geohash: chosenPlace.geohash,
+                        open: {}
+                    )
                 }
 
                 if !favorites.isEmpty {
@@ -65,14 +94,13 @@ struct BrandRoomsSheet: View {
                     }
                 }
 
-                Button { showMoreOptions = true } label: {
-                    Text("brand.rooms.sheet.more", tableName: "Brand")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(rust)
-                        .frame(minHeight: 44)
+                sectionLabel("brand.rooms.sheet.elsewhere")
+                placeCodeField
+
+                if let suggestion = QuickJoinSuggestion.current() {
+                    sectionLabel("brand.rooms.sheet.quick_join")
+                    quickJoin(suggestion)
                 }
-                .buttonStyle(.plain)
-                .padding(.top, 10)
             }
             .padding(.horizontal, 20)
             .padding(.top, 24)
@@ -89,11 +117,6 @@ struct BrandRoomsSheet: View {
         .onDisappear { locationChannelsModel.endLiveRefresh() }
         .onChange(of: locationChannelsModel.permissionState) { newValue in
             if newValue == .authorized { locationChannelsModel.refreshChannels() }
-        }
-        .sheet(isPresented: $showMoreOptions) {
-            LocationChannelsSheet(isPresented: $showMoreOptions)
-                .environmentObject(locationChannelsModel)
-                .environmentObject(peerListModel)
         }
     }
 
@@ -223,6 +246,93 @@ struct BrandRoomsSheet: View {
             }
         }
         .padding(.vertical, 6)
+    }
+
+    /// Go to any place by its geohash code, as bitchat's teleport does.
+    private var placeCodeField: some View {
+        let normalized = customGeohash.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "#", with: "")
+        let isValid = Self.isValidGeohash(normalized)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                HStack(spacing: 2) {
+                    Text(verbatim: "#")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(muted)
+                    TextField(String(localized: "brand.rooms.sheet.place_code", table: "Brand"), text: $customGeohash)
+                        #if os(iOS)
+                        .textInputAutocapitalization(.never)
+                        .keyboardType(.asciiCapable)
+                        #endif
+                        .autocorrectionDisabled(true)
+                        .font(.system(size: 16))
+                        .onChange(of: customGeohash) { newValue in
+                            let allowed = Set("0123456789bcdefghjkmnpqrstuvwxyz")
+                            let filtered = String(newValue.lowercased().filter { allowed.contains($0) }.prefix(12))
+                            if filtered != newValue { customGeohash = filtered }
+                            customError = nil
+                        }
+                }
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(colorScheme == .dark ? 0.08 : 0.7)))
+                Button {
+                    guard isValid else {
+                        customError = String(localized: "brand.rooms.sheet.invalid_code", table: "Brand")
+                        return
+                    }
+                    locationChannelsModel.teleport(to: normalized)
+                    isPresented = false
+                } label: {
+                    Text("brand.rooms.sheet.go", tableName: "Brand")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(ivory)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 44)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(forest))
+                }
+                .buttonStyle(.plain)
+                .opacity(isValid ? 1 : 0.4)
+            }
+            if let customError {
+                Text(verbatim: customError)
+                    .font(.system(size: 12))
+                    .foregroundColor(Color(red: 179/255, green: 38/255, blue: 30/255))
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    /// One tap into the room of the device region's main population center, not the
+    /// person's location; the caption says plainly that the room is public and watched.
+    private func quickJoin(_ suggestion: QuickJoinSuggestion) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button {
+                locationChannelsModel.teleport(to: suggestion.geohash)
+                isPresented = false
+            } label: {
+                HStack {
+                    Text(verbatim: "\(suggestion.flag) \(suggestion.localizedName)")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(textColor)
+                    Spacer()
+                    Text(verbatim: "#\(suggestion.geohash)")
+                        .font(.system(size: 13))
+                        .foregroundColor(muted)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Text(String.localizedStringWithFormat(String(localized: "brand.rooms.sheet.quick_join_note", table: "Brand"), suggestion.localizedName))
+                .font(.system(size: 12))
+                .foregroundColor(muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private static func isValidGeohash(_ value: String) -> Bool {
+        let allowed = Set("0123456789bcdefghjkmnpqrstuvwxyz")
+        return !value.isEmpty && value.count <= 12 && value.allSatisfy { allowed.contains($0) }
     }
 
     // MARK: - Pieces

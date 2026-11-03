@@ -61,7 +61,6 @@
 "brand.room.select" = "Change room";
 "brand.rooms.sheet.nearby" = "Near me, over the Internet";
 "brand.rooms.sheet.favorites" = "My favorites";
-"brand.rooms.sheet.more" = "More options (map, street, precise place)";
 "brand.rooms.sheet.mesh_subtitle" = "Mesh network, over Bluetooth · ~10–50 m · %lld people";
 "brand.rooms.sheet.people" = "%@ · %lld people";
 "brand.rooms.sheet.area_title" = "%@ · %@";
@@ -75,3 +74,11 @@
 "brand.rooms.level.city" = "City";
 "brand.rooms.level.province" = "Region";
 "brand.rooms.level.region" = "Country";
+"brand.rooms.sheet.tor_off" = "Tor is off: every relay you connect to can see your IP address, including relays carrying your private messages.";
+"brand.rooms.sheet.chosen" = "Chosen place";
+"brand.rooms.sheet.elsewhere" = "Go elsewhere";
+"brand.rooms.sheet.place_code" = "place code (geohash)";
+"brand.rooms.sheet.go" = "Go";
+"brand.rooms.sheet.invalid_code" = "This place code isn’t valid.";
+"brand.rooms.sheet.quick_join" = "Your region’s room";
+"brand.rooms.sheet.quick_join_note" = "Where people from %@ tend to gather: the wide area around the main city, not your position. It’s public and well known, so assume it’s watched. It saves typing a code; it doesn’t hide you.";

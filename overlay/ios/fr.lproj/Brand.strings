@@ -61,7 +61,6 @@
 "brand.room.select" = "Changer de salon";
 "brand.rooms.sheet.nearby" = "Près de moi, par Internet";
 "brand.rooms.sheet.favorites" = "Mes favoris";
-"brand.rooms.sheet.more" = "Plus d’options (carte, rue, lieu précis)";
 "brand.rooms.sheet.mesh_subtitle" = "Réseau mesh, par Bluetooth · ~10–50 m · %lld personnes";
 "brand.rooms.sheet.people" = "%@ · %lld personnes";
 "brand.rooms.sheet.area_title" = "%@ · %@";
@@ -75,3 +74,11 @@
 "brand.rooms.level.city" = "Ville";
 "brand.rooms.level.province" = "Région";
 "brand.rooms.level.region" = "Pays";
+"brand.rooms.sheet.tor_off" = "Tor est coupé : chaque relais auquel tu te connectes voit ton adresse IP, y compris ceux qui portent tes messages privés.";
+"brand.rooms.sheet.chosen" = "Lieu choisi";
+"brand.rooms.sheet.elsewhere" = "Aller ailleurs";
+"brand.rooms.sheet.place_code" = "code du lieu (geohash)";
+"brand.rooms.sheet.go" = "Y aller";
+"brand.rooms.sheet.invalid_code" = "Ce code de lieu n’est pas valide.";
+"brand.rooms.sheet.quick_join" = "Salon de ta région";
+"brand.rooms.sheet.quick_join_note" = "Là où se retrouvent les gens de %@ : la grande zone autour de la ville principale, pas ta position. Ce salon est public et connu, considère qu’il est surveillé. Ça évite de taper un code, ça ne te cache pas.";
