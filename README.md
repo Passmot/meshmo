@@ -72,6 +72,13 @@ python3 -B scripts/verify.py android build/android-xxxx/source
 ./scripts/test-android.sh build/android-xxxx/source
 ```
 
+## Suivre bitchat
+
+Essai du 2026-11-03 :
+
+- Sur la branche principale de bitchat (iOS `04995f6`, Android `998f168`, un changement après nos versions de chaque côté), les 25 patches iOS et les 23 patches Android s'appliquent sans conflit, et les deux apps compilent.
+- Sur la version précédente (iOS `v1.7.1`, trois mois et environ 45 000 lignes modifiées avant `v1.8.0`), 13 patches iOS sur 25 ne s'appliquent plus. Une grosse version de bitchat demande donc de refaire environ la moitié des patches iOS. Android `v2.1.0` accepte les 23 patches.
+
 ## Limites
 
 - Pas de clé de signature release Android, pas de distribution store, pas de mise à jour automatique.
