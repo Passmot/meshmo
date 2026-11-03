@@ -1,0 +1,40 @@
+diff --git a/bitchat/App/PrivacyScreen.swift b/bitchat/App/PrivacyScreen.swift
+index 7e42205..cda0402 100644
+--- a/bitchat/App/PrivacyScreen.swift
++++ b/bitchat/App/PrivacyScreen.swift
+@@ -63,18 +63,27 @@ final class PrivacyScreen {
+         // Opaque rather than a blur: blurred large text can stay partly
+         // legible, and the snapshot is stored on disk.
+         let view = UIView(frame: window.bounds)
+-        view.backgroundColor = .systemBackground
++        // Passmot: forest cover with the logo and name instead of "bitchat".
++        view.backgroundColor = UIColor(red: 23/255, green: 75/255, blue: 60/255, alpha: 1)
+         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+ 
++        let logo = UIImageView(image: UIImage(named: "PassmotLogoOnForest"))
++        logo.contentMode = .scaleAspectFit
+         let label = UILabel()
+-        label.text = "bitchat"
+-        label.font = .monospacedSystemFont(ofSize: 22, weight: .medium)
+-        label.textColor = .secondaryLabel
+-        label.translatesAutoresizingMaskIntoConstraints = false
+-        view.addSubview(label)
++        label.text = BrandConfig.displayName
++        label.font = .systemFont(ofSize: 28, weight: .heavy)
++        label.textColor = UIColor(red: 246/255, green: 243/255, blue: 236/255, alpha: 1)
++        let stack = UIStackView(arrangedSubviews: [logo, label])
++        stack.axis = .vertical
++        stack.alignment = .center
++        stack.spacing = 14
++        stack.translatesAutoresizingMaskIntoConstraints = false
++        view.addSubview(stack)
+         NSLayoutConstraint.activate([
+-            label.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+-            label.centerYAnchor.constraint(equalTo: view.centerYAnchor)
++            logo.widthAnchor.constraint(equalToConstant: 84),
++            logo.heightAnchor.constraint(equalToConstant: 66),
++            stack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
++            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+         ])
+ 
+         window.addSubview(view)

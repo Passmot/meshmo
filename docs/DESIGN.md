@@ -230,6 +230,7 @@ Phase 3 (conversations), 2026-10-31 :
   - iOS : zone de saisie à la Signal, « + » rond, champ en pilule et bouton rond envoyer ou micro, en Liquid Glass sur iOS 26 (patch `0014`, `BrandComposerStyle.swift`).
   - iOS : la liste des personnes montre d'abord les conversations en ligne, puis hors ligne, puis les personnes à portée, comme Android (patch `0016`). Appui long sur une conversation : épingler, lu ou non lu, supprimer (patch `0015`, `BrandChatActions.swift`). L'épinglage est gardé par Passmot (`BrandPinnedChats.swift`) car bitchat iOS ne l'a pas ; pas de « masquer » sur iOS, il faudrait toucher aux notifications de bitchat.
   - Glissement à la Signal sur les conversations de l'accueil, deux plateformes : vers la droite « Non lu » ou « Lu » sur billet abricot, vers la gauche « Épingler » (billet forêt), « Masquer » (billet ivoire, Android seulement) et « Supprimer » (billet brique, `scripts/make_brick_note.py`), avec confirmation. Android reprend les actions de bitchat, sans patch (`BrandSwipe.kt`) ; iOS dans `BrandSwipeRow.swift`.
+- Écran de confidentialité (app en arrière-plan) : iOS montre le logo et le nom Passmot sur fond forêt au lieu de « bitchat » (patch `0017`), toujours opaque. Android ne permet pas de dessiner cet écran (bitchat y interdit la capture) ; la tâche prend la couleur forêt pour que le système l'utilise à la place du blanc.
 
 Reste : zone de saisie avec « + », couleurs codées en dur, réglages avancés repliés, boutons pour créer un salon ou un groupe, mode sombre pensé pour la marque.
 

@@ -30,6 +30,12 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.runtime.LaunchedEffect
+import android.os.Build
+import android.app.ActivityManager
+import android.app.Activity
 import kotlinx.coroutines.launch
 import com.bitchat.android.ui.ConversationSummary
 import androidx.compose.runtime.rememberCoroutineScope
@@ -106,6 +112,19 @@ fun BrandHome(
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        // bitchat hides the app's screenshot in Recents; the system shows the task's
+        // background color instead, forest rather than white.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            (context as? Activity)?.setTaskDescription(
+                ActivityManager.TaskDescription.Builder()
+                    .setBackgroundColor(Forest.toArgb())
+                    .setPrimaryColor(Forest.toArgb())
+                    .build()
+            )
+        }
+    }
     var pendingDelete by remember { mutableStateOf<ConversationSummary?>(null) }
 
     Box(
