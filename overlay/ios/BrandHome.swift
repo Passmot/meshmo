@@ -165,38 +165,33 @@ struct BrandHomeView: View {
                     }
                     .accessibilityLabel(Text("brand.home.settings", tableName: "Brand"))
                 }
+                // A compact apricot pill (mockup 4): the band's torn edge is paper enough.
                 Button(action: onOpenRoom) {
-                    HStack(spacing: 12) {
+                    HStack(spacing: 10) {
                         if !inRange.isEmpty {
                             ZStack(alignment: .leading) {
                                 ForEach(Array(inRange.prefix(3).enumerated()), id: \.offset) { index, name in
-                                    BrandNoteView(name: name, size: 32)
-                                        .offset(x: CGFloat(index) * 20)
+                                    BrandNoteView(name: name, size: 28)
+                                        .offset(x: CGFloat(index) * 16)
                                 }
                             }
-                            .frame(width: CGFloat(32 + 20 * (min(inRange.count, 3) - 1)), alignment: .leading)
+                            .frame(width: CGFloat(28 + 16 * (min(inRange.count, 3) - 1)), alignment: .leading)
                         }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(inRangeTitle)
-                                .font(.system(size: 17, weight: .bold))
-                                .foregroundColor(ink)
-                            Text("brand.home.open_room", tableName: "Brand")
-                                .font(.system(size: 14))
-                                .foregroundColor(Color(red: 74/255, green: 21/255, blue: 0))
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundColor(ink)
+                        Text(inRangeTitle)
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundColor(ink)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(ink)
                     }
-                    // Extra leading inset: the torn edge eats into the card's left side.
-                    .padding(.leading, 26)
-                    .padding(.trailing, 18)
-                    .padding(.vertical, 12)
-                    .frame(minHeight: 72)
-                    .background(
-                        Image("passmot_carte_portee")
-                            .resizable(capInsets: EdgeInsets(top: 18, leading: 18, bottom: 18, trailing: 18), resizingMode: .stretch)
-                    )
+                    .padding(.leading, inRange.isEmpty ? 16 : 8)
+                    .padding(.trailing, 14)
+                    .padding(.vertical, 6)
+                    .frame(minHeight: 44)
+                    .background(Capsule().fill(apricot))
+                    .contentShape(Capsule())
                 }
+                .accessibilityHint(Text("brand.home.open_room", tableName: "Brand"))
                 .buttonStyle(.plain)
             }
             .padding(.horizontal, 20)

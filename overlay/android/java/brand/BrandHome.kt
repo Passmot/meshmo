@@ -61,13 +61,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -339,47 +339,39 @@ private fun HomeBand(
 
 @Composable
 private fun InRangeCard(names: List<String>, onClick: () -> Unit) {
+    // A compact apricot pill (mockup 4): the band's torn edge is paper enough.
     val count = names.size
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(end = 8.dp)
-            .nineSlice(R.drawable.passmot_carte_portee, capDp = 18f)
-            .clickable(onClick = onClick)
-            .heightIn(min = 72.dp)
-            // Extra start inset: the torn edge eats into the card's left side.
-            .padding(start = 26.dp, end = 18.dp, top = 12.dp, bottom = 12.dp),
+            .background(Apricot, RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(onClickLabel = stringResource(R.string.brand_home_open_room), onClick = onClick)
+            .heightIn(min = 44.dp)
+            .padding(start = if (count > 0) 8.dp else 16.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
     ) {
         if (count > 0) {
-            Box(Modifier.size(width = (32 + 20 * (minOf(count, 3) - 1)).dp, height = 34.dp)) {
+            Box(Modifier.size(width = (28 + 16 * (minOf(count, 3) - 1)).dp, height = 30.dp)) {
                 names.take(3).forEachIndexed { index, name ->
                     Billet(
                         name = name,
                         variant = index + 1,
-                        size = 32.dp,
+                        size = 28.dp,
                         dark = false,
-                        modifier = Modifier.offset(x = (20 * index).dp),
+                        modifier = Modifier.offset(x = (16 * index).dp),
                     )
                 }
             }
         }
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = if (count == 0) stringResource(R.string.brand_home_nobody)
-                else pluralStringResource(R.plurals.brand_home_in_range, count, count),
-                color = InkOnPaper,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = stringResource(R.string.brand_home_open_room),
-                color = Color(0xFF4A1500),
-                fontSize = 14.sp,
-            )
-        }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = InkOnPaper)
+        Text(
+            text = if (count == 0) stringResource(R.string.brand_home_nobody)
+            else pluralStringResource(R.plurals.brand_home_in_range, count, count),
+            color = InkOnPaper,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = InkOnPaper, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -558,30 +550,5 @@ private fun EmptyConversations() {
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-/** Draws a 9-slice paper background: fixed corners and edges, stretched plain center. */
-@Composable
-private fun Modifier.nineSlice(drawable: Int, capDp: Float): Modifier {
-    val image = ImageBitmap.imageResource(drawable)
-    val density = LocalDensity.current.density
-    return drawBehind {
-        val cap = (capDp * density).roundToInt().coerceAtMost(minOf(image.width, image.height) / 2)
-        val xs = intArrayOf(0, cap, image.width - cap, image.width)
-        val ys = intArrayOf(0, cap, image.height - cap, image.height)
-        val w = size.width.roundToInt()
-        val h = size.height.roundToInt()
-        val dx = intArrayOf(0, cap, w - cap, w)
-        val dy = intArrayOf(0, cap, h - cap, h)
-        for (r in 0..2) for (c in 0..2) {
-            drawImage(
-                image = image,
-                srcOffset = IntOffset(xs[c], ys[r]),
-                srcSize = IntSize(xs[c + 1] - xs[c], ys[r + 1] - ys[r]),
-                dstOffset = IntOffset(dx[c], dy[r]),
-                dstSize = IntSize(dx[c + 1] - dx[c], dy[r + 1] - dy[r]),
-            )
-        }
     }
 }
