@@ -186,6 +186,6 @@ Ces autorisations viennent de bitchat (on ne touche pas au manifeste réseau). G
 | Statut de professionnel ou particulier (DSA) | App Store Connect et Play Console | Quelques minutes |
 | Groupe d'apps `group.fr.passmot.app` | developer.apple.com | Quelques minutes, débloque l'identifiant définitif |
 | Clé de signature Android et signature par Google Play | Mac, puis Play Console | Une heure |
-| Test fermé Google Play, 12 testeurs pendant 14 jours | Play Console | 3 à 4 semaines |
+| Test fermé Google Play, 12 testeurs pendant 14 jours (obligatoire : le compte Play est personnel) | Play Console | 3 à 4 semaines |
 | Bêta TestFlight (jusqu'à 10 000 testeurs par lien public) | App Store Connect | 1 à 2 jours de validation de la bêta |
 | Site en ligne, e-mail contact@passmot.fr actif | Cloudflare | Une heure |
