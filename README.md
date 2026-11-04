@@ -9,7 +9,7 @@ Ce dépôt ne contient pas de fork. Il contient une surcouche (thème, textes, i
 | Android | [bitchat-android](https://github.com/permissionlesstech/bitchat-android) `v2.2.0` | `20501fdfe0d56c7705c377d4a263b01d8f38eeeb` |
 | iOS | [bitchat](https://github.com/permissionlesstech/bitchat) `v1.8.0` | `30c58eee349e172b37f69faa2113c9d5f2c76c23` |
 
-Version Passmot : `0.1.0` (build 3).
+Version Passmot : `1.0.0` (build 4).
 
 ## État
 

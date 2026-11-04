@@ -258,3 +258,5 @@ Phase 3 (conversations), 2026-10-31 :
 - Vault : « Passmot Hub » et « Passmot, Journal de création et décisions ».
 - Assets : `~/Documents/Passmot/passmot-assets-v2/` (LIRE-MOI, manifest, messages) et `passmot-logo-passage-ouvert-v1/README.md`.
 - Capture de l'app actuelle sur Galaxy A15, 2026-10-30.
+
+- Préparation des stores (2026-11-04) : section « Aide » dans les réglages des deux apps (Aide et signalement, Écrire à l'équipe, Conditions d'utilisation), qui ouvre les pages de passmot.fr dans la langue du téléphone, pour la règle 1.2 d'Apple. Textes des demandes d'autorisation iPhone traduits et sans jargon (`InfoPlist.strings`). Version 1.0.0 (build 4). Fiches, questionnaires et démarches dans `docs/STORES.md`.

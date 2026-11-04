@@ -67,6 +67,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -264,6 +265,8 @@ private fun MainSettings(
     }
 
     ShareAppSection(dark)
+
+    HelpSection(dark)
 
     Spacer(Modifier.height(8.dp))
     BrandWipeSetting(viewModel, onWiped = onDismiss)
@@ -796,6 +799,36 @@ private fun SettingsToggle(
             )
         }
         extra()
+    }
+}
+
+/** Help and abuse reports, contact and terms, on Passmot's website in the phone's language. */
+@Composable
+private fun HelpSection(dark: Boolean) {
+    val uriHandler = LocalUriHandler.current
+    val french = java.util.Locale.getDefault().language == "fr"
+    val site = "https://passmot.fr"
+    SettingsSection(stringResource(R.string.brand_settings_help_section), dark) {
+        SettingsLink(
+            title = stringResource(R.string.brand_settings_help),
+            hint = stringResource(R.string.brand_settings_help_hint),
+            dark = dark,
+            onClick = { runCatching { uriHandler.openUri(site + if (french) "/aide/" else "/en/help/") } },
+        )
+        SettingsDivider()
+        SettingsLink(
+            title = stringResource(R.string.brand_settings_contact),
+            hint = stringResource(R.string.brand_settings_contact_hint),
+            dark = dark,
+            onClick = { runCatching { uriHandler.openUri("mailto:contact@passmot.fr") } },
+        )
+        SettingsDivider()
+        SettingsLink(
+            title = stringResource(R.string.brand_settings_terms),
+            hint = stringResource(R.string.brand_settings_terms_hint),
+            dark = dark,
+            onClick = { runCatching { uriHandler.openUri(site + if (french) "/conditions/" else "/en/terms/") } },
+        )
     }
 }
 

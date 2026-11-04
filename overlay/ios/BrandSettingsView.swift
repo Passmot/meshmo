@@ -94,6 +94,23 @@ struct BrandSettingsView: View {
                         .buttonStyle(.plain)
                     }
 
+                    BrandSettingsSection("brand.settings.help.section") {
+                        Link(destination: BrandSite.url(BrandSite.helpPath)) {
+                            BrandSettingsLink(title: "brand.settings.help", hint: "brand.settings.help.hint")
+                        }
+                        .buttonStyle(.plain)
+                        BrandSettingsDivider()
+                        Link(destination: BrandSite.contactURL) {
+                            BrandSettingsLink(title: "brand.settings.contact", hint: "brand.settings.contact.hint")
+                        }
+                        .buttonStyle(.plain)
+                        BrandSettingsDivider()
+                        Link(destination: BrandSite.url(BrandSite.termsPath)) {
+                            BrandSettingsLink(title: "brand.settings.terms", hint: "brand.settings.terms.hint")
+                        }
+                        .buttonStyle(.plain)
+                    }
+
                     if let onPanicWipe {
                         wipe(onPanicWipe)
                     }
@@ -589,4 +606,13 @@ struct BrandAppearancePicker: View {
         case .dark: return "brand.settings.theme.dark"
         }
     }
+}
+
+/// Passmot's website pages, in the phone's language: help and abuse reports, terms, contact.
+enum BrandSite {
+    static let contactURL = URL(string: "mailto:contact@passmot.fr")!
+    private static var isFrench: Bool { Locale.preferredLanguages.first?.hasPrefix("fr") ?? false }
+    static var helpPath: String { isFrench ? "/aide/" : "/en/help/" }
+    static var termsPath: String { isFrench ? "/conditions/" : "/en/terms/" }
+    static func url(_ path: String) -> URL { URL(string: "https://passmot.fr" + path)! }
 }

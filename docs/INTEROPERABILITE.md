@@ -37,13 +37,15 @@ Chaque ligne se teste dans les deux sens, sans Internet pour les colonnes mesh.
 | Passmot Android | bitchat iOS v1.8.0 | OK | OK | OK | | | | |
 | Passmot iOS | bitchat Android v2.2.0 | | | | | | | |
 | Passmot iOS | bitchat iOS v1.8.0 | | | | | | | |
-| Passmot Android | Passmot iOS | | | | | | | |
+| Passmot Android | Passmot iOS | OK | OK | OK | | OK | | OK |
 | Passmot Android | Passmot Android | | | | | | | |
 | Passmot iOS | Passmot iOS | | | | | | | |
 
 Essais réalisés :
 
 - 2026-10-30, Passmot Android 0.1.0 sur Samsung Galaxy A15 (SM-A155F, Android 16) et bitchat iOS v1.8.0 sur iPhone 17 Pro Max (iOS 27.0.1) : découverte, message public et message privé validés. État d'Internet non relevé. Le reste de la ligne n'a pas été testé.
+
+- 2026-11-03, Passmot Android (Galaxy A15) et Passmot iOS (iPhone 17 Pro Max), essais menés par Marius : découverte, messages publics, messages privés dans les deux sens, relais et écran éteint validés. Les messages privés Android vers iPhone n'arrivaient pas tant que bitchat utilisait aussi le Bluetooth de l'iPhone (voir plus bas) ; une fois son Bluetooth coupé, ils passent. Le même jour, Passmot Android et bitchat iOS échangent toujours sans problème. QR et reconnexion non relevés.
 
 Pour chaque essai, noter la version de l'OS, le modèle, la version de chaque client et le résultat. Utiliser des appareils et des messages de test, sans numéro de série ni position réelle.
 

@@ -188,3 +188,11 @@
 "brand.settings.theme.system" = "Système";
 "brand.settings.theme.light" = "Clair";
 "brand.settings.theme.dark" = "Sombre";
+
+"brand.settings.help.section" = "Aide";
+"brand.settings.help" = "Aide et signalement";
+"brand.settings.help.hint" = "Bloquer quelqu’un, signaler un abus, régler un problème.";
+"brand.settings.contact" = "Écrire à l’équipe";
+"brand.settings.contact.hint" = "contact@passmot.fr";
+"brand.settings.terms" = "Conditions d’utilisation";
+"brand.settings.terms.hint" = "Les règles pour utiliser Passmot.";

@@ -242,4 +242,11 @@
     <string name="brand_bitchat_notice_fix">To avoid this, turn off bitchat\'s nearby devices access in its settings, or remove one of the two apps.</string>
     <string name="brand_bitchat_notice_open">Open bitchat settings</string>
     <string name="brand_bitchat_notice_later">Later</string>
+    <string name="brand_settings_help_section">Help</string>
+    <string name="brand_settings_help">Help and reporting</string>
+    <string name="brand_settings_help_hint">Block someone, report abuse, fix a problem.</string>
+    <string name="brand_settings_contact">Write to the team</string>
+    <string name="brand_settings_contact_hint">contact@passmot.fr</string>
+    <string name="brand_settings_terms">Terms of use</string>
+    <string name="brand_settings_terms_hint">The rules for using Passmot.</string>
 </resources>
