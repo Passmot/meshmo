@@ -260,3 +260,5 @@ Phase 3 (conversations), 2026-10-31 :
 - Capture de l'app actuelle sur Galaxy A15, 2026-10-30.
 
 - Préparation des stores (2026-11-04) : section « Aide » dans les réglages des deux apps (Aide et signalement, Écrire à l'équipe, Conditions d'utilisation), qui ouvre les pages de passmot.fr dans la langue du téléphone, pour la règle 1.2 d'Apple. Textes des demandes d'autorisation iPhone traduits et sans jargon (`InfoPlist.strings`). Version 1.0.0 (build 4). Fiches, questionnaires et démarches dans `docs/STORES.md`.
+
+- Gestes de fermeture (2026-11-04) : sur iPhone, glisser depuis le bord gauche revient en arrière dans les réglages (rétabli malgré la barre de navigation masquée, `BrandGestures.swift`) et ferme une conversation privée comme la flèche retour (patch `0028`). Les feuilles (réglages, Infos, salons, conversations) se ferment en glissant vers le bas. Android le faisait déjà : feuilles qui glissent vers le bas et geste retour du système partout.
