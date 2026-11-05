@@ -44,11 +44,7 @@ private const val PREFS = "passmot_bitchat_notice"
 private const val SNOOZED_UNTIL = "snoozed_until"
 private const val SNOOZE_MS = 7L * 24 * 3600 * 1000
 
-/**
- * bitchat and Passmot advertise the same Bluetooth service, so on one phone a private message for
- * Passmot can land in bitchat. Nothing in the network can tell them apart; this card only tells
- * the person, while bitchat is installed.
- */
+/** Installation is a hint, not evidence that bitchat is using Bluetooth. */
 @Composable
 fun BrandBitchatNoticeCard(modifier: Modifier = Modifier) {
     val context = LocalContext.current

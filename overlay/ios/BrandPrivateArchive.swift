@@ -131,7 +131,7 @@ final class BrandPrivateArchive {
 }
 
 /// SQLite storage behind `BrandPrivateArchive`. Every method runs on `queue`.
-private final class BrandHistoryDatabase: @unchecked Sendable {
+final class BrandHistoryDatabase: @unchecked Sendable {
     struct SavedConversation {
         let conversationID: String
         let isUnread: Bool
@@ -145,7 +145,24 @@ private final class BrandHistoryDatabase: @unchecked Sendable {
     private static let schemaVersion: Int32 = 1
 
     private let queue = DispatchQueue(label: "passmot.private-history")
-    private let cipher = BrandHistoryCipher()
+    private let cipher: BrandHistoryCipher
+    private let storageURL: URL?
+
+    init(url: URL? = BrandHistoryDatabase.databaseURL(), cipher: BrandHistoryCipher = BrandHistoryCipher()) {
+        self.storageURL = url
+        self.cipher = cipher
+    }
+
+    func close() {
+        queue.sync {
+            if let db { sqlite3_close(db) }
+            db = nil
+        }
+    }
+
+    deinit {
+        if let db { sqlite3_close(db) }
+    }
     private var db: OpaquePointer?
     private var writesSinceGlobalPrune = 0
 
@@ -255,7 +272,7 @@ private final class BrandHistoryDatabase: @unchecked Sendable {
                 sqlite3_close(db)
                 db = nil
             }
-            guard let url = Self.databaseURL() else { return }
+            guard let url = storageURL else { return }
             for suffix in ["", "-wal", "-shm"] {
                 try? FileManager.default.removeItem(atPath: url.path + suffix)
             }
@@ -266,7 +283,7 @@ private final class BrandHistoryDatabase: @unchecked Sendable {
 
     private func openIfNeeded() -> Bool {
         if db != nil { return true }
-        guard let url = Self.databaseURL() else { return false }
+        guard let url = storageURL else { return false }
         let directory = url.deletingLastPathComponent()
         try? FileManager.default.createDirectory(
             at: directory,
@@ -348,7 +365,7 @@ private final class BrandHistoryDatabase: @unchecked Sendable {
         execute("PRAGMA incremental_vacuum(128)")
     }
 
-    private static func databaseURL() -> URL? {
+    static func databaseURL() -> URL? {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
             .appendingPathComponent("passmot", isDirectory: true)
             .appendingPathComponent("private_conversations.db")
@@ -422,7 +439,7 @@ private final class BrandHistoryDatabase: @unchecked Sendable {
 }
 
 /// AES-GCM envelope with the same layout as Android's `AndroidConversationStorageCipher`.
-private final class BrandHistoryCipher {
+final class BrandHistoryCipher {
     private static let envelopeVersion: UInt8 = 1
     private static let nonceBytes = 12
     private static let account = "passmot.private-history-key"
@@ -437,6 +454,16 @@ private final class BrandHistoryCipher {
     }
 
     private var cachedKey: SymmetricKey?
+    private let service: String
+
+    init(service: String = BrandConfig.keychainService) {
+        self.service = service
+    }
+
+    enum StorageError: Error {
+        case keychain(OSStatus)
+        case invalidStoredKey
+    }
 
     func encrypt(_ plaintext: Data, associatedData: Data) throws -> Data {
         let sealed = try AES.GCM.seal(plaintext, using: try key(createIfMissing: true), authenticating: associatedData)
@@ -457,18 +484,18 @@ private final class BrandHistoryCipher {
 
     func destroyKey() {
         cachedKey = nil
-        SecItemDelete(Self.keyQuery() as CFDictionary)
+        SecItemDelete(keyQuery() as CFDictionary)
     }
 
     private func key(createIfMissing: Bool) throws -> SymmetricKey {
         if let cachedKey { return cachedKey }
         let key: SymmetricKey
-        if let stored = Self.loadStoredKey() {
+        if let stored = try loadStoredKey() {
             key = try Self.symmetricKey(from: stored)
         } else if createIfMissing {
             let stored = try Self.makeStoredKey()
             key = try Self.symmetricKey(from: stored)
-            try Self.save(stored)
+            try save(stored)
         } else {
             throw CryptoKitError.authenticationFailure
         }
@@ -503,32 +530,36 @@ private final class BrandHistoryCipher {
         )
     }
 
-    private static func keyQuery() -> [String: Any] {
+    private func keyQuery() -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: BrandConfig.keychainService,
-            kSecAttrAccount as String: account,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: Self.account,
         ]
     }
 
-    private static func loadStoredKey() -> StoredKey? {
+    private func loadStoredKey() throws -> StoredKey? {
         var query = keyQuery()
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         var result: AnyObject?
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess, let data = result as? Data else {
-            return nil
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        // Locked/inaccessible/corrupt is not absent. Never replace a key on a read error.
+        if status == errSecItemNotFound { return nil }
+        guard status == errSecSuccess else { throw StorageError.keychain(status) }
+        guard let data = result as? Data,
+              let stored = try? PropertyListDecoder().decode(StoredKey.self, from: data) else {
+            throw StorageError.invalidStoredKey
         }
-        return try? PropertyListDecoder().decode(StoredKey.self, from: data)
+        return stored
     }
 
-    private static func save(_ stored: StoredKey) throws {
-        SecItemDelete(keyQuery() as CFDictionary)
+    private func save(_ stored: StoredKey) throws {
         var add = keyQuery()
         add[kSecValueData as String] = try PropertyListEncoder().encode(stored)
         add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        guard SecItemAdd(add as CFDictionary, nil) == errSecSuccess else {
-            throw CryptoKitError.underlyingCoreCryptoError(error: 0)
-        }
+        // A concurrent writer must not replace an existing key either.
+        let status = SecItemAdd(add as CFDictionary, nil)
+        guard status == errSecSuccess else { throw StorageError.keychain(status) }
     }
 }

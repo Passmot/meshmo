@@ -80,25 +80,21 @@ struct BrandConversationTitle: View {
     let onTap: () -> Void
     @ThemedPalette private var palette
 
+    private var secured: Bool {
+        headerState.encryptionStatus == .noiseSecured || headerState.encryptionStatus == .noiseVerified
+    }
+
     private var status: String {
         if headerState.isGroupConversation { return String(localized: "brand.dm.status_group", table: "Brand") }
-        let secured: Bool = {
-            switch headerState.encryptionStatus {
-            case .noiseSecured, .noiseVerified: return true
-            default: return false
-            }
-        }()
+        let route: BrandConnectionState.Route
         switch headerState.availability {
-        case .nostrAvailable: return String(localized: "brand.dm.status_internet", table: "Brand")
-        case .bluetoothConnected, .meshReachable:
-            return secured
-                ? String(localized: "brand.dm.status_encrypted_in_range", table: "Brand")
-                : String(localized: "brand.dm.status_in_range", table: "Brand")
-        case .offline:
-            return secured
-                ? String(localized: "brand.dm.status_encrypted", table: "Brand")
-                : String(localized: "brand.dm.status_out_of_range", table: "Brand")
+        case .nostrAvailable: route = .internet
+        case .bluetoothConnected, .meshReachable: route = .nearby
+        case .offline: route = .offline
         }
+        let key = BrandConnectionState.privateStatus(route: route, secured: secured,
+            connecting: headerState.encryptionStatus == .noiseHandshaking)
+        return NSLocalizedString(key, tableName: "Brand", comment: "Connection state")
     }
 
     var body: some View {
@@ -111,9 +107,12 @@ struct BrandConversationTitle: View {
                         .foregroundColor(palette.primary)
                         .lineLimit(1)
                     HStack(spacing: 4) {
-                        Image(systemName: "lock.fill")
-                            .font(.brand(size: 10))
-                            .foregroundColor(BrandColor.rust)
+                        if secured || headerState.isGroupConversation {
+                            Image(systemName: "lock.fill")
+                                .font(.brand(size: 10))
+                                .foregroundColor(BrandColor.rust)
+                                .accessibilityHidden(true)
+                        }
                         Text(status)
                             .font(.brand(size: 12))
                             .foregroundColor(palette.secondary)

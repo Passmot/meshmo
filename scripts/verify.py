@@ -14,6 +14,7 @@ ALLOWED={
     'app/build.gradle.kts','app/src/main/AndroidManifest.xml',
     'app/src/debug/AndroidManifest.xml','app/src/debug/java/com/bitchat/android/testhook/TestHookReceiver.kt',
     'app/src/test/kotlin/com/bitchat/android/util/BrandReleasePolicyTest.kt',
+    'app/src/test/kotlin/com/bitchat/android/brand/BrandConnectionStateTest.kt',
     'app/src/test/kotlin/com/bitchat/android/mesh/BluetoothHandleLifecycleTest.kt',
     ANDROID_PACKAGE+'mesh/BluetoothGattServerManager.kt',
     ANDROID_PACKAGE+'mesh/BluetoothGattClientManager.kt',
@@ -25,6 +26,7 @@ ALLOWED={
     'app/src/main/res/drawable/ic_launcher_*.xml','app/src/main/res/drawable-*/passmot_*.webp','app/src/main/res/values/brand.xml','app/src/main/res/values-fr/brand.xml','app/src/main/res/font/brand_*.ttf',
     'app/src/debug/res/values*/strings.xml','app/src/release/res/values*/strings.xml'],
  'ios': [
+    'bitchatTests/BrandReliabilityTests.swift',
     'Configs/Debug.xcconfig','Configs/Release.xcconfig','bitchat.xcodeproj/project.pbxproj',
     'bitchat/Info.plist','bitchatShareExtension/Info.plist',
     'bitchat/BitchatApp.swift','bitchat/App/AppRuntime.swift','bitchat/Views/ContentView.swift','bitchat/ViewModels/ChatMessageFormatter.swift','bitchat/Views/Components/TextMessageView.swift','bitchat/Views/MessageListView.swift','bitchat/Views/ContentSheetViews.swift','bitchat/Views/Components/MeshEmptyStateView.swift','bitchat/Views/ContentComposerView.swift','bitchat/Views/Media/MediaMessageView.swift','bitchat/App/PeerListModel.swift','bitchat/App/PrivacyScreen.swift','bitchat/ViewModels/ChatViewModel.swift','bitchat/Utils/Theme.swift',

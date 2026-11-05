@@ -1,6 +1,6 @@
 # Passmot
 
-Passmot est un client Android et iOS du réseau [bitchat](https://github.com/permissionlesstech/bitchat) : messagerie pair à pair par Bluetooth, sans compte ni serveur, avec Nostr en complément.
+Passmot est un client Android et iOS du réseau [bitchat](https://github.com/permissionlesstech/bitchat) : messagerie pair à pair par Bluetooth, avec Nostr en complément pour les échanges par Internet.
 
 Ce dépôt ne contient pas de fork. Il contient une surcouche (thème, textes, identité d'installation, quelques correctifs) appliquée par script sur une version précise des sources officielles. Le réseau, les trames, la cryptographie et les formats QR restent ceux de bitchat, et les scripts refusent toute modification hors de ce périmètre.
 
@@ -9,15 +9,15 @@ Ce dépôt ne contient pas de fork. Il contient une surcouche (thème, textes, i
 | Android | [bitchat-android](https://github.com/permissionlesstech/bitchat-android) `v2.2.0` | `20501fdfe0d56c7705c377d4a263b01d8f38eeeb` |
 | iOS | [bitchat](https://github.com/permissionlesstech/bitchat) `v1.8.0` | `30c58eee349e172b37f69faa2113c9d5f2c76c23` |
 
-Version Passmot : `1.0.0` (build 4).
+Version Passmot : `1.0.0` (build 5).
 
 ## État
 
 Projet expérimental, aucune version publiée sur un store.
 
-- Android : APK debug compilé, 108 tests ciblés au vert (protocole, Noise, relais, politique APK, cycle de vie Bluetooth). Un échange avec bitchat iOS a été observé.
-- iOS : build Release compilé, signé, installé et lancé sur iPhone. 65 tests de protocole au vert sur simulateur.
-- Interopérabilité sur téléphones : découverte, message public et message privé validés entre Passmot Android et bitchat iOS. Le reste de la matrice est à faire : voir [docs/INTEROPERABILITE.md](docs/INTEROPERABILITE.md).
+- Android, build 5 — APK debug universel compilé, signature vérifiée et 114 tests ciblés réussis. Essais radio sur téléphones encore nécessaires.
+- iOS, build 5 — Release/mainnet compilé, 72 tests réussis sur simulateur. La signature appareil reste bloquée par les profils de l'app et de l'extension, qui ne contiennent pas l'App Group actuel.
+- Les échanges observés avec les anciennes versions ne valident pas ce build. Résultats, limites et procédure de test dans [la validation du build 5](docs/VALIDATION-1.0.0-5.md). La matrice historique reste dans [INTEROPERABILITE.md](docs/INTEROPERABILITE.md).
 
 ## Contenu
 
@@ -70,6 +70,7 @@ Si le clone SwiftPM échoue sur une connexion lente, `scripts/seed-ios-dependenc
 ```sh
 python3 -B scripts/verify.py android build/android-xxxx/source
 ./scripts/test-android.sh build/android-xxxx/source
+./scripts/test-ios.sh build/ios-xxxx/source IDENTIFIANT_SIMULATEUR
 ```
 
 ## Suivre bitchat
@@ -86,7 +87,7 @@ Essai du 2026-11-03 :
 
 ## Limites
 
-- Pas de clé de signature release Android, pas de distribution store, pas de mise à jour automatique.
+- Aucune distribution store ni mise à jour automatique. Le build 5 de cette validation est signé en debug Android ; la clé d’envoi décrite plus haut n’a pas servi à ce livrable.
 - Les builds ne sont pas reproductibles bit pour bit, et la reconstruction sur une machine vierge n'a pas été testée.
 
 ## Licence

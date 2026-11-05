@@ -117,6 +117,7 @@ struct BrandHomeView: View {
                 .ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    BrandDiagnosticsCard()
                     BrandBitchatNoticeCard()
                     Text("brand.home.conversations", tableName: "Brand")
                         .font(.title2.weight(.heavy))

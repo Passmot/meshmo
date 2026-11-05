@@ -167,7 +167,7 @@
     <string name="brand_settings_tor_connected">Tor connected (%1$d%%)</string>
     <string name="brand_settings_tor_disconnected">Tor disconnected</string>
     <string name="brand_settings_background">Run in the background</string>
-    <string name="brand_settings_background_hint">The Bluetooth network stays on when the app is closed.</string>
+    <string name="brand_settings_background_hint">Allows background exchanges. The system may interrupt them, especially after a force stop.</string>
     <string name="brand_settings_spam">Spam filter</string>
     <string name="brand_settings_spam_hint">Hides people in rooms who post too fast, repeat themselves or flood links.</string>
     <string name="brand_settings_advanced">Advanced settings</string>
@@ -239,8 +239,8 @@
     <string name="brand_attach_camera">Camera</string>
     <string name="brand_attach_file">File</string>
     <string name="brand_bitchat_notice_title">bitchat is also on this phone</string>
-    <string name="brand_bitchat_notice_body">Both apps share Bluetooth. While bitchat uses it, private messages meant for you may reach bitchat instead of Passmot.</string>
-    <string name="brand_bitchat_notice_fix">To avoid this, turn off bitchat\'s nearby devices access in its settings, or remove one of the two apps.</string>
+    <string name="brand_bitchat_notice_body">If bitchat also uses Bluetooth on this phone, private exchanges may fail. Its presence does not mean its Bluetooth is active.</string>
+    <string name="brand_bitchat_notice_fix">For a test, disable bitchat’s nearby devices access in its settings, then retry in both directions.</string>
     <string name="brand_bitchat_notice_open">Open bitchat settings</string>
     <string name="brand_bitchat_notice_later">Later</string>
     <string name="brand_settings_help_section">Help</string>
@@ -250,4 +250,25 @@
     <string name="brand_settings_contact_hint">contact@passmot.fr</string>
     <string name="brand_settings_terms">Terms of use</string>
     <string name="brand_settings_terms_hint">The rules for using Passmot.</string>
+    <string name="brand_diagnostic_title">Nearby connection</string>
+    <string name="brand_diagnostic_show">Show diagnostics</string>
+    <string name="brand_diagnostic_hide">Hide details</string>
+    <string name="brand_diagnostic_unavailable">Bluetooth unavailable</string>
+    <string name="brand_diagnostic_unavailable_help">This device has no usable Bluetooth connection. Internet rooms are a separate mode.</string>
+    <string name="brand_diagnostic_denied">Permission needed</string>
+    <string name="brand_diagnostic_denied_help">Check Passmot permissions in your phone settings, then return to the app.</string>
+    <string name="brand_diagnostic_off">Bluetooth is off</string>
+    <string name="brand_diagnostic_off_help">Turn on Bluetooth in your phone settings. In airplane mode, turn it back on separately.</string>
+    <string name="brand_diagnostic_location_off">Location services are off</string>
+    <string name="brand_diagnostic_location_off_help">This Android version uses location services to discover phones. Enable them in settings, then return here.</string>
+    <string name="brand_diagnostic_starting">Checking Bluetooth state</string>
+    <string name="brand_diagnostic_starting_help">Wait a moment. If this state persists, check Bluetooth and permissions in your phone settings.</string>
+    <string name="brand_diagnostic_ready">Bluetooth on · no phones detected</string>
+    <string name="brand_diagnostic_ready_help">Open Passmot or bitchat on another nearby phone with Bluetooth enabled. This state does not prove that scanning works or that a message will be delivered.</string>
+    <string name="brand_diagnostic_peers">Phones detected</string>
+    <string name="brand_diagnostic_peers_help">Try a public message and a private message in both directions. A detected phone does not guarantee delivery of every message.</string>
+    <string name="brand_diagnostic_scope">These diagnostics concern nearby Bluetooth communication. Internet rooms are separate. For an offline test, disable Wi-Fi and mobile data on every phone and keep Bluetooth enabled.</string>
+    <string name="brand_diagnostic_background">The system may slow or interrupt exchanges while the screen is locked or the app is in the background. Force-quitting the app is a separate case.</string>
+    <string name="brand_diagnostic_settings">Open settings</string>
+    <string name="brand_dm_status_encrypted_offline">Out of range · encrypted session</string>
 </resources>

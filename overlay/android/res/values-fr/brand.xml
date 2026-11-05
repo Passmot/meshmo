@@ -167,7 +167,7 @@
     <string name="brand_settings_tor_connected">Tor connecté (%1$d %%)</string>
     <string name="brand_settings_tor_disconnected">Tor déconnecté</string>
     <string name="brand_settings_background">Fonctionner en arrière-plan</string>
-    <string name="brand_settings_background_hint">Le réseau Bluetooth reste actif quand l’app est fermée.</string>
+    <string name="brand_settings_background_hint">Autorise les échanges en arrière-plan. Le système peut les interrompre, notamment après un arrêt forcé.</string>
     <string name="brand_settings_spam">Filtre anti-spam</string>
     <string name="brand_settings_spam_hint">Cache dans les salons ceux qui écrivent trop vite, se répètent ou envoient trop de liens.</string>
     <string name="brand_settings_advanced">Réglages avancés</string>
@@ -239,8 +239,8 @@
     <string name="brand_attach_camera">Appareil photo</string>
     <string name="brand_attach_file">Fichier</string>
     <string name="brand_bitchat_notice_title">bitchat est aussi sur ce téléphone</string>
-    <string name="brand_bitchat_notice_body">Les deux apps se partagent le Bluetooth. Tant que bitchat l\'utilise, des messages privés pour toi peuvent arriver dans bitchat au lieu de Passmot.</string>
-    <string name="brand_bitchat_notice_fix">Pour l\'éviter, coupe l\'accès aux appareils à proximité de bitchat dans ses réglages, ou supprime l\'une des deux apps.</string>
+    <string name="brand_bitchat_notice_body">Si bitchat utilise aussi le Bluetooth sur ce téléphone, les échanges privés peuvent échouer. Sa présence ne prouve pas que son Bluetooth est actif.</string>
+    <string name="brand_bitchat_notice_fix">Pour tester, coupe l’accès aux appareils à proximité de bitchat dans ses réglages, puis réessaie dans les 2 sens.</string>
     <string name="brand_bitchat_notice_open">Ouvrir les réglages de bitchat</string>
     <string name="brand_bitchat_notice_later">Plus tard</string>
     <string name="brand_settings_help_section">Aide</string>
@@ -250,4 +250,25 @@
     <string name="brand_settings_contact_hint">contact@passmot.fr</string>
     <string name="brand_settings_terms">Conditions d’utilisation</string>
     <string name="brand_settings_terms_hint">Les règles pour utiliser Passmot.</string>
+    <string name="brand_diagnostic_title">Connexion de proximité</string>
+    <string name="brand_diagnostic_show">Afficher le diagnostic</string>
+    <string name="brand_diagnostic_hide">Masquer les détails</string>
+    <string name="brand_diagnostic_unavailable">Bluetooth indisponible</string>
+    <string name="brand_diagnostic_unavailable_help">Cet appareil ne propose pas de connexion Bluetooth utilisable. Les salons Internet constituent un mode distinct.</string>
+    <string name="brand_diagnostic_denied">Autorisation manquante</string>
+    <string name="brand_diagnostic_denied_help">Vérifie les autorisations de Passmot dans les réglages du téléphone, puis reviens dans l’app.</string>
+    <string name="brand_diagnostic_off">Bluetooth désactivé</string>
+    <string name="brand_diagnostic_off_help">Active le Bluetooth dans les réglages du téléphone. En mode avion, réactive-le séparément.</string>
+    <string name="brand_diagnostic_location_off">Services de localisation désactivés</string>
+    <string name="brand_diagnostic_location_off_help">Cette version Android utilise les services de localisation pour la découverte des téléphones. Active-les dans les réglages, puis reviens ici.</string>
+    <string name="brand_diagnostic_starting">État Bluetooth en cours de lecture</string>
+    <string name="brand_diagnostic_starting_help">Attends quelques instants. Si cet état persiste, vérifie le Bluetooth et les autorisations dans les réglages du téléphone.</string>
+    <string name="brand_diagnostic_ready">Bluetooth activé · aucun téléphone détecté</string>
+    <string name="brand_diagnostic_ready_help">Ouvre Passmot ou bitchat sur un autre téléphone proche, avec son Bluetooth actif. Cet état ne prouve pas que le scanner fonctionne ou qu’un message sera livré.</string>
+    <string name="brand_diagnostic_peers">Des téléphones sont détectés</string>
+    <string name="brand_diagnostic_peers_help">Essaie un message public puis un message privé dans les 2 sens. Un téléphone détecté ne garantit pas la livraison de chaque message.</string>
+    <string name="brand_diagnostic_scope">Ce diagnostic concerne la proximité par Bluetooth. Les salons Internet restent distincts. Pour un essai sans Internet, coupe le Wi-Fi et les données mobiles sur tous les téléphones, puis garde le Bluetooth actif.</string>
+    <string name="brand_diagnostic_background">Écran verrouillé et arrière-plan peuvent ralentir ou interrompre les échanges selon le système. Fermer de force l’app est un cas différent.</string>
+    <string name="brand_diagnostic_settings">Ouvrir les réglages</string>
+    <string name="brand_dm_status_encrypted_offline">Hors de portée · session chiffrée</string>
 </resources>

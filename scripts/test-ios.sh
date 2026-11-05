@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Tests use the simulator's test network; no radio or phone installation is implied.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SOURCE="${1:?Usage: test-ios.sh <prepared-source-directory> <simulator-id>}"
+SIMULATOR="${2:?Supply an existing iOS simulator identifier}"
+python3 -B "$ROOT/scripts/verify.py" ios "$SOURCE"
+SOURCE="$(cd "$SOURCE" && pwd)"
+BASE="$(dirname "$SOURCE")"
+cd "$SOURCE"
+xcodebuild -project bitchat.xcodeproj -scheme 'bitchat (iOS)' \
+  -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIMULATOR" \
+  -derivedDataPath "$BASE/DerivedData-simulator-debug" \
+  -clonedSourcePackagesDirPath "$BASE/SourcePackages" \
+  -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates \
+  -parallel-testing-enabled NO \
+  -only-testing:bitchatTests_iOS/BrandReliabilityTests \
+  -only-testing:bitchatTests_iOS/PacketsTests \
+  -only-testing:bitchatTests_iOS/PacketPayloadCapInteropTests \
+  -only-testing:bitchatTests_iOS/NoiseProtocolTests \
+  -only-testing:bitchatTests_iOS/VerificationServiceTests \
+  -only-testing:bitchatTests_iOS/NostrProtocolTests \
+  CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=YES CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= test

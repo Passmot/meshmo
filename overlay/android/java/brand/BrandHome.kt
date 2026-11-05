@@ -154,6 +154,7 @@ fun BrandHome(
             contentPadding = PaddingValues(top = bandHeight, bottom = 120.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
+            item { BrandDiagnosticsCard(peerCount = connectedPeers.size) }
             item { BrandBitchatNoticeCard() }
             item {
                 Text(

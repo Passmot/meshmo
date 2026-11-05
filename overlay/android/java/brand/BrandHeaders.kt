@@ -94,14 +94,14 @@ fun BrandConversationHeader(
     onShowDetails: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit,
 ) {
-    val status = when {
-        overInternet -> stringResource(R.string.brand_dm_status_internet)
-        sessionState == "established" && isConnected -> stringResource(R.string.brand_dm_status_encrypted_in_range)
-        sessionState == "established" -> stringResource(R.string.brand_dm_status_encrypted)
-        sessionState == "handshaking" -> stringResource(R.string.brand_dm_status_connecting)
-        isConnected -> stringResource(R.string.brand_dm_status_in_range)
-        else -> stringResource(R.string.brand_dm_status_out_of_range)
-    }
+    val status = stringResource(when (brandPrivateStatus(sessionState, isConnected, overInternet)) {
+        BrandPrivateStatus.INTERNET -> R.string.brand_dm_status_internet
+        BrandPrivateStatus.SECURED -> R.string.brand_dm_status_encrypted_in_range
+        BrandPrivateStatus.ENCRYPTED_OFFLINE -> R.string.brand_dm_status_encrypted_offline
+        BrandPrivateStatus.CONNECTING -> R.string.brand_dm_status_connecting
+        BrandPrivateStatus.NEARBY -> R.string.brand_dm_status_in_range
+        BrandPrivateStatus.OFFLINE -> R.string.brand_dm_status_out_of_range
+    })
     HeaderRow(height = height, onBack = onBack, backLabel = stringResource(R.string.brand_header_back), actions = actions) {
         val detailsLabel = stringResource(R.string.verify_title)
         Row(

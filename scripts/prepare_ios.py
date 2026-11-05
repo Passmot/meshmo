@@ -25,6 +25,8 @@ def configure(root, dest, cfg, replace):
     replace(pbx,'ASSETCATALOG_COMPILER_APPICON_NAME = AppIconDebug;', 'ASSETCATALOG_COMPILER_APPICON_NAME = PassmotIcon;',2)
     replace(pbx,'ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;', 'ASSETCATALOG_COMPILER_APPICON_NAME = PassmotIcon;',2)
     replace(pbx,'ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;', 'ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;',4)
+    for test in (root/'overlay/ios-tests').glob('*.swift'):
+        shutil.copy2(test, dest/'bitchatTests'/test.name)
     # Preserve the selected upstream Xcode project and its target membership.
     target=dest/'bitchat/Brand'
     shutil.copytree(root/'overlay/ios',target,ignore=shutil.ignore_patterns('Assets.xcassets','copy.json'))

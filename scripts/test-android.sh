@@ -8,6 +8,7 @@ export JAVA_HOME="${PASSMOT_JAVA_HOME:-/Applications/Android Studio.app/Contents
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 cd "$SOURCE"
 ./gradlew "-Dorg.gradle.java.home=$JAVA_HOME" --no-daemon :app:testDebugUnitTest \
+  --tests 'com.bitchat.android.brand.BrandConnectionStateTest' \
   --tests 'com.bitchat.android.util.BrandReleasePolicyTest' \
   --tests 'com.bitchat.android.util.ApkDownloadSourceTest' \
   --tests 'com.bitchat.android.util.GitHubReleaseClientTest' \

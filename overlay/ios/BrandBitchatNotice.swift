@@ -3,9 +3,7 @@ import SwiftUI
 import UIKit
 #endif
 
-/// bitchat and Passmot advertise the same Bluetooth service, so on one phone a private message
-/// for Passmot can land in bitchat. Nothing in the network can tell them apart; this card only
-/// tells the person, while bitchat is installed.
+/// Installation is only a hint: it does not prove that bitchat is using Bluetooth.
 @MainActor
 final class BrandBitchatNotice: ObservableObject {
     static let shared = BrandBitchatNotice()

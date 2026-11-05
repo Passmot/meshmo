@@ -24,7 +24,7 @@
 "brand.room.subtitle_one" = "Public room · one person in range";
 "brand.room.subtitle_other" = "Public room · %lld people in range";
 "brand.dm.status_group" = "Encrypted group · members only";
-"brand.dm.status_internet" = "Over the internet, end-to-end encrypted";
+"brand.dm.status_internet" = "Over the internet";
 "brand.dm.status_encrypted_in_range" = "End-to-end encrypted · in range";
 "brand.dm.status_in_range" = "In range";
 "brand.dm.status_encrypted" = "End-to-end encrypted";
@@ -180,8 +180,8 @@
 "brand.attach.camera" = "Camera";
 
 "brand.bitchat_notice.title" = "bitchat is also on this phone";
-"brand.bitchat_notice.body" = "Both apps share Bluetooth. While bitchat uses it, private messages meant for you may reach bitchat instead of Passmot.";
-"brand.bitchat_notice.fix_ios" = "To avoid this, open Settings, then bitchat, and turn off Bluetooth. Or remove one of the two apps.";
+"brand.bitchat_notice.body" = "If bitchat also uses Bluetooth on this phone, private exchanges may fail. Its presence does not mean its Bluetooth is active.";
+"brand.bitchat_notice.fix_ios" = "For a test, disable bitchat’s Bluetooth access in your phone settings, then retry in both directions. Diagnostics remain available on the Passmot home screen.";
 "brand.bitchat_notice.ok" = "Got it";
 
 "brand.settings.appearance" = "Appearance";
@@ -197,3 +197,25 @@
 "brand.settings.contact.hint" = "contact@passmot.fr";
 "brand.settings.terms" = "Terms of use";
 "brand.settings.terms.hint" = "The rules for using Passmot.";
+"brand.diagnostic.title" = "Nearby connection";
+"brand.diagnostic.show" = "Show diagnostics";
+"brand.diagnostic.hide" = "Hide details";
+"brand.diagnostic.unavailable" = "Bluetooth unavailable";
+"brand.diagnostic.unavailable.help" = "This device has no usable Bluetooth connection. Internet rooms are a separate mode.";
+"brand.diagnostic.denied" = "Permission needed";
+"brand.diagnostic.denied.help" = "Check Passmot permissions in your phone settings, then return to the app.";
+"brand.diagnostic.off" = "Bluetooth is off";
+"brand.diagnostic.off.help" = "Turn on Bluetooth in your phone settings. In airplane mode, turn it back on separately.";
+"brand.diagnostic.location_off" = "Location services are off";
+"brand.diagnostic.location_off.help" = "This Android version uses location services to discover phones. Enable them in settings, then return here.";
+"brand.diagnostic.starting" = "Checking Bluetooth state";
+"brand.diagnostic.starting.help" = "Wait a moment. If this state persists, check Bluetooth and permissions in your phone settings.";
+"brand.diagnostic.ready" = "Bluetooth on · no phones detected";
+"brand.diagnostic.ready.help" = "Open Passmot or bitchat on another nearby phone with Bluetooth enabled. This state does not prove that scanning works or that a message will be delivered.";
+"brand.diagnostic.peers" = "Phones detected";
+"brand.diagnostic.peers.help" = "Try a public message and a private message in both directions. A detected phone does not guarantee delivery of every message.";
+"brand.diagnostic.scope" = "These diagnostics concern nearby Bluetooth communication. Internet rooms are separate. For an offline test, disable Wi-Fi and mobile data on every phone and keep Bluetooth enabled.";
+"brand.diagnostic.background" = "The system may slow or interrupt exchanges while the screen is locked or the app is in the background. Force-quitting the app is a separate case.";
+"brand.diagnostic.settings" = "Open settings";
+"brand.dm.status.encrypted_offline" = "Out of range · encrypted session";
+"brand.dm.status_connecting" = "Securing the connection";
