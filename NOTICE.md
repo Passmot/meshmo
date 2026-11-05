@@ -13,6 +13,10 @@ Les licences et notices des dépendances (Arti, swift-secp256k1, Swift Crypto et
 
 Toute distribution d'un APK Passmot doit être accompagnée de l'accès au code source correspondant : ce dépôt, `upstream.lock` et les sources upstream au commit indiqué.
 
+## Police
+
+L'écriture manuscrite de l'accueil utilise [Caveat](https://github.com/googlefonts/caveat) (Bold), sous licence SIL Open Font License 1.1. Le texte de la licence est dans `licenses/Caveat-OFL.txt`. Le fichier est embarqué tel quel dans les deux apps (`overlay/android/res/font/brand_caveat_bold.ttf`, `overlay/ios/Caveat-Bold.ttf`).
+
 ## Nom
 
 « bitchat » désigne le projet upstream et apparaît ici uniquement pour le décrire. Passmot n'est ni affilié à ses auteurs ni approuvé par eux.

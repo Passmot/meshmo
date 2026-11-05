@@ -4,9 +4,10 @@
 "brand.welcome.action" = "Get started";
 "brand.name.title" = "What should people call you?";
 "brand.name.body" = "People around you will see this name. You can change it any time.";
-"brand.name.label" = "First name or nickname";
+"brand.name.label" = "Nickname";
+"brand.name.placeholder" = "nickname";
 "brand.name.action" = "Let’s go";
-"brand.name.skip" = "Later";
+"brand.name.random" = "Random nickname";
 "brand.home.title" = "Pass the word.";
 "brand.home.settings" = "Settings";
 "brand.home.conversations" = "My conversations";

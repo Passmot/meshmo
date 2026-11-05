@@ -5,9 +5,10 @@
     <string name="brand_welcome_action">Commencer</string>
     <string name="brand_name_title">Comment on t’appelle ?</string>
     <string name="brand_name_body">Les personnes autour de toi verront ce nom. Tu peux le changer quand tu veux.</string>
-    <string name="brand_name_label">Prénom ou pseudo</string>
+    <string name="brand_name_label">Pseudo</string>
+    <string name="brand_name_placeholder">pseudo</string>
     <string name="brand_name_action">Continuer</string>
-    <string name="brand_name_skip">Plus tard</string>
+    <string name="brand_name_random">Un pseudo au hasard</string>
     <string name="brand_bluetooth_title">Pour parler autour de toi, il faut le Bluetooth.</string>
     <string name="brand_bluetooth_body">Android va te demander quelques autorisations : trouver les appareils proches, la position (Android l’exige pour le Bluetooth, Passmot ne l’envoie nulle part) et les notifications.</string>
     <string name="brand_bluetooth_details">Le salon public est visible par toutes les personnes à portée. Les messages privés sont chiffrés de bout en bout. Certaines fonctions avancées passent par Internet.</string>

@@ -25,14 +25,22 @@ struct BrandOnboardingView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Image(step == 0 ? "passmot_illustration_mains_transmission" : "passmot_illustration_choix_du_nom")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: .infinity, maxHeight: 220)
-                        // The ivory note needs a tinted backdrop to stand out from the ivory screen.
-                        .padding(step == 1 ? 12 : 0)
-                        .background(RoundedRectangle(cornerRadius: 20).fill(step == 1 ? forest.opacity(0.12) : .clear))
-                        .accessibilityHidden(true)
+                    Group {
+                        if step == 0 {
+                            Image("passmot_illustration_mains_transmission")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: .infinity, maxHeight: 220)
+                        } else {
+                            BrandNameNote(name: name)
+                                .frame(maxHeight: 196)
+                                .frame(maxWidth: .infinity)
+                                .padding(12)
+                                // The ivory note needs a tinted backdrop to stand out from the ivory screen.
+                                .background(RoundedRectangle(cornerRadius: 20).fill(forest.opacity(0.12)))
+                        }
+                    }
+                    .accessibilityHidden(true)
                     Text(step == 0 ? "brand.welcome.title" : "brand.name.title", tableName: "Brand")
                         .font(.largeTitle.weight(.heavy))
                         .foregroundColor(forest)
@@ -69,11 +77,15 @@ struct BrandOnboardingView: View {
                     .background(Capsule().fill(forest))
             }
             if step == 1 {
-                Button { onFinish(nil) } label: {
-                    Text("brand.name.skip", tableName: "Brand")
-                        .font(.body)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .foregroundColor(forest)
+                Button { name = BrandNicknames.random(current: name) } label: {
+                    Label {
+                        Text("brand.name.random", tableName: "Brand")
+                    } icon: {
+                        Image(systemName: "dice")
+                    }
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .foregroundColor(forest)
                 }
             }
         }

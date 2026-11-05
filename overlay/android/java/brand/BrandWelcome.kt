@@ -6,21 +6,29 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -29,19 +37,33 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
@@ -75,17 +97,15 @@ fun BrandOnboarding(modifier: Modifier, onContinue: () -> Unit) {
             StepDots(current = step, count = 3)
             when (step) {
                 0 -> StepContent(
-                    image = R.drawable.passmot_illustration_mains_transmission,
                     title = stringResource(R.string.brand_welcome_title),
                     body = stringResource(R.string.brand_welcome_body),
+                    art = { StepImage(R.drawable.passmot_illustration_mains_transmission) },
                 )
                 1 -> {
                     StepContent(
-                        image = R.drawable.passmot_illustration_choix_du_nom,
                         title = stringResource(R.string.brand_name_title),
                         body = stringResource(R.string.brand_name_body),
-                        // The ivory note needs a tinted backdrop to stand out from the ivory screen.
-                        backdrop = true,
+                        art = { NameNote(name = name, placeholder = stringResource(R.string.brand_name_placeholder)) },
                     )
                     OutlinedTextField(
                         value = name,
@@ -105,9 +125,9 @@ fun BrandOnboarding(modifier: Modifier, onContinue: () -> Unit) {
                 }
                 else -> {
                     StepContent(
-                        image = R.drawable.passmot_illustration_main_accueillir,
                         title = stringResource(R.string.brand_bluetooth_title),
                         body = stringResource(R.string.brand_bluetooth_body),
+                        art = { StepImage(R.drawable.passmot_illustration_main_accueillir) },
                     )
                     Text(
                         text = stringResource(R.string.brand_bluetooth_details),
@@ -145,35 +165,25 @@ fun BrandOnboarding(modifier: Modifier, onContinue: () -> Unit) {
             )
         }
         if (step == 1) {
+            val language = LocalConfiguration.current.locales[0].language
             TextButton(
-                onClick = { step = 2 },
+                onClick = { name = BrandNicknames.random(language, current = name) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
             ) {
-                Text(stringResource(R.string.brand_name_skip))
+                Icon(Icons.Outlined.Casino, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.brand_name_random), fontWeight = FontWeight.SemiBold)
             }
         }
     }
 }
 
 @Composable
-private fun StepContent(image: Int, title: String, body: String, backdrop: Boolean = false) {
+private fun StepContent(title: String, body: String, art: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Image(
-            painter = painterResource(image),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (backdrop) Modifier
-                        .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(20.dp))
-                        .padding(12.dp)
-                    else Modifier
-                )
-                .heightIn(max = 220.dp),
-        )
+        art()
         Text(
             text = title,
             style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp),
@@ -186,6 +196,114 @@ private fun StepContent(image: Int, title: String, body: String, backdrop: Boole
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onBackground,
         )
+    }
+}
+
+@Composable
+private fun StepImage(image: Int) {
+    Image(
+        painter = painterResource(image),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 220.dp),
+    )
+}
+
+// Where the blank note sits in passmot_illustration_choix_du_nom, as fractions of the image.
+private const val NOTE_LEFT = 0.175f
+private const val NOTE_TOP = 0.21f
+private const val NOTE_WIDTH = 0.49f
+private const val NOTE_HEIGHT = 0.41f
+private val NoteInk = Color(0xFF174B3C)
+
+/**
+ * The hand holding a blank note, with the nickname handwritten on it as it is typed.
+ * A long name shrinks, then goes onto two lines rather than becoming too small to read.
+ */
+@Composable
+private fun NameNote(name: String, placeholder: String) {
+    val text = name.trim().ifEmpty { placeholder }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            // The ivory note needs a tinted backdrop to stand out from the ivory screen.
+            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(20.dp))
+            .padding(12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .heightIn(max = 196.dp)
+                .aspectRatio(1.5f),
+        ) {
+            Image(
+                painter = painterResource(R.drawable.passmot_illustration_choix_du_nom),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize(),
+            )
+            val noteWidth = maxWidth * NOTE_WIDTH
+            val noteHeight = maxHeight * NOTE_HEIGHT
+            val fit = rememberNoteFit(text, noteWidth, noteHeight)
+            Box(
+                modifier = Modifier
+                    .offset(x = maxWidth * NOTE_LEFT, y = maxHeight * NOTE_TOP)
+                    .size(noteWidth, noteHeight)
+                    .clearAndSetSemantics { },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = text,
+                    style = NoteStyle.copy(fontSize = fit.fontSize, lineHeight = fit.fontSize * 1.05f),
+                    color = if (name.isBlank()) NoteInk.copy(alpha = 0.3f) else NoteInk,
+                    textAlign = TextAlign.Center,
+                    maxLines = fit.lines,
+                    softWrap = fit.lines > 1,
+                    modifier = Modifier.rotate(-4f),
+                )
+            }
+        }
+    }
+}
+
+private val NoteStyle = TextStyle(fontFamily = FontFamily(Font(R.font.brand_caveat_bold, FontWeight.Bold)))
+
+private data class NoteFit(val fontSize: TextUnit, val lines: Int)
+
+@Composable
+private fun rememberNoteFit(text: String, width: Dp, height: Dp): NoteFit {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(text, width, height, density) {
+        with(density) {
+            val maxWidth = (width * 0.9f).roundToPx()
+            val maxHeight = (height * 0.9f).roundToPx()
+            val largest = (width * 0.36f).toPx()
+            val smallest = (width * 0.11f).toPx()
+            fun fits(sizePx: Float, lines: Int): Boolean {
+                val style = NoteStyle.copy(fontSize = sizePx.toSp(), lineHeight = (sizePx * 1.05f).toSp())
+                val words = if (lines == 1) listOf(text) else text.split(' ')
+                // Every word must fit on its own line, so no word is ever cut in the middle.
+                val wordsFit = words.all {
+                    !measurer.measure(it, style, softWrap = false, maxLines = 1,
+                        constraints = Constraints(maxWidth = maxWidth)).didOverflowWidth
+                }
+                if (!wordsFit) return false
+                val result = measurer.measure(text, style, softWrap = lines > 1, maxLines = lines,
+                    constraints = Constraints(maxWidth = maxWidth))
+                return !result.hasVisualOverflow && result.size.height <= maxHeight
+            }
+            var size = largest
+            while (size > smallest && !fits(size, 1)) size -= 1f
+            if (size < largest * 0.65f && text.contains(' ')) {
+                var wrapped = largest
+                while (wrapped > smallest && !fits(wrapped, 2)) wrapped -= 1f
+                if (wrapped > size) return@remember NoteFit(wrapped.toSp(), 2)
+            }
+            NoteFit(size.toSp(), 1)
+        }
     }
 }
 
