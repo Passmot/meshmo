@@ -809,7 +809,7 @@ private fun SettingsToggle(
 private fun HelpSection(dark: Boolean) {
     val uriHandler = LocalUriHandler.current
     val french = java.util.Locale.getDefault().language == "fr"
-    val site = "https://meshmo.fr"
+    val site = "https://meshmo.app"
     SettingsSection(stringResource(R.string.brand_settings_help_section), dark) {
         SettingsLink(
             title = stringResource(R.string.brand_settings_help),
@@ -822,7 +822,7 @@ private fun HelpSection(dark: Boolean) {
             title = stringResource(R.string.brand_settings_contact),
             hint = stringResource(R.string.brand_settings_contact_hint),
             dark = dark,
-            onClick = { runCatching { uriHandler.openUri("mailto:contact@meshmo.fr") } },
+            onClick = { runCatching { uriHandler.openUri("mailto:contact@meshmo.app") } },
         )
         SettingsDivider()
         SettingsLink(

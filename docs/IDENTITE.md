@@ -4,7 +4,7 @@ Meshmo s'installe à côté de bitchat sans partager ses données, ses permissio
 
 ## Configuration
 
-`brand.env` définit le nom affiché, la version, le numéro de build, l'application ID Android, le bundle ID iOS, l'App Group, le service de trousseau et le schéma d'URL iOS. Les identifiants suivent le domaine meshmo.fr : `fr.meshmo.app` pour l'app sur Android et iOS, `group.fr.meshmo.app` pour l'App Group (2026-11-03). Changer un identifiant installe une autre app, sans les données de l'ancienne.
+`brand.env` définit le nom affiché, la version, le numéro de build, l'application ID Android, le bundle ID iOS, l'App Group, le service de trousseau et le schéma d'URL iOS. Les identifiants suivent le domaine meshmo.app : `app.meshmo` pour l'app sur Android et iOS, `group.app.meshmo` pour l'App Group (2026-11-03). Changer un identifiant installe une autre app, sans les données de l'ancienne.
 
 Palette : forêt `#174B3C`, abricot `#F3A46B`, ivoire `#F6F3EC`. Seules les couleurs changent, la mise en page reste celle de bitchat. Quelques écrans upstream ont des couleurs en dur et ne suivent pas le thème.
 
@@ -51,7 +51,7 @@ Le partage de l'APK installé reste possible, sauf pour une installation en APK 
 
 ## Signer et installer sur iPhone
 
-Les scripts ne signent rien. Pour installer sur un appareil, il faut un compte développeur Apple avec des profils couvrant l'app, l'extension et l'App Group `group.fr.meshmo.app` (ou celui choisi dans `brand.env`).
+Les scripts ne signent rien. Pour installer sur un appareil, il faut un compte développeur Apple avec des profils couvrant l'app, l'extension et l'App Group `group.app.meshmo` (ou celui choisi dans `brand.env`).
 
 Depuis une source iOS préparée, avec `PASSMOT_TEAM_ID` défini :
 
@@ -73,7 +73,7 @@ Vérifier ensuite `codesign --verify --deep --strict`, les entitlements de l'app
 ```sh
 xcrun devicectl device install app --device "$PASSMOT_DEVICE_ID" \
   ../DerivedData-device-signed/Build/Products/Release-iphoneos/bitchat.app
-xcrun devicectl device process launch --device "$PASSMOT_DEVICE_ID" fr.meshmo.app
+xcrun devicectl device process launch --device "$PASSMOT_DEVICE_ID" app.meshmo
 ```
 
 Les certificats, profils et identifiants d'équipe ou d'appareil ne doivent jamais être commités.

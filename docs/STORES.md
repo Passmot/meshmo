@@ -6,11 +6,11 @@ Tout ce qu'il faut saisir dans App Store Connect et la Play Console pour Meshmo 
 
 | Champ | Valeur |
 |---|---|
-| Site (marketing) | https://meshmo.fr |
-| Assistance (support) | https://meshmo.fr/aide/ (anglais : /en/help/) |
-| Confidentialité | https://meshmo.fr/confidentialite/ (anglais : /en/privacy/) |
-| Conditions | https://meshmo.fr/conditions/ (anglais : /en/terms/) |
-| E-mail de contact | contact@meshmo.fr |
+| Site (marketing) | https://meshmo.app |
+| Assistance (support) | https://meshmo.app/aide/ (anglais : /en/help/) |
+| Confidentialité | https://meshmo.app/confidentialite/ (anglais : /en/privacy/) |
+| Conditions | https://meshmo.app/conditions/ (anglais : /en/terms/) |
+| E-mail de contact | contact@meshmo.app |
 | Copyright | 2026 Marius Farashi |
 
 Le site et l'adresse e-mail doivent être en ligne avant l'envoi : Apple et Google ouvrent ces liens pendant la validation.
@@ -134,7 +134,7 @@ Résultat attendu : 17+ chez Apple (messagerie ouverte), une classification déc
 >
 > Encryption: private messages use the Noise protocol (end-to-end). The app is a client of the open bitchat network (public domain).
 >
-> Users can block people, and report abuse from Settings > Help and reporting, which links to https://meshmo.fr/en/help/ and contact@meshmo.fr.
+> Users can block people, and report abuse from Settings > Help and reporting, which links to https://meshmo.app/en/help/ and contact@meshmo.app.
 
 ## Vidéo de démonstration (60 à 90 secondes)
 
@@ -184,8 +184,8 @@ Ces autorisations viennent de bitchat (on ne touche pas au manifeste réseau). G
 |---|---|---|
 | Déclaration de chiffrement (ANSSI), pour la France | App Store Connect, conformité à l'export | Plusieurs semaines, à lancer tôt |
 | Statut de professionnel ou particulier (DSA) | App Store Connect et Play Console | Quelques minutes |
-| Groupe d'apps `group.fr.meshmo.app` | developer.apple.com | Quelques minutes, débloque l'identifiant définitif |
+| Groupe d'apps `group.app.meshmo` | developer.apple.com | Quelques minutes, débloque l'identifiant définitif |
 | Clé de signature Android et signature par Google Play | Mac, puis Play Console | Une heure |
 | Test fermé Google Play, 12 testeurs pendant 14 jours (obligatoire : le compte Play est personnel) | Play Console | 3 à 4 semaines |
 | Bêta TestFlight (jusqu'à 10 000 testeurs par lien public) | App Store Connect | 1 à 2 jours de validation de la bêta |
-| Site en ligne, e-mail contact@meshmo.fr actif | Cloudflare | Une heure |
+| Site en ligne, e-mail contact@meshmo.app actif | Cloudflare | Une heure |

@@ -29,7 +29,8 @@ def config():
             raise ValueError(f'Invalid value: {key}')
         values[key] = parts[0]
     for key in ('ANDROID_APPLICATION_ID', 'IOS_BUNDLE_ID', 'IOS_APP_GROUP', 'IOS_KEYCHAIN_SERVICE'):
-        if not re.fullmatch(r'[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*){2,}', values[key]):
+        # Reverse domain with at least 2 parts, as Android and Apple require (app.meshmo).
+        if not re.fullmatch(r'[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+', values[key]):
             raise ValueError(f'Invalid local identifier: {key}')
     if not re.fullmatch(r'[a-z][a-z0-9-]+', values['IOS_URL_SCHEME']):
         raise ValueError('Invalid URL scheme')

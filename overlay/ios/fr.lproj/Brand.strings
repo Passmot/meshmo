@@ -193,7 +193,7 @@
 "brand.settings.help" = "Aide et signalement";
 "brand.settings.help.hint" = "Bloquer quelqu’un, signaler un abus, régler un problème.";
 "brand.settings.contact" = "Écrire à l’équipe";
-"brand.settings.contact.hint" = "contact@meshmo.fr";
+"brand.settings.contact.hint" = "contact@meshmo.app";
 "brand.settings.terms" = "Conditions d’utilisation";
 "brand.settings.terms.hint" = "Les règles pour utiliser Meshmo.";
 "brand.diagnostic.title" = "Connexion de proximité";
