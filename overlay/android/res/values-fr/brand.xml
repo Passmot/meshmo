@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="brand_welcome_title">Tes mots passent de main en main.</string>
-    <string name="brand_welcome_body">Passmot envoie tes messages aux téléphones autour de toi, par Bluetooth, même sans réseau. Pas de compte, pas de numéro de téléphone.</string>
+    <string name="brand_welcome_body">Meshmo envoie tes messages aux téléphones autour de toi, par Bluetooth, même sans réseau. Pas de compte, pas de numéro de téléphone.</string>
     <string name="brand_welcome_action">Commencer</string>
     <string name="brand_name_title">Comment on t’appelle ?</string>
     <string name="brand_name_body">Les personnes autour de toi verront ce nom. Tu peux le changer quand tu veux.</string>
@@ -10,10 +10,10 @@
     <string name="brand_name_action">Continuer</string>
     <string name="brand_name_random">Un pseudo au hasard</string>
     <string name="brand_bluetooth_title">Pour parler autour de toi, il faut le Bluetooth.</string>
-    <string name="brand_bluetooth_body">Android va te demander quelques autorisations : trouver les appareils proches, la position (Android l’exige pour le Bluetooth, Passmot ne l’envoie nulle part) et les notifications.</string>
+    <string name="brand_bluetooth_body">Android va te demander quelques autorisations : trouver les appareils proches, la position (Android l’exige pour le Bluetooth, Meshmo ne l’envoie nulle part) et les notifications.</string>
     <string name="brand_bluetooth_details">Le salon public est visible par toutes les personnes à portée. Les messages privés sont chiffrés de bout en bout. Certaines fonctions avancées passent par Internet.</string>
     <string name="brand_bluetooth_action">Activer</string>
-    <string name="brand_home_title">Passe le mot.</string>
+    <string name="brand_home_title">Meshmo</string>
     <string name="brand_home_settings">Réglages</string>
     <string name="brand_home_conversations">Mes conversations</string>
     <string name="brand_home_nobody">Personne à portée pour l’instant</string>
@@ -123,7 +123,7 @@
     <string name="brand_rooms_sheet_mesh_subtitle">Réseau mesh, par Bluetooth · ~10–50 m · %1$d personnes</string>
     <string name="brand_rooms_sheet_people">%1$s · %2$d personnes</string>
     <string name="brand_rooms_sheet_area_title">%1$s · %2$s</string>
-    <string name="brand_rooms_sheet_location_explainer">Pour parler avec ton quartier ou ta ville, Passmot a besoin de ta position approximative, jamais exacte. Les messages passent alors par Internet.</string>
+    <string name="brand_rooms_sheet_location_explainer">Pour parler avec ton quartier ou ta ville, Meshmo a besoin de ta position approximative, jamais exacte. Les messages passent alors par Internet.</string>
     <string name="brand_rooms_sheet_open_settings">Autoriser la position dans les Réglages</string>
     <string name="brand_rooms_sheet_favorite">Ajouter aux favoris</string>
     <string name="brand_rooms_sheet_unfavorite">Retirer des favoris</string>
@@ -171,16 +171,16 @@
     <string name="brand_settings_spam_hint">Cache dans les salons ceux qui écrivent trop vite, se répètent ou envoient trop de liens.</string>
     <string name="brand_settings_advanced">Réglages avancés</string>
     <string name="brand_settings_advanced_hint">Preuve de travail, état de Tor, outils de diagnostic</string>
-    <string name="brand_settings_passmot">Passmot</string>
+    <string name="brand_settings_passmot">Meshmo</string>
     <string name="brand_settings_share_wifi">Partager l’app par Wi-Fi</string>
     <string name="brand_settings_share_wifi_hint">Ton téléphone crée un point d’accès, sans réseau</string>
     <string name="brand_settings_share_other">Partager l’app autrement</string>
     <string name="brand_settings_share_other_hint">Quick Share, Bluetooth ou une autre app</string>
-    <string name="brand_settings_share_title">Partager Passmot</string>
-    <string name="brand_settings_share_body">Le fichier d’installation de Passmot part vers l’autre téléphone, sans Internet. La personne devra autoriser l’installation d’apps inconnues dans les réglages d’Android.</string>
+    <string name="brand_settings_share_title">Partager Meshmo</string>
+    <string name="brand_settings_share_body">Le fichier d’installation de Meshmo part vers l’autre téléphone, sans Internet. La personne devra autoriser l’installation d’apps inconnues dans les réglages d’Android.</string>
     <string name="brand_settings_share_confirm">Partager</string>
-    <string name="brand_settings_share_chooser">Partager Passmot avec…</string>
-    <string name="brand_settings_version">Passmot %1$s · basé sur bitchat</string>
+    <string name="brand_settings_share_chooser">Partager Meshmo avec…</string>
+    <string name="brand_settings_version">Meshmo %1$s · basé sur bitchat</string>
     <string name="brand_settings_pow_section">Salons Internet</string>
     <string name="brand_settings_pow">Preuve de travail</string>
     <string name="brand_settings_pow_hint">Ton téléphone calcule un peu avant d’envoyer dans un salon Internet, ce qui freine le spam.</string>
@@ -210,7 +210,7 @@
     <string name="brand_info_card5">Loin d’un favori ? Il passe quand même</string>
     <string name="brand_info_card5_body">Quand vous êtes en favoris tous les deux, vos messages privés passent aussi par Internet.</string>
     <string name="brand_info_card6">En un geste, tout disparaît</string>
-    <string name="brand_info_card6_body">Trois appuis rapides sur le logo Passmot, en haut à gauche de l’accueil, effacent tout de suite les messages, les clés et ton identité.</string>
+    <string name="brand_info_card6_body">Trois appuis rapides sur le logo Meshmo, en haut à gauche de l’accueil, effacent tout de suite les messages, les clés et ton identité.</string>
     <string name="brand_info_draw_you">toi</string>
     <string name="brand_info_draw_range">10 à 50 m</string>
     <string name="brand_info_draw_relay">relais</string>
@@ -227,9 +227,9 @@
     <string name="brand_info_q4">Jusqu’où portent mes messages ?</string>
     <string name="brand_info_a4">De 10 à 50 mètres en direct, selon les murs et les obstacles. Plus loin quand d’autres téléphones relaient, jusqu’à 7 fois.</string>
     <string name="brand_info_q5">Et si on me prend mon téléphone ?</string>
-    <string name="brand_info_a5">Trois appuis rapides sur le logo Passmot, en haut à gauche de l’accueil, effacent tout de suite les messages, les clés et ton identité.</string>
-    <string name="brand_info_q6">Passmot parle avec bitchat ?</string>
-    <string name="brand_info_a6">Passmot utilise le même réseau que bitchat. Vous pouvez vous écrire, dans les salons comme en privé.</string>
+    <string name="brand_info_a5">Trois appuis rapides sur le logo Meshmo, en haut à gauche de l’accueil, effacent tout de suite les messages, les clés et ton identité.</string>
+    <string name="brand_info_q6">Meshmo parle avec bitchat ?</string>
+    <string name="brand_info_a6">Meshmo utilise le même réseau que bitchat. Vous pouvez vous écrire, dans les salons comme en privé.</string>
     <string name="brand_info_yes">OUI</string>
     <string name="brand_info_no">NON</string>
     <string name="brand_info_draw_wipe">3 appuis rapides sur le logo</string>
@@ -246,16 +246,16 @@
     <string name="brand_settings_help">Aide et signalement</string>
     <string name="brand_settings_help_hint">Bloquer quelqu’un, signaler un abus, régler un problème.</string>
     <string name="brand_settings_contact">Écrire à l’équipe</string>
-    <string name="brand_settings_contact_hint">contact@passmot.fr</string>
+    <string name="brand_settings_contact_hint">contact@meshmo.fr</string>
     <string name="brand_settings_terms">Conditions d’utilisation</string>
-    <string name="brand_settings_terms_hint">Les règles pour utiliser Passmot.</string>
+    <string name="brand_settings_terms_hint">Les règles pour utiliser Meshmo.</string>
     <string name="brand_diagnostic_title">Connexion de proximité</string>
     <string name="brand_diagnostic_show">Afficher le diagnostic</string>
     <string name="brand_diagnostic_hide">Masquer les détails</string>
     <string name="brand_diagnostic_unavailable">Bluetooth indisponible</string>
     <string name="brand_diagnostic_unavailable_help">Cet appareil ne propose pas de connexion Bluetooth utilisable. Les salons Internet constituent un mode distinct.</string>
     <string name="brand_diagnostic_denied">Autorisation manquante</string>
-    <string name="brand_diagnostic_denied_help">Vérifie les autorisations de Passmot dans les réglages du téléphone, puis reviens dans l’app.</string>
+    <string name="brand_diagnostic_denied_help">Vérifie les autorisations de Meshmo dans les réglages du téléphone, puis reviens dans l’app.</string>
     <string name="brand_diagnostic_off">Bluetooth désactivé</string>
     <string name="brand_diagnostic_off_help">Active le Bluetooth dans les réglages du téléphone. En mode avion, réactive-le séparément.</string>
     <string name="brand_diagnostic_location_off">Services de localisation désactivés</string>
@@ -263,7 +263,7 @@
     <string name="brand_diagnostic_starting">État Bluetooth en cours de lecture</string>
     <string name="brand_diagnostic_starting_help">Attends quelques instants. Si cet état persiste, vérifie le Bluetooth et les autorisations dans les réglages du téléphone.</string>
     <string name="brand_diagnostic_ready">Bluetooth activé · aucun téléphone détecté</string>
-    <string name="brand_diagnostic_ready_help">Ouvre Passmot ou bitchat sur un autre téléphone proche, avec son Bluetooth actif. Cet état ne prouve pas que le scanner fonctionne ou qu’un message sera livré.</string>
+    <string name="brand_diagnostic_ready_help">Ouvre Meshmo ou bitchat sur un autre téléphone proche, avec son Bluetooth actif. Cet état ne prouve pas que le scanner fonctionne ou qu’un message sera livré.</string>
     <string name="brand_diagnostic_peers">Des téléphones sont détectés</string>
     <string name="brand_diagnostic_peers_help">Essaie un message public puis un message privé dans les 2 sens. Un téléphone détecté ne garantit pas la livraison de chaque message.</string>
     <string name="brand_diagnostic_scope">Ce diagnostic concerne la proximité par Bluetooth. Les salons Internet restent distincts. Pour un essai sans Internet, coupe le Wi-Fi et les données mobiles sur tous les téléphones, puis garde le Bluetooth actif.</string>

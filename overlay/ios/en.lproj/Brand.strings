@@ -1,6 +1,6 @@
-"brand.intro.body" = "Your messages travel over Bluetooth, from phone to phone, without internet. Their range depends on the phones around you and on obstacles. The public room is visible to everyone in range; private messages are end-to-end encrypted. Some advanced features use the internet. Passmot also talks with phones running bitchat.";
+"brand.intro.body" = "Your messages travel over Bluetooth, from phone to phone, without internet. Their range depends on the phones around you and on obstacles. The public room is visible to everyone in range; private messages are end-to-end encrypted. Some advanced features use the internet. Meshmo also talks with phones running bitchat.";
 "brand.welcome.title" = "Your words, from hand to hand.";
-"brand.welcome.body" = "Passmot sends your messages to the phones around you over Bluetooth, even without a network. No account, no phone number. Allow Bluetooth when iOS asks.";
+"brand.welcome.body" = "Meshmo sends your messages to the phones around you over Bluetooth, even without a network. No account, no phone number. Allow Bluetooth when iOS asks.";
 "brand.welcome.action" = "Get started";
 "brand.name.title" = "What should people call you?";
 "brand.name.body" = "People around you will see this name. You can change it any time.";
@@ -8,7 +8,7 @@
 "brand.name.placeholder" = "nickname";
 "brand.name.action" = "Let’s go";
 "brand.name.random" = "Random nickname";
-"brand.home.title" = "Pass the word.";
+"brand.home.title" = "Meshmo";
 "brand.home.settings" = "Settings";
 "brand.home.conversations" = "My conversations";
 "brand.home.nobody" = "Nobody in range yet";
@@ -65,7 +65,7 @@
 "brand.rooms.sheet.mesh_subtitle" = "Mesh network, over Bluetooth · ~10–50 m · %lld people";
 "brand.rooms.sheet.people" = "%@ · %lld people";
 "brand.rooms.sheet.area_title" = "%@ · %@";
-"brand.rooms.sheet.location_explainer" = "To talk with your neighborhood or your city, Passmot needs your approximate position, never the exact one. Messages then go over the Internet.";
+"brand.rooms.sheet.location_explainer" = "To talk with your neighborhood or your city, Meshmo needs your approximate position, never the exact one. Messages then go over the Internet.";
 "brand.rooms.sheet.open_settings" = "Allow location in Settings";
 "brand.rooms.sheet.favorite" = "Add to favorites";
 "brand.rooms.sheet.unfavorite" = "Remove from favorites";
@@ -89,7 +89,7 @@
 "brand.settings.language.section" = "Language";
 "brand.settings.language" = "App language";
 "brand.settings.language.system" = "Same as the phone";
-"brand.settings.language.restart" = "Restart Passmot to change the language.";
+"brand.settings.language.restart" = "Restart Meshmo to change the language.";
 "brand.settings.messages" = "Messages";
 "brand.settings.live_voice" = "Live voice";
 "brand.settings.live_voice.hint" = "Your voice goes out while you speak, like a walkie-talkie. Incoming live voice plays by itself.";
@@ -108,7 +108,7 @@
 "brand.settings.wipe.confirm" = "Erase everything?";
 "brand.settings.wipe.action" = "Erase everything";
 "brand.settings.wipe.note" = "Erases every message, key and the identity on this phone. Three taps on the home logo do the same, instantly.";
-"brand.settings.version" = "Passmot %@ · based on bitchat";
+"brand.settings.version" = "Meshmo %@ · based on bitchat";
 "brand.settings.relays" = "Private message relays";
 "brand.settings.relays.hint" = "When Bluetooth can’t reach someone, private messages go through these Internet relays. The built-in ones are well known and can be blocked, so you can add your own, .onion included.";
 "brand.settings.relays.built_in" = "built in";
@@ -150,7 +150,7 @@
 "brand.info.card5" = "Far from a favorite? It still gets there";
 "brand.info.card5.body" = "When you have both marked each other as favorites, your private messages also go through the Internet.";
 "brand.info.card6" = "In one gesture, everything’s gone";
-"brand.info.card6.body" = "Three quick taps on the Passmot logo, at the top left of the home screen, instantly erase messages, keys and your identity.";
+"brand.info.card6.body" = "Three quick taps on the Meshmo logo, at the top left of the home screen, instantly erase messages, keys and your identity.";
 "brand.info.draw.you" = "you";
 "brand.info.draw.range" = "10 to 50 m";
 "brand.info.draw.relay" = "relay";
@@ -167,9 +167,9 @@
 "brand.info.q4" = "How far do my messages go?";
 "brand.info.a4" = "10 to 50 meters directly, depending on walls and obstacles. Further when other phones relay, up to 7 times.";
 "brand.info.q5" = "What if someone takes my phone?";
-"brand.info.a5" = "Three quick taps on the Passmot logo, at the top left of the home screen, instantly erase messages, keys and your identity.";
-"brand.info.q6" = "Does Passmot talk with bitchat?";
-"brand.info.a6" = "Passmot uses the same network as bitchat. You can write to each other, in rooms and in private.";
+"brand.info.a5" = "Three quick taps on the Meshmo logo, at the top left of the home screen, instantly erase messages, keys and your identity.";
+"brand.info.q6" = "Does Meshmo talk with bitchat?";
+"brand.info.a6" = "Meshmo uses the same network as bitchat. You can write to each other, in rooms and in private.";
 "brand.info.yes" = "YES";
 "brand.info.no" = "NO";
 "brand.info.draw.wipe" = "3 quick taps on the logo";
@@ -180,7 +180,7 @@
 
 "brand.bitchat_notice.title" = "bitchat is also on this phone";
 "brand.bitchat_notice.body" = "If bitchat also uses Bluetooth on this phone, private exchanges may fail. Its presence does not mean its Bluetooth is active.";
-"brand.bitchat_notice.fix_ios" = "For a test, disable bitchat’s Bluetooth access in your phone settings, then retry in both directions. Diagnostics remain available on the Passmot home screen.";
+"brand.bitchat_notice.fix_ios" = "For a test, disable bitchat’s Bluetooth access in your phone settings, then retry in both directions. Diagnostics remain available on the Meshmo home screen.";
 "brand.bitchat_notice.ok" = "Got it";
 
 "brand.settings.appearance" = "Appearance";
@@ -193,16 +193,16 @@
 "brand.settings.help" = "Help and reporting";
 "brand.settings.help.hint" = "Block someone, report abuse, fix a problem.";
 "brand.settings.contact" = "Write to the team";
-"brand.settings.contact.hint" = "contact@passmot.fr";
+"brand.settings.contact.hint" = "contact@meshmo.fr";
 "brand.settings.terms" = "Terms of use";
-"brand.settings.terms.hint" = "The rules for using Passmot.";
+"brand.settings.terms.hint" = "The rules for using Meshmo.";
 "brand.diagnostic.title" = "Nearby connection";
 "brand.diagnostic.show" = "Show diagnostics";
 "brand.diagnostic.hide" = "Hide details";
 "brand.diagnostic.unavailable" = "Bluetooth unavailable";
 "brand.diagnostic.unavailable.help" = "This device has no usable Bluetooth connection. Internet rooms are a separate mode.";
 "brand.diagnostic.denied" = "Permission needed";
-"brand.diagnostic.denied.help" = "Check Passmot permissions in your phone settings, then return to the app.";
+"brand.diagnostic.denied.help" = "Check Meshmo permissions in your phone settings, then return to the app.";
 "brand.diagnostic.off" = "Bluetooth is off";
 "brand.diagnostic.off.help" = "Turn on Bluetooth in your phone settings. In airplane mode, turn it back on separately.";
 "brand.diagnostic.location_off" = "Location services are off";
@@ -210,7 +210,7 @@
 "brand.diagnostic.starting" = "Checking Bluetooth state";
 "brand.diagnostic.starting.help" = "Wait a moment. If this state persists, check Bluetooth and permissions in your phone settings.";
 "brand.diagnostic.ready" = "Bluetooth on · no phones detected";
-"brand.diagnostic.ready.help" = "Open Passmot or bitchat on another nearby phone with Bluetooth enabled. This state does not prove that scanning works or that a message will be delivered.";
+"brand.diagnostic.ready.help" = "Open Meshmo or bitchat on another nearby phone with Bluetooth enabled. This state does not prove that scanning works or that a message will be delivered.";
 "brand.diagnostic.peers" = "Phones detected";
 "brand.diagnostic.peers.help" = "Try a public message and a private message in both directions. A detected phone does not guarantee delivery of every message.";
 "brand.diagnostic.scope" = "These diagnostics concern nearby Bluetooth communication. Internet rooms are separate. For an offline test, disable Wi-Fi and mobile data on every phone and keep Bluetooth enabled.";

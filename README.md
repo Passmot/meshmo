@@ -1,6 +1,6 @@
-# Passmot
+# Meshmo
 
-Passmot est un client Android et iOS du réseau [bitchat](https://github.com/permissionlesstech/bitchat) : messagerie pair à pair par Bluetooth, avec Nostr en complément pour les échanges par Internet.
+Meshmo est un client Android et iOS du réseau [bitchat](https://github.com/permissionlesstech/bitchat) : messagerie pair à pair par Bluetooth, avec Nostr en complément pour les échanges par Internet.
 
 Ce dépôt ne contient pas de fork. Il contient une surcouche (thème, textes, identité d'installation, quelques correctifs) appliquée par script sur une version précise des sources officielles. Le réseau, les trames, la cryptographie et les formats QR restent ceux de bitchat, et les scripts refusent toute modification hors de ce périmètre.
 
@@ -9,11 +9,11 @@ Ce dépôt ne contient pas de fork. Il contient une surcouche (thème, textes, i
 | Android | [bitchat-android](https://github.com/permissionlesstech/bitchat-android) `v2.2.0` | `20501fdfe0d56c7705c377d4a263b01d8f38eeeb` |
 | iOS | [bitchat](https://github.com/permissionlesstech/bitchat) `v1.8.0` | `30c58eee349e172b37f69faa2113c9d5f2c76c23` |
 
-Version Passmot : `1.0.0` (build 6, modifications locales en revue).
+Version Meshmo : `1.0.0` (build 6, modifications locales en revue).
 
 ## État
 
-Le build 6 retire le bouton d'activation des salons Internet et ajoute le retour latéral aux écrans Android avec flèche. La variante `fr.passmot.review5`, toujours nommée « Passmot Test 5 », permet de tester ces modifications sans remplacer les autres apps. Le travail reste non commité. Voir [la validation du build 6](docs/VALIDATION-1.0.0-6.md).
+Le build 6 retire le bouton d'activation des salons Internet et ajoute le retour latéral aux écrans Android avec flèche. La variante `fr.passmot.review5`, toujours nommée « Meshmo Test 5 », permet de tester ces modifications sans remplacer les autres apps. Le travail reste non commité. Voir [la validation du build 6](docs/VALIDATION-1.0.0-6.md).
 
 Résultats précédents du build 5, distincts de cette nouvelle validation :
 
@@ -98,4 +98,4 @@ Essai du 2026-11-03 :
 
 GPL-3.0, voir [LICENSE](LICENSE). bitchat-android est sous GPL-3.0, bitchat iOS est dans le domaine public (Unlicense). Détails dans [NOTICE.md](NOTICE.md).
 
-Passmot est un projet indépendant, sans lien avec les auteurs de bitchat.
+Meshmo est un projet indépendant, sans lien avec les auteurs de bitchat.

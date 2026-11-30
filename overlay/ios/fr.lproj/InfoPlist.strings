@@ -1,7 +1,7 @@
 /* Permission prompts, in plain words. Keys are Apple's; values follow the device language. */
-"NSBluetoothAlwaysUsageDescription" = "Passmot utilise le Bluetooth pour échanger des messages avec les téléphones autour de toi, même sans Internet.";
-"NSBluetoothPeripheralUsageDescription" = "Passmot utilise le Bluetooth pour que les téléphones autour de toi puissent te trouver et t’écrire.";
-"NSCameraUsageDescription" = "Passmot utilise l’appareil photo pour prendre une photo à envoyer, ou pour scanner le code d’une personne et la vérifier.";
-"NSLocationWhenInUseUsageDescription" = "Passmot utilise ta position pour trouver les salons de ton quartier, de ta ville ou de ta région. Ta position exacte n’est jamais envoyée.";
-"NSMicrophoneUsageDescription" = "Passmot utilise le micro quand tu enregistres un message vocal ou que tu parles en direct.";
-"NSPhotoLibraryUsageDescription" = "Passmot te laisse choisir des photos à envoyer.";
+"NSBluetoothAlwaysUsageDescription" = "Meshmo utilise le Bluetooth pour échanger des messages avec les téléphones autour de toi, même sans Internet.";
+"NSBluetoothPeripheralUsageDescription" = "Meshmo utilise le Bluetooth pour que les téléphones autour de toi puissent te trouver et t’écrire.";
+"NSCameraUsageDescription" = "Meshmo utilise l’appareil photo pour prendre une photo à envoyer, ou pour scanner le code d’une personne et la vérifier.";
+"NSLocationWhenInUseUsageDescription" = "Meshmo utilise ta position pour trouver les salons de ton quartier, de ta ville ou de ta région. Ta position exacte n’est jamais envoyée.";
+"NSMicrophoneUsageDescription" = "Meshmo utilise le micro quand tu enregistres un message vocal ou que tu parles en direct.";
+"NSPhotoLibraryUsageDescription" = "Meshmo te laisse choisir des photos à envoyer.";

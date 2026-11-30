@@ -610,9 +610,9 @@ struct BrandAppearancePicker: View {
 
 /// Passmot's website pages, in the phone's language: help and abuse reports, terms, contact.
 enum BrandSite {
-    static let contactURL = URL(string: "mailto:contact@passmot.fr")!
+    static let contactURL = URL(string: "mailto:contact@meshmo.fr")!
     private static var isFrench: Bool { Locale.preferredLanguages.first?.hasPrefix("fr") ?? false }
     static var helpPath: String { isFrench ? "/aide/" : "/en/help/" }
     static var termsPath: String { isFrench ? "/conditions/" : "/en/terms/" }
-    static func url(_ path: String) -> URL { URL(string: "https://passmot.fr" + path)! }
+    static func url(_ path: String) -> URL { URL(string: "https://meshmo.fr" + path)! }
 }
