@@ -66,6 +66,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bitchat.android.R
 import com.bitchat.android.core.ui.component.sheet.BitchatBottomSheet
@@ -110,6 +113,7 @@ fun BrandRoomsSheet(
     onLocationNotesClick: () -> Unit,
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val locationManager = remember(context) { LocationChannelManager.getInstance(context) }
     val bookmarksStore = remember(context) { GeohashBookmarksStore.getInstance(context) }
     val permissionState by locationManager.permissionState.collectAsStateWithLifecycle()
@@ -151,6 +155,25 @@ fun BrandRoomsSheet(
         } else {
             permissionRefused = true
         }
+    }
+
+    LaunchedEffect(Unit) {
+        locationManager.enableLocationServices()
+        if (locationManager.syncPermissionState() != LocationChannelManager.PermissionState.AUTHORIZED) {
+            permissionLauncher.launch(
+                arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
+            )
+        }
+    }
+
+    DisposableEffect(lifecycleOwner, locationManager) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME &&
+                locationManager.syncPermissionState() == LocationChannelManager.PermissionState.AUTHORIZED
+            ) permissionRefused = false
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     // Same lifecycle as bitchat's sheet: live location while open, people counts sampled.
@@ -201,18 +224,10 @@ fun BrandRoomsSheet(
 
             SectionLabel(stringResource(R.string.brand_rooms_sheet_nearby))
             if (nearby.isEmpty()) {
-                EnableInternetRooms(
+                NearbyRoomsStatus(
                     waiting = appLocationEnabled && systemLocationEnabled &&
                         permissionState == LocationChannelManager.PermissionState.AUTHORIZED,
                     needsSettings = permissionRefused || !systemLocationEnabled,
-                    onEnable = {
-                        locationManager.enableLocationServices()
-                        if (locationManager.syncPermissionState() != LocationChannelManager.PermissionState.AUTHORIZED) {
-                            permissionLauncher.launch(
-                                arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
-                            )
-                        }
-                    },
                     onOpenSettings = {
                         val intent = if (!systemLocationEnabled) {
                             Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
@@ -444,26 +459,25 @@ private fun AreaRoomRow(
     }
 }
 
-/** Internet rooms need the approximate position once; a refusal is fixed in Settings. */
+/** Location permission and system settings remain required for nearby rooms. */
 @Composable
-private fun EnableInternetRooms(
+private fun NearbyRoomsStatus(
     waiting: Boolean,
     needsSettings: Boolean,
-    onEnable: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(end = 8.dp, top = 4.dp, bottom = 6.dp)) {
         Text(stringResource(R.string.brand_rooms_sheet_location_explainer), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         when {
             waiting -> CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
-            else -> Button(
-                onClick = if (needsSettings) onOpenSettings else onEnable,
+            needsSettings -> Button(
+                onClick = onOpenSettings,
                 colors = ButtonDefaults.buttonColors(containerColor = SheetApricot, contentColor = SheetInk),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
             ) {
                 Text(
-                    stringResource(if (needsSettings) R.string.brand_rooms_sheet_open_settings else R.string.brand_rooms_sheet_enable),
+                    stringResource(R.string.brand_rooms_sheet_open_settings),
                     fontWeight = FontWeight.Bold,
                 )
             }

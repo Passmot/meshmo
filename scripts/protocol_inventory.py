@@ -15,20 +15,29 @@ BLE_LIFECYCLE_FILES = {
     'app/src/main/java/com/bitchat/android/mesh/BluetoothGattClientManager.kt',
 }
 
+BLE_DELIVERY_FILES = {
+    'app/src/main/java/com/bitchat/android/mesh/BluetoothMeshService.kt',
+    'app/src/main/java/com/bitchat/android/services/MessageRouter.kt',
+}
+
 def reviewed_android_changes(dest):
-    manifest = Path(__file__).resolve().parent.parent/'patches/android/0008-reviewed-hashes.json'
-    expected = json.loads(manifest.read_text())
-    if set(expected) != BLE_LIFECYCLE_FILES:
-        raise ValueError('Unexpected lifecycle review scope')
+    root = Path(__file__).resolve().parent.parent/'patches/android'
+    reviews = [
+        ('0008-reviewed-hashes.json', BLE_LIFECYCLE_FILES, 'Acquire Bluetooth handles at start; retain handles for stop. No wire/UUID changes.'),
+        ('0028-reviewed-hashes.json', BLE_DELIVERY_FILES, 'Retain queued mesh DMs until acknowledged by their recipient. Existing Noise packets and message IDs.'),
+    ]
     rows = []
-    for rel, hashes in sorted(expected.items()):
-        original = subprocess.check_output(['git','-C',str(dest),'show','HEAD:'+rel])
-        before = hashlib.sha256(original).hexdigest()
-        after = hashlib.sha256((dest/rel).read_bytes()).hexdigest()
-        if before != hashes['upstream_sha256'] or after != hashes['patched_sha256']:
-            raise ValueError(f'Unreviewed BLE lifecycle source: {rel}')
-        rows.append({'path':rel, 'upstream_sha256':before, 'patched_sha256':after,
-                     'reason':'Acquire Bluetooth handles at start; retain handles for stop. No wire/UUID changes.'})
+    for manifest, scope, reason in reviews:
+        expected = json.loads((root/manifest).read_text())
+        if set(expected) != scope:
+            raise ValueError(f'Unexpected BLE review scope: {manifest}')
+        for rel, hashes in sorted(expected.items()):
+            original = subprocess.check_output(['git','-C',str(dest),'show','HEAD:'+rel])
+            before = hashlib.sha256(original).hexdigest()
+            after = hashlib.sha256((dest/rel).read_bytes()).hexdigest()
+            if before != hashes['upstream_sha256'] or after != hashes['patched_sha256']:
+                raise ValueError(f'Unreviewed BLE source: {rel}')
+            rows.append({'path':rel, 'upstream_sha256':before, 'patched_sha256':after, 'reason':reason})
     return rows
 
 def inventory(platform,dest):

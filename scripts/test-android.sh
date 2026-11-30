@@ -9,6 +9,7 @@ export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 cd "$SOURCE"
 ./gradlew "-Dorg.gradle.java.home=$JAVA_HOME" --no-daemon :app:testDebugUnitTest \
   --tests 'com.bitchat.android.brand.BrandConnectionStateTest' \
+  --tests 'com.bitchat.android.brand.BrandNavigationTest' \
   --tests 'com.bitchat.android.util.BrandReleasePolicyTest' \
   --tests 'com.bitchat.android.util.ApkDownloadSourceTest' \
   --tests 'com.bitchat.android.util.GitHubReleaseClientTest' \
@@ -17,5 +18,6 @@ cd "$SOURCE"
   --tests 'com.bitchat.android.contracts.PacketPayloadLimitsWireContractTest' \
   --tests 'com.bitchat.android.noise.NoiseExternalVectorTest' \
   --tests 'com.bitchat.android.services.VerificationServiceTest' \
+  --tests 'com.bitchat.android.services.MessageRouterTest' \
   --tests 'com.bitchat.android.mesh.PacketRelayManagerTest' \
   --tests 'com.bitchat.android.mesh.BluetoothHandleLifecycleTest'

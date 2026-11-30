@@ -1,0 +1,102 @@
+--- a/app/src/main/java/com/bitchat/android/mesh/BluetoothMeshService.kt
++++ b/app/src/main/java/com/bitchat/android/mesh/BluetoothMeshService.kt
+@@ -514,6 +514,7 @@
+             }
+             
+             override fun onDeliveryAckReceived(messageID: String, peerID: String) {
++                com.bitchat.android.services.MessageRouter.tryGetInstance()?.acknowledgeMeshDelivery(peerID, messageID)
+                 // Status events can arrive while MainActivity has detached the UI delegate.
+                 // Persist first so the next UI collector observes the advancement.
+                 try {
+--- a/app/src/main/java/com/bitchat/android/services/MessageRouter.kt
++++ b/app/src/main/java/com/bitchat/android/services/MessageRouter.kt
+@@ -35,7 +35,10 @@
+         val content: String,
+         val nickname: String,
+         val messageID: String,
+-        val enqueuedAtMs: Long
++        val enqueuedAtMs: Long,
++        var lastMeshTarget: String? = null,
++        var nextSendAtMs: Long = 0,
++        var retryDelayMs: Long = 5_000L
+     )
+ 
+     private data class ConversationRetry(
+@@ -99,7 +102,7 @@
+         startOutboxScheduler()
+     }
+ 
+-    fun clearAll() {
++    @Synchronized fun clearAll() {
+         outbox.clear()
+         retryState.clear()
+         Log.d(TAG, "Cleared all MessageRouter outbox messages and retry state")
+@@ -202,16 +205,21 @@
+         val conversationID = ContactDirectory.canonicalConversationId(peerID)
+         val queued = outbox[conversationID] ?: outbox[peerID] ?: return
+         if (queued.isEmpty()) return
+-        Log.d(TAG, "Flushing outbox for ${conversationID.take(16)}… count=${queued.size}")
+         val iterator = queued.iterator()
+         while (iterator.hasNext()) {
+             val entry = iterator.next()
++            val now = clock()
++            if (now < entry.nextSendAtMs) continue
+             val resolution = ContactDirectory.resolve(conversationID)
+             val meshTarget = resolution.meshPeerID
+             val nostrTarget = resolution.noiseKeyHex ?: conversationID
+             if (meshTarget != null && isReady(mesh, meshTarget)) {
++                // A new Noise session can be ready locally before the remote peer can decrypt.
++                // Keep the same message ID until this peer acknowledges the queued DM.
++                entry.lastMeshTarget = meshTarget
++                entry.nextSendAtMs = now + entry.retryDelayMs
++                entry.retryDelayMs = (entry.retryDelayMs * 2).coerceAtMost(300_000L)
+                 mesh.sendPrivateMessage(entry.content, meshTarget, entry.nickname, entry.messageID)
+-                iterator.remove()
+             } else if (canSendViaNostr(nostrTarget)) {
+                 nostr.sendPrivateMessage(entry.content, nostrTarget, entry.nickname, entry.messageID)
+                 iterator.remove()
+@@ -222,6 +230,17 @@
+             outbox.remove(peerID, queued)
+             retryState.remove(conversationID)
+             retryState.remove(peerID)
++        }
++    }
++
++    @Synchronized
++    fun acknowledgeMeshDelivery(peerID: String, messageID: String) {
++        val conversationID = ContactDirectory.canonicalConversationId(peerID)
++        val queue = outbox[conversationID] ?: return
++        queue.removeAll { it.lastMeshTarget == peerID && it.messageID == messageID }
++        if (queue.isEmpty()) {
++            outbox.remove(conversationID, queue)
++            retryState.remove(conversationID)
+         }
+     }
+ 
+--- a/app/src/test/kotlin/com/bitchat/android/services/MessageRouterTest.kt
++++ b/app/src/test/kotlin/com/bitchat/android/services/MessageRouterTest.kt
+@@ -94,6 +94,24 @@
+     }
+ 
+     @Test
++    fun `queued mesh message retries with same ID until its recipient acknowledges`() {
++        peerOffline()
++        router.sendPrivate("hello", peerID, "peer", "retry-id")
++        peerReady()
++        router.onSessionEstablished(peerID)
++        router.onPeersUpdated(listOf(peerID))
++        verify(mesh, times(1)).sendPrivateMessage("hello", peerID, "peer", "retry-id")
++        router.acknowledgeMeshDelivery("0000000000000000", "retry-id")
++        fakeTime += 5_001
++        router.tickOutbox()
++        verify(mesh, times(2)).sendPrivateMessage("hello", peerID, "peer", "retry-id")
++        router.acknowledgeMeshDelivery(peerID, "retry-id")
++        fakeTime += 20_000
++        router.tickOutbox()
++        verify(mesh, times(2)).sendPrivateMessage("hello", peerID, "peer", "retry-id")
++    }
++
++    @Test
+     fun `scheduler retries handshake with capped backoff`() {
+         peerConnectedNoSession()
+         val result = router.sendPrivate("hello", peerID, "peer", "msg-1")

@@ -9,9 +9,13 @@ Ce dépôt ne contient pas de fork. Il contient une surcouche (thème, textes, i
 | Android | [bitchat-android](https://github.com/permissionlesstech/bitchat-android) `v2.2.0` | `20501fdfe0d56c7705c377d4a263b01d8f38eeeb` |
 | iOS | [bitchat](https://github.com/permissionlesstech/bitchat) `v1.8.0` | `30c58eee349e172b37f69faa2113c9d5f2c76c23` |
 
-Version Passmot : `1.0.0` (build 5).
+Version Passmot : `1.0.0` (build 6, modifications locales en revue).
 
 ## État
+
+Le build 6 retire le bouton d'activation des salons Internet et ajoute le retour latéral aux écrans Android avec flèche. La variante `fr.passmot.review5`, toujours nommée « Passmot Test 5 », permet de tester ces modifications sans remplacer les autres apps. Le travail reste non commité. Voir [la validation du build 6](docs/VALIDATION-1.0.0-6.md).
+
+Résultats précédents du build 5, distincts de cette nouvelle validation :
 
 Projet expérimental, aucune version publiée sur un store.
 

@@ -68,7 +68,7 @@ struct BrandRoomsSheet: View {
                         .padding(.bottom, 4)
                 }
                 if nearby.isEmpty {
-                    enableInternetRooms
+                    nearbyRoomsStatus
                 } else {
                     ForEach(nearby, id: \.geohash) { channel in
                         areaRow(channel)
@@ -109,14 +109,15 @@ struct BrandRoomsSheet: View {
         .background(BrandColor.page.ignoresSafeArea())
         .presentationDetents([.medium, .large])
         .onAppear {
-            if locationChannelsModel.permissionState == .authorized {
-                locationChannelsModel.refreshChannels()
-            }
+            locationChannelsModel.enableAndRefresh()
             locationChannelsModel.beginLiveRefresh()
         }
         .onDisappear { locationChannelsModel.endLiveRefresh() }
         .onChange(of: locationChannelsModel.permissionState) { newValue in
-            if newValue == .authorized { locationChannelsModel.refreshChannels() }
+            if newValue == .authorized {
+                locationChannelsModel.refreshChannels()
+                locationChannelsModel.beginLiveRefresh()
+            }
         }
     }
 
@@ -222,7 +223,7 @@ struct BrandRoomsSheet: View {
 
     /// Internet rooms need the approximate position once; a refusal is fixed in Settings.
     @ViewBuilder
-    private var enableInternetRooms: some View {
+    private var nearbyRoomsStatus: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("brand.rooms.sheet.location_explainer", tableName: "Brand")
                 .font(.brand(size: 14))
@@ -241,10 +242,7 @@ struct BrandRoomsSheet: View {
             case .authorized:
                 ProgressView()
             default:
-                Button { locationChannelsModel.enableAndRefresh() } label: {
-                    actionLabel("brand.rooms.sheet.enable")
-                }
-                .buttonStyle(.plain)
+                ProgressView()
             }
         }
         .padding(.vertical, 6)

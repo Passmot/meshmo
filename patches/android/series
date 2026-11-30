@@ -23,3 +23,6 @@
 0023-palette-colors.patch
 0024-attach-button.patch
 0025-detect-bitchat.patch
+0026-edge-swipe-navigation.patch
+0027-reconnect-system-bluetooth.patch
+0028-retry-queued-bluetooth-dm.patch

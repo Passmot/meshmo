@@ -20,12 +20,12 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
 extension View {
     /// A swipe from the left edge runs `action`, like going back in a navigation stack.
     /// Used where the screen is swapped in place rather than pushed (private chats).
-    func brandEdgeSwipeBack(_ action: @escaping () -> Void) -> some View {
+    func brandEdgeSwipeBack(enabled: Bool = true, _ action: @escaping () -> Void) -> some View {
         simultaneousGesture(
             DragGesture(minimumDistance: 20, coordinateSpace: .global)
                 .onEnded { value in
-                    let fromEdge = value.startLocation.x < 28
-                    let sideways = value.translation.width > 80 && abs(value.translation.height) < 80
+                    let fromEdge = enabled && value.startLocation.x >= 0 && value.startLocation.x < 28
+                    let sideways = value.translation.width > 80 && value.translation.width > abs(value.translation.height) * 1.5
                     if fromEdge && sideways { action() }
                 }
         )

@@ -134,7 +134,9 @@ fun BrandSettingsSheet(
 
     BitchatBottomSheet(onDismissRequest = onDismiss) {
         BackHandler(enabled = page != SettingsPage.Main) { page = SettingsPage.Main }
-        Box(Modifier.fillMaxWidth().background(if (dark) SettingsNight else SettingsIvory)) {
+        Box(Modifier.fillMaxWidth()
+            .brandEdgeSwipeBack(enabled = page == SettingsPage.Advanced) { page = SettingsPage.Main }
+            .background(if (dark) SettingsNight else SettingsIvory)) {
             Column(
                 Modifier
                     .fillMaxWidth()

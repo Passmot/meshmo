@@ -1,0 +1,54 @@
+--- a/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt
++++ b/app/src/main/java/com/bitchat/android/ui/ChatScreen.kt
+@@ -1,4 +1,6 @@
+ package com.bitchat.android.ui
++
++import com.bitchat.android.brand.brandEdgeSwipeBack
+ 
+ import android.os.Build
+ import com.bitchat.android.ui.theme.BitchatFontFamily
+@@ -267,6 +269,7 @@
+     Box(
+         modifier = Modifier
+             .fillMaxSize()
++            .brandEdgeSwipeBack(enabled = !showHome) { showHome = true }
+             .background(colorScheme.background) // Extend background to fill entire screen including status bar
+     ) {
+         val headerHeight = ChatHeaderHeight
+--- a/app/src/main/java/com/bitchat/android/ui/MeshPeerListSheet.kt
++++ b/app/src/main/java/com/bitchat/android/ui/MeshPeerListSheet.kt
+@@ -1,4 +1,6 @@
+ package com.bitchat.android.ui
++
++import com.bitchat.android.brand.brandEdgeSwipeBack
+ 
+ import androidx.compose.material.icons.Icons
+ import androidx.compose.material.icons.automirrored.filled.ArrowBack
+@@ -1802,7 +1804,8 @@
+             onDismissRequest = onDismiss,
+             sheetState = sheetState,
+         ) {
+-            Box(modifier = Modifier.fillMaxSize()) {
++            val swipeDismiss = LocalSheetDismiss.current
++            Box(modifier = Modifier.fillMaxSize().brandEdgeSwipeBack { swipeDismiss?.invoke() ?: onDismiss() }) {
+                 Column(
+                     modifier = Modifier.fillMaxSize()
+                 ) {
+--- a/app/src/main/java/com/bitchat/android/ui/GeohashPickerActivity.kt
++++ b/app/src/main/java/com/bitchat/android/ui/GeohashPickerActivity.kt
+@@ -1,4 +1,6 @@
+ package com.bitchat.android.ui
++
++import com.bitchat.android.brand.brandEdgeSwipeBack
+ 
+ import android.app.Activity
+ import android.content.Intent
+@@ -272,7 +274,7 @@
+                 }
+ 
+                 Box(
+-                    Modifier
++                    Modifier.brandEdgeSwipeBack { finish() }
+                         .fillMaxSize()
+                         .background(colorScheme.background)
+                 ) {

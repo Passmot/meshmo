@@ -1,6 +1,6 @@
 # Interopérabilité avec bitchat
 
-Passmot rejoint le réseau bitchat existant, il n'en crée pas un autre. Transports, trames, routage, cryptographie et formats de vérification restent ceux des versions verrouillées dans `upstream.lock`. Une compilation réussie ne prouve pas que deux téléphones échangent : seuls les essais physiques le montrent.
+Passmot rejoint le réseau bitchat existant, il n'en crée pas un autre. Trames, cryptographie et formats de vérification restent ceux des versions verrouillées dans `upstream.lock`. Une compilation réussie ne prouve pas que deux téléphones échangent : seuls les essais physiques le montrent.
 
 Sur iOS, la configuration Debug de bitchat utilise un UUID Bluetooth de test (`…4B5A`) et Release l'UUID principal (`…4B5C`), partagé avec Android. Les essais entre téléphones se font donc en Release.
 
@@ -14,6 +14,7 @@ Sur iOS, la configuration Debug de bitchat utilise un UUID Bluetooth de test (`�
 Exceptions contrôlées :
 
 - Android, `BluetoothGattServerManager.kt` et `BluetoothGattClientManager.kt` (patch `0008`). Upstream récupère l'advertiser et le scanner Bluetooth une seule fois, à la construction. Si Bluetooth n'est pas encore prêt à ce moment, l'app reste muette jusqu'au redémarrage. Le patch les récupère à chaque démarrage. Les empreintes avant et après sont fixées dans `patches/android/0008-reviewed-hashes.json`. Aucun UUID ni format ne change.
+- Android, `MessageRouter.kt` et `BluetoothMeshService.kt` (patch `0028`). Un DM en attente conserve son identifiant lors des nouvelles tentatives Bluetooth. La file prend en compte l’accusé authentifié du destinataire. Les empreintes des 2 fichiers figurent dans `patches/android/0028-reviewed-hashes.json`.
 - iOS, `KeychainManager.swift` : raccordement du service de trousseau à `BrandConfig`.
 
 Restent aussi inchangés : les QR `bitchat://verify`, les identifiants Nostr `bitchat1:`, les domaines cryptographiques, les UUID de découverte et les liens internes `bitchat://user` et `bitchat://geohash`.
@@ -22,7 +23,7 @@ Restent aussi inchangés : les QR `bitchat://verify`, les identifiants Nostr `bi
 
 1. `python3 -B -m unittest discover -s tests -v` : renommage des textes sans toucher aux identifiants techniques.
 2. `scripts/verify.py <android|ios> <source>` : différences autorisées, identité, empreintes.
-3. `scripts/test-android.sh <source>` : 10 classes, dont `BinaryProtocolTest`, `PacketPayloadLimitsWireContractTest`, `NoiseExternalVectorTest` (vecteurs Cacophony/Noise-C), `PacketRelayManagerTest`, la politique APK et `BluetoothHandleLifecycleTest`. Les 5 tests de ce dernier échouent sur upstream et passent avec le patch.
+3. `scripts/test-android.sh <source>` : classes ciblées, dont `MessageRouterTest` (reprise des DM en attente), `BinaryProtocolTest`, `PacketPayloadLimitsWireContractTest`, `NoiseExternalVectorTest` (vecteurs Cacophony/Noise-C), `PacketRelayManagerTest`, la politique APK et `BluetoothHandleLifecycleTest`. Les 5 tests de ce dernier échouent sur upstream et passent avec le patch.
 4. iOS, sur simulateur : `PacketsTests`, `PacketPayloadCapInteropTests`, `NoiseProtocolTests`, `VerificationServiceTests`, `NostrProtocolTests`.
 
 Ces tests ne couvrent ni la radio réelle, ni le fonctionnement en arrière-plan.

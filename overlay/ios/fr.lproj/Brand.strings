@@ -66,7 +66,6 @@
 "brand.rooms.sheet.people" = "%@ · %lld personnes";
 "brand.rooms.sheet.area_title" = "%@ · %@";
 "brand.rooms.sheet.location_explainer" = "Pour parler avec ton quartier ou ta ville, Passmot a besoin de ta position approximative, jamais exacte. Les messages passent alors par Internet.";
-"brand.rooms.sheet.enable" = "Activer les salons par Internet";
 "brand.rooms.sheet.open_settings" = "Autoriser la position dans les Réglages";
 "brand.rooms.sheet.favorite" = "Ajouter aux favoris";
 "brand.rooms.sheet.unfavorite" = "Retirer des favoris";
