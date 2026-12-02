@@ -86,7 +86,7 @@ Essai du 2026-11-03 :
 
 ## Version pour Google Play
 
-`scripts/build-android.sh release` construit le bundle `app-release.aab` et le signe avec la clé d'envoi. La clé n'est jamais dans le dépôt : le fichier est dans `~/Documents/Passmot/signature/passmot-upload.jks` (ou `PASSMOT_UPLOAD_KEYSTORE`), et son mot de passe dans le trousseau macOS, entrée `passmot-android-upload-key`. Google Play garde la clé finale de l'app (signature par Google Play) ; perdre la clé d'envoi se répare en demandant une réinitialisation dans la Play Console.
+`scripts/build-android.sh release` construit le bundle `app-release.aab` et le signe avec la clé d'envoi. La clé n'est jamais dans le dépôt : le fichier reste hors du dépôt (chemin dans `PASSMOT_UPLOAD_KEYSTORE`, sinon l'emplacement par défaut de `scripts/build.py`), et son mot de passe dans le trousseau macOS. Google Play garde la clé finale de l'app (signature par Google Play) ; perdre la clé d'envoi se répare en demandant une réinitialisation dans la Play Console.
 
 
 ## Limites

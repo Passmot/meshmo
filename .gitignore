@@ -6,3 +6,13 @@ __pycache__/
 *.jks
 *.p12
 *.mobileprovision
+local.properties
+keystore.properties
+*.p8
+*.apk
+*.aab
+*.ipa
+.env
+DerivedData/
+xcuserdata/
+.idea/

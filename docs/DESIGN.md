@@ -1,6 +1,6 @@
 # Design de Passmot : état des lieux et proposition
 
-Document de travail du 2026-10-30. Il part du code upstream verrouillé (Android v2.2.0, iOS v1.8.0), de l'app installée sur le Galaxy A15 et de la direction artistique consignée dans le vault (palette forêt, abricot, ivoire ; papier découpé, mains et billets ; logo « passage ouvert »). Rien ici n'est appliqué : c'est une base de discussion.
+Document de travail du 2026-10-30. Il part du code upstream verrouillé (Android v2.2.0, iOS v1.8.0), de l'app installée sur le Galaxy A15 et de la direction artistique retenue (palette forêt, abricot, ivoire ; papier découpé, mains et billets ; logo « passage ouvert »). Rien ici n'est appliqué : c'est une base de discussion.
 
 Objectif en une phrase : qu'une personne qui installe Passmot comprenne en 30 secondes qu'elle peut écrire aux gens autour d'elle, sans avoir à apprendre un vocabulaire.
 
@@ -54,10 +54,10 @@ Couleurs qui contournent encore le thème : orange, rouge, vert, cyan, violet et
 ## 2. Principes pour Passmot
 
 1. **Une messagerie d'abord.** Les codes connus (liste de conversations, bulles, nom en haut, bouton « + » pour joindre) sont adoptés tels quels. On n'invente pas une grammaire.
-2. **Le papier reste dans les illustrations.** Décision du vault : pas de texture sous les messages. Les bulles sont plates, les illustrations en papier découpé habitent l'accueil, les états vides et l'aide.
+2. **Le papier reste dans les illustrations.** Décision prise : pas de texture sous les messages. Les bulles sont plates, les illustrations en papier découpé habitent l'accueil, les états vides et l'aide.
 3. **Le vocabulaire de la marque remplace le jargon.** « Mot », « billet », « de main en main », « à portée », « autour de moi ». Le mot « mesh » disparaît de l'interface courante.
 4. **Les fonctions avancées existent mais se rangent.** Internet, Tor, relais, geohash, paiements, debug : un seul endroit, « Réglages avancés », replié.
-5. **Lisible par tout le monde.** Grandes tailles, contraste, tailles dynamiques, cibles tactiles de 44 pt, lecteurs d'écran. Exigences déjà notées dans le vault.
+5. **Lisible par tout le monde.** Grandes tailles, contraste, tailles dynamiques, cibles tactiles de 44 pt, lecteurs d'écran. Exigences déjà retenues.
 6. **Rien ne change dans le protocole.** Tout ce qui suit touche l'interface et les textes. Les dossiers verrouillés par `protocol_inventory.py` restent intacts.
 
 ## 3. Proposition, écran par écran
@@ -255,8 +255,6 @@ Phase 3 (conversations), 2026-10-31 :
 ## Sources
 
 - Code : `build/android-*/source/app/src/main/java/com/bitchat/android/{ui,onboarding}` et `build/ios-*/source/bitchat/{Views,Utils,Brand}`.
-- Vault : « Passmot Hub » et « Passmot, Journal de création et décisions ».
-- Assets : `~/Documents/Passmot/passmot-assets-v2/` (LIRE-MOI, manifest, messages) et `passmot-logo-passage-ouvert-v1/README.md`.
 - Capture de l'app actuelle sur Galaxy A15, 2026-10-30.
 
 - Préparation des stores (2026-11-04) : section « Aide » dans les réglages des deux apps (Aide et signalement, Écrire à l'équipe, Conditions d'utilisation), qui ouvre les pages de passmot.fr dans la langue du téléphone, pour la règle 1.2 d'Apple. Textes des demandes d'autorisation iPhone traduits et sans jargon (`InfoPlist.strings`). Version 1.0.0 (build 4). Fiches, questionnaires et démarches dans `docs/STORES.md`.
@@ -265,4 +263,4 @@ Phase 3 (conversations), 2026-10-31 :
 
 - Étape du nom (2026-11-05) : le pseudo s'écrit en direct sur la pancarte tenue par la main, en écriture manuscrite (police Caveat, voir `NOTICE.md`). Un nom long rétrécit puis passe sur 2 lignes. « Un pseudo au hasard » remplace « Plus tard » et propose un animal et un adjectif dans la langue de l'app, accordés en français (`BrandNicknames`). Le champ s'appelle « Pseudo », dans l'accueil comme dans les réglages. Laisser le champ vide garde le nom automatique, comme avant.
 
-- Nom (2026-11-30) : l'app s'appelle Meshmo. Passmot est abandonné parce qu'une autre app dérivée de bitchat, « Passemot », se prononce pareil (voir la note du vault du 2026-11-25). Nom affiché, textes, liens (meshmo.app) et identifiants (`app.meshmo`, `group.app.meshmo`, schéma `meshmo`) changent ; le logo, les illustrations et les noms internes du code (clés de réglages, images `passmot_*`, commentaires) restent. Domaine retenu : meshmo.app (acheté le 2026-11-30), d’où les identifiants en domaine inversé `app.meshmo` et `group.app.meshmo`, les liens et l’adresse contact@meshmo.app. Le titre de l’accueil devient simplement « Meshmo », à la place de « Passe le mot. », trop proche de la marque PASS LE MOT.
+- Nom (2026-11-30) : l'app s'appelle Meshmo. Passmot est abandonné parce qu'une autre app dérivée de bitchat, « Passemot », se prononce pareil (recherche d’antériorité du 2026-11-25). Nom affiché, textes, liens (meshmo.app) et identifiants (`app.meshmo`, `group.app.meshmo`, schéma `meshmo`) changent ; le logo, les illustrations et les noms internes du code (clés de réglages, images `passmot_*`, commentaires) restent. Domaine retenu : meshmo.app (acheté le 2026-11-30), d’où les identifiants en domaine inversé `app.meshmo` et `group.app.meshmo`, les liens et l’adresse contact@meshmo.app. Le titre de l’accueil devient simplement « Meshmo », à la place de « Passe le mot. », trop proche de la marque PASS LE MOT.
